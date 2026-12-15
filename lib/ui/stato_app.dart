@@ -1,6 +1,8 @@
 /// Stato condiviso dell'interfaccia: database, mese e conto mostrati.
 library;
 
+import '../l10n/contesto.dart';
+
 import 'dart:async';
 import 'dart:typed_data';
 
@@ -578,13 +580,13 @@ class _OsservaState<T> extends State<Osserva<T>> {
   @override
   Widget build(BuildContext context) {
     if (_errore != null) {
-      return Center(child: Text('Errore nel leggere i dati: $_errore'));
+      return Center(child: Text(context.l.erroreLeggereDati('$_errore')));
     }
     if (!_pronto) {
       return widget.caricamento ??
-          const Center(
+          Center(
             child: CircularProgressIndicator(
-              semanticsLabel: 'Caricamento in corso',
+              semanticsLabel: context.l.caricamentoInCorso,
             ),
           );
     }

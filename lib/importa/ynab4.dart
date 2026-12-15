@@ -19,12 +19,16 @@ import '../core/budget.dart';
 import '../core/importo.dart';
 import '../core/mese.dart';
 import '../core/ricorrenza.dart';
+import '../l10n/contesto.dart';
 
 /// Errore sollevato quando un file non sembra un'esportazione di YNAB 4.
 class FileYnabNonValido implements Exception {
-  FileYnabNonValido(this.messaggio);
+  FileYnabNonValido(this.testo);
 
-  final String messaggio;
+  final Messaggio testo;
+
+  /// Il messaggio in italiano, per i registri e i test.
+  String get messaggio => testo(lProvvisoria);
 
   @override
   String toString() => messaggio;
@@ -227,7 +231,7 @@ class PianoYnab4 {
   final List<RicorrenzaYnab> ricorrenze = [];
 
   /// Transazioni programmate che non si possono importare, con il motivo.
-  final List<String> ricorrenzeScartate = [];
+  final List<Messaggio> ricorrenzeScartate = [];
 
   Iterable<CategoriaYnab> get categorie => gruppi.expand((g) => g.categorie);
 
@@ -342,7 +346,7 @@ int importoYnab(String testo) {
   try {
     return centesimiDaTesto(t.replaceAll(RegExp(r'[^0-9.,()+\-−]'), ''));
   } on ImportoNonValido {
-    throw FileYnabNonValido('Importo non valido: "$testo"');
+    throw FileYnabNonValido((l) => l.impYnabImporto(testo));
   }
 }
 
@@ -367,7 +371,7 @@ DateTime _data(String testo, _OrdineData ordine) {
   final parti = testo.trim().split(RegExp(r'[/.\-]'));
   final numeri = [for (final p in parti) int.tryParse(p)];
   if (numeri.length != 3 || numeri.contains(null)) {
-    throw FileYnabNonValido('Data non valida: "$testo"');
+    throw FileYnabNonValido((l) => l.impYnabData(testo));
   }
   int anno, mese, giorno;
   if (parti[0].length == 4) {
@@ -379,7 +383,7 @@ DateTime _data(String testo, _OrdineData ordine) {
   }
   if (anno < 100) anno += 2000;
   if (mese < 1 || mese > 12 || giorno < 1 || giorno > 31) {
-    throw FileYnabNonValido('Data non valida: "$testo"');
+    throw FileYnabNonValido((l) => l.impYnabData(testo));
   }
   return DateTime(anno, mese, giorno);
 }
@@ -414,7 +418,7 @@ Mese meseYnab(String testo) {
       }
     }
   }
-  throw FileYnabNonValido('Mese non riconosciuto: "$testo"');
+  throw FileYnabNonValido((l) => l.impYnabMese(testo));
 }
 
 // ---------------------------------------------------------------------------
@@ -431,17 +435,21 @@ const gruppoCategorieNascoste = 'Categorie nascoste';
 
 void _controllaColonne(
   List<Map<String, String>> righe,
-  List<String> colonne,
-  String file,
-) {
+  List<String> colonne, {
+  required bool registro,
+}) {
   if (righe.isEmpty) {
-    throw FileYnabNonValido('Il file $file è vuoto.');
+    throw FileYnabNonValido(
+      (l) => registro ? l.impYnabRegistroVuoto : l.impYnabBudgetVuoto,
+    );
   }
   final mancanti = colonne.where((c) => !righe.first.containsKey(c));
   if (mancanti.isNotEmpty) {
+    final elenco = mancanti.join(', ');
     throw FileYnabNonValido(
-      'Il file $file non sembra un\'esportazione di YNAB 4: mancano le '
-      'colonne ${mancanti.join(', ')}.',
+      (l) => registro
+          ? l.impYnabRegistroColonne(elenco)
+          : l.impYnabBudgetColonne(elenco),
     );
   }
 }
@@ -491,12 +499,12 @@ PianoYnab4 analizzaYnab4({
   String? budgetCompleto,
 }) {
   final righeRegistro = leggiCsv(registro);
-  _controllaColonne(righeRegistro, _colonneRegistro, 'del registro');
+  _controllaColonne(righeRegistro, _colonneRegistro, registro: true);
   final righeBudget = budget == null
       ? <Map<String, String>>[]
       : leggiCsv(budget);
   if (budget != null) {
-    _controllaColonne(righeBudget, _colonneBudget, 'del budget');
+    _controllaColonne(righeBudget, _colonneBudget, registro: false);
   }
 
   final ordine = _ordineDate(righeRegistro.map((r) => r['Date'] ?? ''));
@@ -798,7 +806,7 @@ void _aggiungiPianificate(PianoYnab4 piano, String testo) {
       testo.replaceAllMapped(_importoJson, (m) => '${m[1]}"${m[2]}"'),
     ) as Map<String, dynamic>;
   } on FormatException {
-    throw FileYnabNonValido('Il file Budget.yfull non è leggibile.');
+    throw FileYnabNonValido((l) => l.impYnabYfull);
   }
 
   List<Map<String, dynamic>> elenco(Object? valore) => [
@@ -838,31 +846,32 @@ void _aggiungiPianificate(PianoYnab4 piano, String testo) {
         : nomiConti[s['targetAccountId']];
     final beneficiario = nomiBeneficiari[s['payeeId']];
     final nota = _vuotoANull(s['memo'] as String? ?? '');
-    final descrizione = [
-      ?nota ?? beneficiario,
-      if (conto != null) 'su $conto',
-    ].join(' ');
-    void scarta(String motivo) =>
-        piano.ricorrenzeScartate.add('$descrizione: $motivo');
+    final principale = nota ?? beneficiario;
+    void scarta(Messaggio motivo) => piano.ricorrenzeScartate.add(
+      (l) => l.impScartataRicorrente(
+        [?principale, if (conto != null) l.impSuConto(conto)].join(' '),
+        motivo(l),
+      ),
+    );
 
     if (conto == null || !contiImportati.contains(conto)) {
-      scarta('il conto non è tra quelli importati');
+      scarta((l) => l.impMotivoContoNonImportato);
       continue;
     }
     if (s['targetAccountId'] != null &&
         (verso == null || !contiImportati.contains(verso))) {
-      scarta('il conto di arrivo non è tra quelli importati');
+      scarta((l) => l.impMotivoContoArrivoNonImportato);
       continue;
     }
     final codice = s['frequency'] as String? ?? '';
     final prossima = DateTime.tryParse(s['date'] as String? ?? '');
     if (prossima == null) {
-      scarta('manca la data');
+      scarta((l) => l.impMotivoMancaData);
       continue;
     }
     final frequenza = _frequenze[codice];
     if (frequenza == null) {
-      scarta('frequenza "$codice" sconosciuta');
+      scarta((l) => l.impMotivoFrequenza(codice));
       continue;
     }
 
@@ -876,7 +885,7 @@ void _aggiungiPianificate(PianoYnab4 piano, String testo) {
           : null;
       final importoYnab = centesimiDaNumero('${p['amount'] ?? '0'}');
       if (importoYnab == null) {
-        scarta('importo non leggibile');
+        scarta((l) => l.impMotivoImportoIllegibile);
         continue;
       }
       final trasferimento = verso != null;

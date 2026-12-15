@@ -1,8 +1,11 @@
+import 'dart:ui' show Locale;
+
 // Saldo della banca: lettura dei tipi, confronto con DuckySaving, testi e
 // salvataggio sul dispositivo (non nel budget).
 import 'dart:convert';
 
 import 'package:duckysaving/banche/enable_banking.dart';
+import 'package:duckysaving/l10n/app_localizations.dart';
 import 'package:duckysaving/banche/portachiavi.dart';
 import 'package:duckysaving/core/saldo_banca.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,6 +22,7 @@ Map<String, Object?> _saldo(String tipo, String importo, [String v = 'EUR']) =>
 final _ora = DateTime(2026, 12, 6, 9, 40);
 
 void main() {
+  final l = lookupAppLocalizations(const Locale('it'));
   group('saldiDaJson', () {
     test('contabile e disponibile, in centesimi interi', () {
       final s = saldiDaJson([
@@ -70,22 +74,22 @@ void main() {
     test('valuta diversa dall\'euro: non si confronta', () {
       final usd = saldiDaJson([_saldo('CLBD', '1.00', 'USD')], quando: _ora);
       expect(confrontaSaldo(usd, 100), isNull);
-      expect(testoConfrontoSaldo(usd, 100).single, contains('USD'));
+      expect(testoConfrontoSaldo(l, usd, 100).single, contains('USD'));
     });
 
     test('testi in italiano', () {
-      expect(testoConfrontoSaldo(null, 0), isEmpty);
+      expect(testoConfrontoSaldo(l, null, 0), isEmpty);
       expect(
-        testoConfrontoSaldo(SaldiBanca(letti: _ora), 0).single,
+        testoConfrontoSaldo(l, SaldiBanca(letti: _ora), 0).single,
         'La banca non fornisce il saldo del conto.',
       );
-      final uguali = testoConfrontoSaldo(saldi, 10000);
+      final uguali = testoConfrontoSaldo(l, saldi, 10000);
       expect(uguali.first, contains('contabile, letto il 6/12 alle 9:40'));
       expect(uguali.first, contains('100,00 €'));
       expect(uguali.last, 'I saldi coincidono.');
-      final piu = testoConfrontoSaldo(saldi, 10250);
+      final piu = testoConfrontoSaldo(l, saldi, 10250);
       expect(piu.last, 'Differenza: 2,50 € in più in DuckySaving.');
-      final meno = testoConfrontoSaldo(saldi, 9000);
+      final meno = testoConfrontoSaldo(l, saldi, 9000);
       expect(meno.last, contains('10,00 € in meno'));
     });
 
@@ -96,18 +100,18 @@ void main() {
           _saldo('CLBD', '291.39'),
           _saldo('CLAV', '65.39'),
         ], quando: _ora);
-        final t = testoConfrontoSaldo(s, 6539);
+        final t = testoConfrontoSaldo(l, s, 6539);
         expect(t.first, contains('disponibile'));
         expect(t[1], 'I saldi coincidono.');
         expect(t.last, contains('291,39 €'));
         // Se nemmeno il disponibile torna, resta il contabile.
-        expect(testoConfrontoSaldo(s, 100).first, contains('contabile'));
+        expect(testoConfrontoSaldo(l, s, 100).first, contains('contabile'));
       },
     );
 
     test('solo disponibile: lo dice', () {
       final d = saldiDaJson([_saldo('CLAV', '5.00')], quando: _ora);
-      final t = testoConfrontoSaldo(d, 500);
+      final t = testoConfrontoSaldo(l, d, 500);
       expect(t.first, contains('disponibile'));
       expect(t.last, contains('solo il saldo disponibile'));
     });
@@ -117,6 +121,7 @@ void main() {
     test('il saldo dei conti segnati si somma e Hype coincide', () {
       final saldi = saldiDaJson([_saldo('CLBD', '291.39')], quando: _ora);
       final t = testoConfrontoSaldo(
+        l,
         saldi,
         5940,
         inAttesa: [MovimentoInAttesa(importo: -599, nome: 'Telefono')],
@@ -131,7 +136,7 @@ void main() {
     test('senza accantonati la riga non compare', () {
       final saldi = saldiDaJson([_saldo('CLBD', '10.00')], quando: _ora);
       expect(
-        testoConfrontoSaldo(saldi, 1000).any((r) => r.contains('Compresi')),
+        testoConfrontoSaldo(l, saldi, 1000).any((r) => r.contains('Compresi')),
         isFalse,
       );
     });
@@ -144,6 +149,7 @@ void main() {
 
     test('differenza spiegata per intero: nessun avviso', () {
       final t = testoConfrontoSaldo(
+        l,
         saldi,
         18047,
         inAttesa: [m(-599, 'Telefono')],
@@ -154,6 +160,7 @@ void main() {
 
     test('spiegata in parte: parte spiegata e resto', () {
       final t = testoConfrontoSaldo(
+        l,
         saldi,
         17047,
         inAttesa: [m(-599, 'Telefono')],
@@ -164,6 +171,7 @@ void main() {
 
     test('si scelgono solo i movimenti che spiegano', () {
       final t = testoConfrontoSaldo(
+        l,
         saldi,
         18047,
         inAttesa: [m(-2000, 'Spesa'), m(-400, 'A'), m(-199, 'B')],
@@ -174,10 +182,16 @@ void main() {
 
     test('accrediti e addebiti insieme', () {
       expect(
-        testoConfrontoSaldo(saldi, 19646, inAttesa: [m(1000, 'Rimborso')])[1],
+        testoConfrontoSaldo(
+          l,
+          saldi,
+          19646,
+          inAttesa: [m(1000, 'Rimborso')],
+        )[1],
         'In attesa di accredito: 10,00 € (Rimborso).',
       );
       final misti = testoConfrontoSaldo(
+        l,
         saldi,
         19047,
         inAttesa: [m(1000, 'Rimborso'), m(-599, 'Telefono')],
@@ -188,6 +202,7 @@ void main() {
 
     test('segno opposto o importo troppo grande: resta la differenza', () {
       final t = testoConfrontoSaldo(
+        l,
         saldi,
         18047,
         inAttesa: [m(599, 'Entrata'), m(-600, 'Altro')],
@@ -197,6 +212,7 @@ void main() {
 
     test('saldi uguali: i movimenti in attesa non contano', () {
       final t = testoConfrontoSaldo(
+        l,
         saldi,
         18646,
         inAttesa: [m(-599, 'Telefono')],

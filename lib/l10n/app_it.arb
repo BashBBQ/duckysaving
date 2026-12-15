@@ -1,0 +1,3480 @@
+{
+  "@@locale": "it",
+  "benvenutoTitolo": "Benvenuto in DuckySaving",
+  "benvenutoBudget": "Budget \"{nome}\"",
+  "@benvenutoBudget": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "benvenutoSpiegazione": "Ogni euro che hai sui conti riceve un compito: lo assegni a una categoria finché \"Da assegnare\" arriva a zero. I dati restano su questo dispositivo.",
+  "benvenutoIniziaDaZero": "Inizia da zero",
+  "benvenutoIniziaDaZeroNota": "Crea gruppi e categorie di base; poi aggiungi i tuoi conti.",
+  "benvenutoProvaEsempio": "Prova con i dati di esempio",
+  "benvenutoProvaEsempioNota": "Conti e spese inventati di novembre 2026, gli stessi dei mockup.",
+  "benvenutoImportaYnab": "Importa da YNAB 4",
+  "benvenutoImportaYnabNota": "Conti, categorie, transazioni e importi assegnati dai file esportati da YNAB classic.",
+  "benvenutoIMieiBudget": "I miei budget",
+  "annulla": "Annulla",
+  "categoria": "Categoria",
+  "importoNonValido": "Importo non valido",
+  "scriviImporto": "Scrivi un importo",
+  "importoNonZero": "L'importo non può essere zero",
+  "assegnaTitolo": "Assegna",
+  "assegnaDaAssegnare": "Da assegnare: {importo}",
+  "@assegnaDaAssegnare": {
+    "placeholders": {
+      "importo": {
+        "type": "String"
+      }
+    }
+  },
+  "assegnaImportoDaAggiungere": "Importo da aggiungere",
+  "rifMesePrecedente": "Come il mese scorso",
+  "rifMediaTreMesi": "Media degli ultimi 3 mesi",
+  "storicoTooltip": "Assegna come in passato a {ambito}",
+  "@storicoTooltip": {
+    "placeholders": {
+      "ambito": {
+        "type": "String"
+      }
+    }
+  },
+  "storicoSpiegaMesePrecedente": "l'importo assegnato a {mese}",
+  "@storicoSpiegaMesePrecedente": {
+    "placeholders": {
+      "mese": {
+        "type": "String"
+      }
+    }
+  },
+  "storicoSpiegaMedia": "la media di quanto assegnato nei tre mesi prima di {mese}",
+  "@storicoSpiegaMedia": {
+    "placeholders": {
+      "mese": {
+        "type": "String"
+      }
+    }
+  },
+  "storicoConferma": "A ogni categoria ({n}, {ambito}) viene assegnato a {mese} {spiegazione}, per un totale di {totale}.\n\nGli importi già assegnati a {mese} vengono sostituiti.",
+  "@storicoConferma": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "ambito": {
+        "type": "String"
+      },
+      "mese": {
+        "type": "String"
+      },
+      "spiegazione": {
+        "type": "String"
+      },
+      "totale": {
+        "type": "String"
+      }
+    }
+  },
+  "riempiAssegnatoMesePrecedente": "Come il mese scorso",
+  "riempiSpesaMesePrecedente": "Pari alle spese del mese scorso",
+  "riempiMediaSpesaTreMesi": "Media delle spese degli ultimi 3 mesi",
+  "riempiMediaSpesaAnno": "Media delle spese dell'ultimo anno",
+  "riempiRicorrenti": "Spese ricorrenti programmate nel mese",
+  "riempiDisponibileZero": "Disponibile a zero",
+  "riempiAzzera": "Azzera tutto l'assegnato",
+  "riempiSpiegaSpesaMesePrecedente": "la spesa di {mese} (i trasferimenti non contano)",
+  "@riempiSpiegaSpesaMesePrecedente": {
+    "placeholders": {
+      "mese": {
+        "type": "String"
+      }
+    }
+  },
+  "riempiSpiegaMediaTreMesi": "la media della spesa dei tre mesi prima di {mese}",
+  "@riempiSpiegaMediaTreMesi": {
+    "placeholders": {
+      "mese": {
+        "type": "String"
+      }
+    }
+  },
+  "riempiSpiegaMediaAnno": "la media della spesa dei dodici mesi prima di {mese}",
+  "@riempiSpiegaMediaAnno": {
+    "placeholders": {
+      "mese": {
+        "type": "String"
+      }
+    }
+  },
+  "riempiSpiegaRicorrenti": "il totale delle uscite ricorrenti programmate a {mese}",
+  "@riempiSpiegaRicorrenti": {
+    "placeholders": {
+      "mese": {
+        "type": "String"
+      }
+    }
+  },
+  "riempiSpiegaDisponibileZero": "l'importo che porta a zero il disponibile",
+  "zero": "zero",
+  "riempiTooltip": "Riempi il budget",
+  "riempiTitoloMenu": "Riempi il budget di {mese}",
+  "@riempiTitoloMenu": {
+    "placeholders": {
+      "mese": {
+        "type": "String"
+      }
+    }
+  },
+  "riempiNiente": "Niente da cambiare: è già così.",
+  "riempiApplica": "Applica",
+  "riempiConferma": "A {mese} viene assegnato a ogni categoria {spiegazione}. {n, plural, =1{Cambia 1 categoria} other{Cambiano {n} categorie}} su {totale}; gli importi già assegnati a {mese} vengono sostituiti.",
+  "@riempiConferma": {
+    "placeholders": {
+      "mese": {
+        "type": "String"
+      },
+      "spiegazione": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      },
+      "totale": {
+        "type": "String"
+      }
+    }
+  },
+  "riempiRiepilogo": "Assegnato del mese: {da} → {a}\nDa assegnare: {da2} → {a2}",
+  "@riempiRiepilogo": {
+    "placeholders": {
+      "da": {
+        "type": "String"
+      },
+      "a": {
+        "type": "String"
+      },
+      "da2": {
+        "type": "String"
+      },
+      "a2": {
+        "type": "String"
+      }
+    }
+  },
+  "sceltaSpeso": "Come lo speso",
+  "sceltaSpesoSpiega": "quanto speso nel mese",
+  "sceltaMesePrecedenteSpiega": "l'importo del mese precedente",
+  "sceltaMediaSpiega": "la media dei tre mesi precedenti",
+  "sceltaAzzera": "Azzera",
+  "nome": "Nome",
+  "tipo": "Tipo",
+  "scriviNome": "Scrivi un nome",
+  "tipoContoCorrente": "Conto corrente",
+  "tipoContoDeposito": "Conto deposito",
+  "tipoContoContanti": "Contanti",
+  "tipoContoCarta": "Carta di credito",
+  "saldoInizialeSpiega": "Il saldo iniziale va in \"Da assegnare\" del mese della data. Per una carta di credito con debito scrivilo col meno: riduce \"Da assegnare\".",
+  "saldoIniziale": "Saldo iniziale",
+  "allaData": "Alla data",
+  "nuovoConto": "Nuovo conto",
+  "crea": "Crea",
+  "modificaConto": "Modifica conto",
+  "salva": "Salva",
+  "riapriConto": "Riapri conto",
+  "chiudiConto": "Chiudi conto",
+  "chiudiNome": "Chiudi {nome}",
+  "@chiudiNome": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "chiudiContoSaldoZero": "Il conto sparisce dalla barra e dalle scelte; lo storico resta visibile e puoi riaprirlo quando vuoi.",
+  "chiudiContoConSaldo": "Il saldo è {saldo}: va trasferito a un altro conto prima di chiudere. Il conto sparisce dalla barra e dalle scelte; lo storico resta visibile e puoi riaprirlo quando vuoi.",
+  "@chiudiContoConSaldo": {
+    "placeholders": {
+      "saldo": {
+        "type": "String"
+      }
+    }
+  },
+  "nessunAltroContoAperto": "Non c'è un altro conto aperto che possa riceverlo.",
+  "trasferisciSaldoA": "Trasferisci il saldo a",
+  "copriSaldoCon": "Copri il saldo con",
+  "caricamentoInCorso": "Caricamento in corso",
+  "contiChiusi": "Conti chiusi",
+  "nessunContoChiuso": "Nessun conto chiuso.",
+  "riapri": "Riapri",
+  "chiudi": "Chiudi",
+  "fuoriBudget": "Fuori budget",
+  "fuoriBudgetSpiega": "Per investimenti, prestiti e crediti: il saldo si segue, ma i movimenti non toccano categorie e \"Da assegnare\".",
+  "riconciliaNome": "Riconcilia {nome}",
+  "@riconciliaNome": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "riconciliaSi": "Sì, riconcilia",
+  "riconciliaDomanda": "Il saldo indicato dalla banca è {saldo}?\n\nSe sì, tutte le transazioni del conto vengono segnate come riconciliate. Se no, controlla prima le transazioni da riconciliare.",
+  "@riconciliaDomanda": {
+    "placeholders": {
+      "saldo": {
+        "type": "String"
+      }
+    }
+  },
+  "spese": "Spese ({importo})",
+  "@spese": {
+    "placeholders": {
+      "importo": {
+        "type": "String"
+      }
+    }
+  },
+  "assegnatoA": "Assegnato a {mese}",
+  "@assegnatoA": {
+    "placeholders": {
+      "mese": {
+        "type": "String"
+      }
+    }
+  },
+  "rifChip": "{nome}: {importo}",
+  "@rifChip": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      },
+      "importo": {
+        "type": "String"
+      }
+    }
+  },
+  "comeLoSpesoChip": "Come lo speso: {importo}",
+  "@comeLoSpesoChip": {
+    "placeholders": {
+      "importo": {
+        "type": "String"
+      }
+    }
+  },
+  "seCategoriaNegativo": "Se la categoria chiude il mese in negativo",
+  "sforamentoDaAssegnare": "Sottrai da \"Da assegnare\" del mese successivo",
+  "sforamentoDaAssegnareSub": "La categoria riparte da zero",
+  "sforamentoCategoria": "Sottrai dal disponibile della categoria del mese successivo",
+  "sforamentoCategoriaSub": "La categoria parte in negativo",
+  "spesaFissa": "Spesa fissa",
+  "spesaFissaSpiega": "Affitto, rate, bollette: restano fuori dai colori del calendario dei giorni nel Report",
+  "obiettivoRisparmio": "Obiettivo di risparmio",
+  "obiettivoRisparmioSub": "Una somma da accumulare nella categoria",
+  "totaleDaRaggiungere": "Totale da raggiungere",
+  "totalePositivo": "Il totale deve essere positivo",
+  "entroFacoltativo": "Entro (facoltativo)",
+  "nessunaScadenza": "Nessuna scadenza",
+  "obiettivoRaggiunto": "Obiettivo già raggiunto.",
+  "obiettivoMancano": "Mancano {importo}.",
+  "@obiettivoMancano": {
+    "placeholders": {
+      "importo": {
+        "type": "String"
+      }
+    }
+  },
+  "obiettivoServono": "Servono {importo} al mese da {da} a {a}.",
+  "@obiettivoServono": {
+    "placeholders": {
+      "importo": {
+        "type": "String"
+      },
+      "da": {
+        "type": "String"
+      },
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "nascondiCategoria": "Nascondi categoria",
+  "nascondiDisponibile": "Nella categoria ci sono {importo}: portali a zero (spostali in un'altra categoria) prima di nasconderla.",
+  "@nascondiDisponibile": {
+    "placeholders": {
+      "importo": {
+        "type": "String"
+      }
+    }
+  },
+  "nascondiConRicorrenti": "Prima di nascondere {nome} metti in pausa, sposta in un'altra categoria o elimina le ricorrenti attive. Quelle in pausa o concluse non contano.",
+  "@nascondiConRicorrenti": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "vediRicorrenti": "Vedi ricorrenti",
+  "nuovaCategoria": "Nuova categoria",
+  "gruppo": "Gruppo",
+  "nuovoGruppoPuntini": "Nuovo gruppo…",
+  "nomeNuovoGruppo": "Nome del nuovo gruppo",
+  "categorieNascoste": "Categorie nascoste",
+  "nessunaCategoriaNascosta": "Nessuna categoria nascosta.",
+  "ripristina": "Ripristina",
+  "gruppoTooltip": "Gruppo {nome}",
+  "@gruppoTooltip": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "rinominaGruppo": "Rinomina gruppo",
+  "eliminaGruppo": "Elimina gruppo",
+  "elimina": "Elimina",
+  "nessunaAltraCategoria": "Non c'è un'altra categoria dove spostare i movimenti di {nome}.",
+  "@nessunaAltraCategoria": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "eliminaGruppoSenzaMovimenti": "Il gruppo {nome} e le sue categorie vengono eliminati. Non hanno movimenti.",
+  "@eliminaGruppoSenzaMovimenti": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "eliminaGruppoConMovimenti": "Il gruppo {nome} e le sue categorie vengono eliminati. Transazioni, importi assegnati e ricorrenze delle sue categorie passano alla categoria che scegli qui sotto.",
+  "@eliminaGruppoConMovimenti": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "spostaMovimentiIn": "Sposta i movimenti in",
+  "sezioneBudget": "Budget",
+  "sezioneTransazioni": "Transazioni",
+  "sezioneReport": "Report",
+  "sezioneRicorrenti": "Ricorrenti",
+  "sezioneImporta": "Importa",
+  "sezioneSincronizzazione": "Sincronizzazione",
+  "sezioneBanche": "Banche",
+  "trascinaLarghezza": "Trascina per cambiare la larghezza",
+  "esportaExcel": "Esporta in Excel",
+  "datiSoloQuestoDispositivo": "Dati solo su questo dispositivo",
+  "daConfermare": "Da confermare",
+  "aggiornamentoSaldi": "Aggiornamento dei saldi in corso",
+  "contiIntestazione": "CONTI",
+  "transazioniTuttiConti": "Transazioni di tutti i conti",
+  "totale": "Totale",
+  "contiChiusiN": "Conti chiusi ({n})",
+  "@contiChiusiN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "fuoriBudgetIntestazione": "FUORI BUDGET",
+  "totalissimo": "Totalissimo",
+  "uscireDomanda": "Uscire da DuckySaving?",
+  "resta": "Resta",
+  "esci": "Esci",
+  "aggiungiTransazione": "Aggiungi transazione",
+  "schedaConti": "Conti",
+  "schedaAltro": "Altro",
+  "iMieiBudget": "I miei budget",
+  "copieBudget": "Copie del budget",
+  "copieBudgetSub": "Salva una copia e tornaci se serve",
+  "transazioniRicorrenti": "Transazioni ricorrenti",
+  "nDaConfermare": "{n} da confermare",
+  "@nDaConfermare": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "annullaUltimaModifica": "Annulla ultima modifica",
+  "bancheSub": "Movimenti da ING con Enable Banking",
+  "importaSub": "Da YNAB 4 (YNAB classic)",
+  "esportaExcelSub": "Tutto il budget in un file .xlsx",
+  "daAssegnare": "Da assegnare",
+  "daAssegnareQuestoMese": "Da assegnare: questo mese",
+  "daAssegnareMeseProssimo": "Da assegnare: mese prossimo",
+  "contaNelBudgetDi": "Conta nel Budget di {mese}",
+  "@contaNelBudgetDi": {
+    "placeholders": {
+      "mese": {
+        "type": "String"
+      }
+    }
+  },
+  "modificaSalvata": "Modifica salvata",
+  "annullaModifica": "Annulla modifica",
+  "annullato": "Annullato",
+  "nienteDaAnnullare": "Niente da annullare",
+  "ordinaPer": "Ordina per {criterio}",
+  "@ordinaPer": {
+    "placeholders": {
+      "criterio": {
+        "type": "String"
+      }
+    }
+  },
+  "ordinaPerDirezione": "Ordina per {criterio}, {direzione}",
+  "@ordinaPerDirezione": {
+    "placeholders": {
+      "criterio": {
+        "type": "String"
+      },
+      "direzione": {
+        "type": "String"
+      }
+    }
+  },
+  "decrescente": "decrescente",
+  "crescente": "crescente",
+  "ordinaPerEtichetta": "Ordina per",
+  "data": "Data",
+  "importo": "Importo",
+  "oltre": "oltre",
+  "spesoDiAssegnati": "speso {speso} di {assegnato} assegnati",
+  "@spesoDiAssegnati": {
+    "placeholders": {
+      "speso": {
+        "type": "String"
+      },
+      "assegnato": {
+        "type": "String"
+      }
+    }
+  },
+  "scegliMese": "Scegli il mese",
+  "mesePrecedente": "Mese precedente",
+  "meseSuccessivo": "Mese successivo",
+  "annoPrecedente": "Anno precedente",
+  "annoSuccessivo": "Anno successivo",
+  "legendaSemaforo": "Speso rispetto all'assegnato: verde sotto il 90%, giallo dal 90% al 100%, rosso oltre.",
+  "meseCorrente": "Mese corrente",
+  "chiudiTastierino": "Chiudi il tastierino",
+  "tastierino": "Tastierino",
+  "erroreLeggereDati": "Errore nel leggere i dati: {errore}",
+  "@erroreLeggereDati": {
+    "placeholders": {
+      "errore": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordDimenticataTesto": "La password non si può recuperare né reimpostare: non è salvata da nessuna parte, nemmeno nell'app. Senza password i dati di questo budget restano illeggibili. Se l'hai cambiata da poco, prova quella nuova anche su questo dispositivo.",
+  "passwordDimenticata": "Password dimenticata",
+  "passwordDimenticataDomanda": "Password dimenticata?",
+  "hoCapito": "Ho capito",
+  "nascondi": "Nascondi",
+  "mostra": "Mostra",
+  "passwordErrata": "Password errata.",
+  "nonRiescoAprireBudget": "Non riesco ad aprire il budget: {errore}",
+  "@nonRiescoAprireBudget": {
+    "placeholders": {
+      "errore": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordDiNome": "Password di \"{nome}\"",
+  "@passwordDiNome": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "password": "Password",
+  "apri": "Apri",
+  "scriviPasswordAttuale": "Scrivi la password attuale.",
+  "operazioneNonRiuscita": "Operazione non riuscita: {errore}",
+  "@operazioneNonRiuscita": {
+    "placeholders": {
+      "errore": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordAttuale": "Password attuale",
+  "passwordNuova": "Password nuova",
+  "ripetiPasswordNuova": "Ripeti la password nuova",
+  "budgetProtetto": "Questo budget è protetto da password.",
+  "oppureApriAltroBudget": "OPPURE APRI UN ALTRO BUDGET",
+  "momentoCopia": "{data} alle {ora}",
+  "@momentoCopia": {
+    "placeholders": {
+      "data": {
+        "type": "String"
+      },
+      "ora": {
+        "type": "String"
+      }
+    }
+  },
+  "nonCiSonoRiuscito": "Non ci sono riuscito: {errore}",
+  "@nonCiSonoRiuscito": {
+    "placeholders": {
+      "errore": {
+        "type": "String"
+      }
+    }
+  },
+  "nonCiSonoRiuscitoDisco": "Non ci sono riuscito: lo spazio su disco è esaurito.",
+  "copiaSalvata": "Copia salvata: {momento}.",
+  "@copiaSalvata": {
+    "placeholders": {
+      "momento": {
+        "type": "String"
+      }
+    }
+  },
+  "tornareCopiaTitolo": "Tornare a questa copia?",
+  "tornareCopiaTesto": "Il budget torna com'era il {momento}. Prima salvo una copia di com'è adesso, così puoi tornare indietro.",
+  "@tornareCopiaTesto": {
+    "placeholders": {
+      "momento": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetRiportato": "Budget riportato al {momento}. Com'era prima è nella copia del {prima}.",
+  "@budgetRiportato": {
+    "placeholders": {
+      "momento": {
+        "type": "String"
+      },
+      "prima": {
+        "type": "String"
+      }
+    }
+  },
+  "eliminareCopiaTitolo": "Eliminare la copia?",
+  "eliminareCopiaTesto": "La copia del {momento} non si recupera.",
+  "@eliminareCopiaTesto": {
+    "placeholders": {
+      "momento": {
+        "type": "String"
+      }
+    }
+  },
+  "copiaEliminata": "Copia del {momento} eliminata.",
+  "@copiaEliminata": {
+    "placeholders": {
+      "momento": {
+        "type": "String"
+      }
+    }
+  },
+  "copieSpiega": "Salva una copia prima di un cambiamento grosso: se qualcosa va storto, il budget torna com'era. Le copie restano finché non le elimini, sul dispositivo e fuori dalla sincronizzazione.",
+  "salvaCopiaOra": "Salva una copia ora",
+  "nessunaCopia": "Non ci sono ancora copie.",
+  "eliminaCopia": "Elimina la copia",
+  "nonRiescoCreareBudget": "Non riesco a creare il budget: {errore}",
+  "@nonRiescoCreareBudget": {
+    "placeholders": {
+      "errore": {
+        "type": "String"
+      }
+    }
+  },
+  "nuovoAnnoTitolo": "Nuovo anno da questo budget",
+  "nomeBudgetNuovo": "Nome del budget nuovo",
+  "mesePartenza": "Mese di partenza",
+  "importiAssegnatiComeIn": "Importi assegnati come in",
+  "nessunMeseSoloRiporto": "Nessun mese (solo riporto)",
+  "nessunMese": "Nessun mese",
+  "riportaDisponibile": "Riporta il disponibile delle categorie",
+  "riportaDisponibileSub": "Quello accumulato si aggiunge all'assegnato del mese di partenza.",
+  "nuovoAnnoCosaSiCopia": "Si copiano conti aperti, categorie, obiettivi ancora da raggiungere e transazioni ricorrenti. Ogni conto parte con il saldo che ha prima dell'1 {mese}. Le transazioni non si copiano e questo budget non cambia.",
+  "@nuovoAnnoCosaSiCopia": {
+    "placeholders": {
+      "mese": {
+        "type": "String"
+      }
+    }
+  },
+  "nuovoAnnoBanche": "Le banche collegate non si copiano: vanno ricollegate nel budget nuovo. Anche la condivisione va riattivata.",
+  "nuovoAnnoSaldi": "Se dopo registri altri movimenti qui, correggi i saldi nel budget nuovo da «Modifica conto».",
+  "creaEApri": "Crea e apri",
+  "ePossibileVersione": "È disponibile la versione {versione}",
+  "@ePossibileVersione": {
+    "placeholders": {
+      "versione": {
+        "type": "String"
+      }
+    }
+  },
+  "scarica": "Scarica",
+  "piuTardi": "Più tardi",
+  "versione": "Versione {versione}",
+  "@versione": {
+    "placeholders": {
+      "versione": {
+        "type": "String"
+      }
+    }
+  },
+  "controllaAggiornamenti": "Controlla aggiornamenti",
+  "controllaAggiornamentiSub": "All'avvio e quando torni nell'app",
+  "controllaAggiornamentiVersione": "All'avvio e quando torni nell'app · versione installata {versione}",
+  "@controllaAggiornamentiVersione": {
+    "placeholders": {
+      "versione": {
+        "type": "String"
+      }
+    }
+  },
+  "nomeDelBudget": "Nome del budget",
+  "nuovoBudget": "Nuovo budget",
+  "rinominaBudget": "Rinomina budget",
+  "rinomina": "Rinomina",
+  "nonRiuscitoTogliereFile": "Non sono riuscito a togliere i file di prima dalla cartella condivisa ({errore}): cancella a mano la sottocartella {id}.",
+  "@nonRiuscitoTogliereFile": {
+    "placeholders": {
+      "errore": {
+        "type": "String"
+      },
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "backupDiNome": "Backup di \"{nome}\"",
+  "@backupDiNome": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "backupNessuno": "Non ci sono ancora backup: se ne fa uno al giorno, quando si apre il budget.",
+  "backupSpiega": "Ogni giorno, quando si apre il budget, se ne salva una copia; restano le ultime {n}. Il backup si apre come un budget nuovo: questo non cambia.",
+  "@backupSpiega": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nonRiescoAprireBackup": "Non riesco ad aprire il backup: {errore}",
+  "@nonRiescoAprireBackup": {
+    "placeholders": {
+      "errore": {
+        "type": "String"
+      }
+    }
+  },
+  "proteggiNome": "Proteggi \"{nome}\"",
+  "@proteggiNome": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "proteggi": "Proteggi",
+  "proteggiSpiega": "Il budget viene cifrato su questo dispositivo e si apre solo con la password. I backup e le copie salvate a mano di prima, non cifrati, vengono eliminati.{extra}\n\nAttenzione: la password non si può recuperare. Se la dimentichi, i dati di questo budget sono persi.",
+  "@proteggiSpiega": {
+    "placeholders": {
+      "extra": {
+        "type": "String"
+      }
+    }
+  },
+  "proteggiExtraCondiviso": " La cartella condivisa si rifà da capo, cifrata: sugli altri dispositivi il budget va riaperto da \"Apri un budget condiviso\", con la stessa password.",
+  "cambiaPasswordTitolo": "Cambia la password",
+  "cambia": "Cambia",
+  "cambiaPasswordSpiega": "La password nuova vale anche sugli altri dispositivi che condividono questo budget, appena si allineano. I dati e i backup non cambiano.",
+  "passwordCambiata": "Password cambiata.",
+  "togliPassword": "Togli la password",
+  "togliPasswordSpiega": "Il budget torna in chiaro su questo dispositivo e si apre senza password. I backup e le copie salvate a mano di prima, cifrati, vengono eliminati.{extra}",
+  "@togliPasswordSpiega": {
+    "placeholders": {
+      "extra": {
+        "type": "String"
+      }
+    }
+  },
+  "togliPasswordExtraCondiviso": " La cartella condivisa si rifà da capo, in chiaro: sugli altri dispositivi il budget va riaperto da \"Apri un budget condiviso\".",
+  "nonCondivisoNienteEliminato": "\"{nome}\" non è condiviso: non ho eliminato nulla. Per toglierlo da questo dispositivo eliminalo senza la spunta.",
+  "@nonCondivisoNienteEliminato": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "nonRiescoEliminare": "Non riesco a eliminare \"{nome}\": {errore}",
+  "@nonRiescoEliminare": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      },
+      "errore": {
+        "type": "String"
+      }
+    }
+  },
+  "eliminareNome": "Eliminare \"{nome}\"?",
+  "@eliminareNome": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "eliminareBudgetSpiega": "Conti, categorie, transazioni e importi assegnati di questo budget vengono cancellati da questo dispositivo. Non si può annullare.",
+  "cartellaUsataAnche": "La sua cartella condivisa la usa anche {altri}: resta dov'è.",
+  "@cartellaUsataAnche": {
+    "placeholders": {
+      "altri": {
+        "type": "String"
+      }
+    }
+  },
+  "eliminaAncheCondivisa": "Elimina anche dalla cartella condivisa",
+  "eliminaAncheCondivisaSub": "È irreversibile: i dati del budget vengono cancellati dalla cartella e gli altri dispositivi perderanno il budget condiviso (a loro resta solo la copia che hanno già).{extra}",
+  "@eliminaAncheCondivisaSub": {
+    "placeholders": {
+      "extra": {
+        "type": "String"
+      }
+    }
+  },
+  "eliminaAncheCondivisaProtetto": " Il budget è protetto: serve la sua password.",
+  "eliminazioneInCorso": "Eliminazione in corso",
+  "eliminoDallaCartella": "Elimino dalla cartella condivisa…",
+  "nonRiuscitoEliminareCondivisa": "Non sono riuscito a eliminare \"{nome}\" dalla cartella condivisa ({errore}). Il budget resta su questo dispositivo; nella cartella può essere stato cancellato solo in parte. Riprova quando la cartella è raggiungibile, oppure eliminalo senza la spunta.",
+  "@nonRiuscitoEliminareCondivisa": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      },
+      "errore": {
+        "type": "String"
+      }
+    }
+  },
+  "iMieiBudgetSpiega": "Ogni budget ha conti, categorie e transazioni suoi. Restano tutti su questo dispositivo.",
+  "apriBudgetCondiviso": "Apri un budget condiviso",
+  "apertoOra": "Aperto ora",
+  "protettoDaPassword": "Protetto da password",
+  "altreAzioni": "Altre azioni",
+  "proteggiConPassword": "Proteggi con password",
+  "proteggiConPasswordApriPrima": "Proteggi con password (aprilo prima)",
+  "cambiaPasswordApriPrima": "Cambia la password (aprilo prima)",
+  "togliPasswordApriPrima": "Togli la password (aprilo prima)",
+  "nuovoAnnoApriPrima": "Nuovo anno da questo budget (aprilo prima)",
+  "copieSalvaRipristina": "Copie del budget (salva o ripristina)",
+  "copieApriPrima": "Copie del budget (aprilo prima)",
+  "apriUnBackup": "Apri un backup",
+  "eliminaApriPrimaAltro": "Elimina (apri prima un altro)",
+  "modificheNonSincronizzate": "Modifiche non sincronizzate",
+  "modificheNonSincronizzateTesto": "Le ultime modifiche potrebbero non arrivare agli altri dispositivi. Restano salvate qui e si riproverà alla prossima apertura.\n\n{errore}",
+  "@modificheNonSincronizzateTesto": {
+    "placeholders": {
+      "errore": {
+        "type": "String"
+      }
+    }
+  },
+  "chiudiComunque": "Chiudi comunque",
+  "nascondiAvvisoConsensi": "Nascondi fino al prossimo avvio",
+  "avvisoRicorrentiTitolo": "{n, plural, =1{1 ricorrente da confermare} other{{n} ricorrenti da confermare}}",
+  "@avvisoRicorrentiTitolo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "avvisoRicorrentiScadenza": "Scadenza del {data}",
+  "@avvisoRicorrentiScadenza": {
+    "placeholders": {
+      "data": {
+        "type": "String"
+      }
+    }
+  },
+  "avvisoRicorrentiAttesa": "In attesa dal {data}",
+  "@avvisoRicorrentiAttesa": {
+    "placeholders": {
+      "data": {
+        "type": "String"
+      }
+    }
+  },
+  "avvisoRicorrentiDettaglio": "{inizio} · {n, plural, =1{non conta nel Budget finché non la confermi} other{non contano nel Budget finché non le confermi}}",
+  "@avvisoRicorrentiDettaglio": {
+    "placeholders": {
+      "inizio": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "previsteFinoAFineMese": "Previste fino a fine mese",
+  "previsteVariabili": " + {n, plural, =1{1 a importo variabile} other{{n} a importo variabile}}",
+  "@previsteVariabili": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "vediEConferma": "Vedi e conferma",
+  "totaleAssegnatoMese": "Assegnato nel mese",
+  "totaleSpesoMese": "Speso nel mese",
+  "totaleDisponibileCategorie": "Disponibile nelle categorie",
+  "nascondiCategorieNascoste": "Nascondi categorie nascoste ({n})",
+  "@nascondiCategorieNascoste": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mostraCategorieNascoste": "Mostra categorie nascoste ({n})",
+  "@mostraCategorieNascoste": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "colAssegnato": "Assegnato",
+  "colSpeso": "Speso",
+  "colDisponibile": "Disponibile",
+  "mesiEtichetta": "Mesi",
+  "mesiAffiancati": "Mesi affiancati",
+  "assegnatoInEccesso": "Assegnato in eccesso",
+  "budgetSpesoDi": "Speso {speso} di {assegnato} €",
+  "@budgetSpesoDi": {
+    "placeholders": {
+      "speso": {
+        "type": "String"
+      },
+      "assegnato": {
+        "type": "String"
+      }
+    }
+  },
+  "ripristinaNome": "Ripristina {nome}",
+  "@ripristinaNome": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "ambitoGruppo": "il gruppo {nome}",
+  "@ambitoGruppo": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "ambitoTutteCategorie": "tutte le categorie",
+  "sforamentoPassaTooltip": "Lo sforamento passa alla categoria del mese successivo",
+  "contoComeSiArriva": "Come si arriva a Da assegnare",
+  "contoComeSiArrivaMese": "Come si arriva a Da assegnare · {mese}",
+  "@contoComeSiArrivaMese": {
+    "placeholders": {
+      "mese": {
+        "type": "String"
+      }
+    }
+  },
+  "contoRimastoDa": "Rimasto da {mese}",
+  "@contoRimastoDa": {
+    "placeholders": {
+      "mese": {
+        "type": "String"
+      }
+    }
+  },
+  "contoSforamentiDi": "Sforamenti di {mese}",
+  "@contoSforamentiDi": {
+    "placeholders": {
+      "mese": {
+        "type": "String"
+      }
+    }
+  },
+  "contoSaldiIniziali": "Saldi iniziali dei conti",
+  "contoEntrateDi": "Entrate di {mese}",
+  "@contoEntrateDi": {
+    "placeholders": {
+      "mese": {
+        "type": "String"
+      }
+    }
+  },
+  "contoMessoNelleCategorie": "Messo nelle categorie",
+  "speseSenzaCategoria": "{n, plural, =1{Spesa senza categoria} other{Spese senza categoria ({n})}}",
+  "@speseSenzaCategoria": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "speseSenzaCategoriaEtichetta": "{testo}, {importo}. Tocca per vedere e assegnare una categoria.",
+  "@speseSenzaCategoriaEtichetta": {
+    "placeholders": {
+      "testo": {
+        "type": "String"
+      },
+      "importo": {
+        "type": "String"
+      }
+    }
+  },
+  "aggiornamentoDatiPuntini": "Aggiornamento dei dati in corso…",
+  "aggiornamentoDati": "Aggiornamento dei dati in corso",
+  "scaricandoModifiche": "Sto ancora scaricando le modifiche degli altri dispositivi: gli importi possono cambiare.",
+  "nonControllatiAltriDispositivi": "Non è stato possibile controllare gli altri dispositivi: questi sono i dati salvati qui.",
+  "vediLeSpese": "Vedi le spese",
+  "promemoriaTesto": "Fine mese: {parti}",
+  "@promemoriaTesto": {
+    "placeholders": {
+      "parti": {
+        "type": "String"
+      }
+    }
+  },
+  "promemoriaRestano": "ti restano {importo} da assegnare",
+  "@promemoriaRestano": {
+    "placeholders": {
+      "importo": {
+        "type": "String"
+      }
+    }
+  },
+  "promemoriaNegative": "{n, plural, =1{1 categoria in negativo} other{{n} categorie in negativo}}",
+  "@promemoriaNegative": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "congiunzioneE": " e ",
+  "promemoriaChiudi": "Chiudi per questo mese",
+  "obiettivoDiTotale": "{disponibile} di {importo} €",
+  "@obiettivoDiTotale": {
+    "placeholders": {
+      "disponibile": {
+        "type": "String"
+      },
+      "importo": {
+        "type": "String"
+      }
+    }
+  },
+  "obiettivoEntroData": " entro {scadenza}",
+  "@obiettivoEntroData": {
+    "placeholders": {
+      "scadenza": {
+        "type": "String"
+      }
+    }
+  },
+  "obiettivoRaggiuntoInline": " · raggiunto",
+  "obiettivoAlMese": " · {quota} € al mese",
+  "@obiettivoAlMese": {
+    "placeholders": {
+      "quota": {
+        "type": "String"
+      }
+    }
+  },
+  "nessunaSpesaCategoria": "Nessuna spesa in questa categoria a {mese}.",
+  "@nessunaSpesaCategoria": {
+    "placeholders": {
+      "mese": {
+        "type": "String"
+      }
+    }
+  },
+  "nTransazioni": "{n, plural, =1{1 transazione} other{{n} transazioni}}",
+  "@nTransazioni": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "spesoImporto": "Speso {importo}",
+  "@spesoImporto": {
+    "placeholders": {
+      "importo": {
+        "type": "String"
+      }
+    }
+  },
+  "entrateRiducono": "Le entrate nella categoria, come i rimborsi, riducono lo speso.",
+  "parteDiImporto": "parte di {importo}",
+  "@parteDiImporto": {
+    "placeholders": {
+      "importo": {
+        "type": "String"
+      }
+    }
+  },
+  "apriLaTransazione": "Apri la transazione",
+  "assegnaAMese": "Assegna a {mese}",
+  "@assegnaAMese": {
+    "placeholders": {
+      "mese": {
+        "type": "String"
+      }
+    }
+  },
+  "nessunaCategoriaAncora": "Non ci sono ancora categorie. Aggiungine una con \"Nuova categoria\".",
+  "trascinaSpostaGruppo": "Trascina per spostare il gruppo",
+  "trascinaSposta": "Trascina per spostare",
+  "avanzamentoObiettivo": "Avanzamento dell'obiettivo",
+  "divisioniTitoloAvviso": "{n, plural, =1{1 transazione divisa da controllare} other{{n} transazioni divise da controllare}}",
+  "@divisioniTitoloAvviso": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "divisioniSpiega": "Le parti non tornano con il totale o sono doppie: può capitare dopo la sincronizzazione.",
+  "controlla": "Controlla",
+  "divisioniDaControllare": "Divisioni da controllare",
+  "divisioniTornano": "Ora tutte le divisioni tornano.",
+  "divisioniApriOgni": "Apri ogni transazione, correggi o togli le parti di troppo e salva.",
+  "tipoUscita": "Uscita",
+  "tipoEntrata": "Entrata",
+  "tipoTrasferimento": "Trasferimento",
+  "importoInEuro": "Importo in euro",
+  "vuotoPerPromemoria": "Vuoto per un promemoria senza importo",
+  "sceltaCategoria": "Scegli una categoria",
+  "dividiTraCategorie": "Dividi tra più categorie",
+  "dalConto": "Dal conto",
+  "conto": "Conto",
+  "versoIlConto": "Verso il conto",
+  "scegliContoArrivo": "Scegli il conto di arrivo",
+  "ripeti": "Ripeti",
+  "nonSiRipete": "Non si ripete",
+  "prossimeVolteAutomatiche": "Le prossime volte entreranno da sole nel registro.",
+  "prossimeVolteDaConfermare": "Le prossime volte compariranno tra le transazioni ricorrenti da confermare.",
+  "notaFacoltativa": "Nota (facoltativa)",
+  "salvaTransazione": "Salva transazione",
+  "salvaModifiche": "Salva modifiche",
+  "beneficiario": "Beneficiario",
+  "nota": "Nota",
+  "stato": "Stato",
+  "divisaTraCategorie": "Divisa tra più categorie",
+  "nonDividere": "Non dividere",
+  "categoriaParte": "Categoria della parte {n}",
+  "@categoriaParte": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "togliParte": "Togli la parte {n}",
+  "@togliParte": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "importoParte": "Importo della parte {n}",
+  "@importoParte": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mettiQuiResto": "Metti qui il resto",
+  "importoSenzaMeno": "Scrivi un importo senza il segno meno",
+  "aggiungiParte": "Aggiungi parte",
+  "divisioneFuoriBudget": "Le transazioni dei conti fuori budget non si dividono",
+  "divisioneServeTotale": "Scrivi il totale: senza importo non si divide",
+  "servonoDueParti": "Servono almeno due parti",
+  "sommaPartiDiversa": "La somma delle parti deve essere uguale al totale",
+  "restoDaAssegnare": "Resto da assegnare: {importo}",
+  "@restoDaAssegnare": {
+    "placeholders": {
+      "importo": {
+        "type": "String"
+      }
+    }
+  },
+  "partiSuperanoTotale": "Le parti superano il totale di {importo}",
+  "@partiSuperanoTotale": {
+    "placeholders": {
+      "importo": {
+        "type": "String"
+      }
+    }
+  },
+  "sommaPartiUguale": "La somma delle parti è uguale al totale",
+  "disponibileInCategoria": "Disponibile in {categoria} ({mese}): {importo}",
+  "@disponibileInCategoria": {
+    "placeholders": {
+      "categoria": {
+        "type": "String"
+      },
+      "mese": {
+        "type": "String"
+      },
+      "importo": {
+        "type": "String"
+      }
+    }
+  },
+  "dopoLaModifica": "dopo la modifica",
+  "dopoQuestaSpesa": "dopo questa spesa",
+  "dopoQuestaEntrata": "dopo questa entrata",
+  "disponibileDopo": "{base} · {descrizione} {importo}",
+  "@disponibileDopo": {
+    "placeholders": {
+      "base": {
+        "type": "String"
+      },
+      "descrizione": {
+        "type": "String"
+      },
+      "importo": {
+        "type": "String"
+      }
+    }
+  },
+  "divisaBreve": "Divisa",
+  "uscitaSenzaCategoria": "Uscita senza categoria",
+  "uscitaSenzaCategoriaSottotitolo": "Uscita senza categoria. {sottotitolo}",
+  "@uscitaSenzaCategoriaSottotitolo": {
+    "placeholders": {
+      "sottotitolo": {
+        "type": "String"
+      }
+    }
+  },
+  "riconcilia": "Riconcilia",
+  "riconciliato": "Riconciliato",
+  "daRiconciliare": "Da riconciliare",
+  "saldo": "Saldo",
+  "soloSenzaCategoria": "Solo senza categoria",
+  "senzaCategoriaMese": "Senza categoria · {mese}",
+  "@senzaCategoriaMese": {
+    "placeholders": {
+      "mese": {
+        "type": "String"
+      }
+    }
+  },
+  "mostraTutteTransazioni": "Mostra tutte le transazioni",
+  "mostraSoloUsciteSenzaCategoria": "Mostra solo le uscite senza categoria",
+  "cercaTraTransazioni": "Cerca tra le transazioni, anche per importo",
+  "cercaSuggerimento": "Beneficiario, categoria o nota",
+  "riconciliata": "Riconciliata",
+  "filtraPerConto": "Filtra per conto",
+  "tuttiIConti": "Tutti i conti",
+  "contoFiltro": "Conto: {nome}",
+  "@contoFiltro": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "tutti": "tutti",
+  "tuttiIMesi": "Tutti i mesi",
+  "soloMeseScelto": "Solo il mese scelto",
+  "rinominareBeneficiario": "Rinominare il beneficiario?",
+  "rinominaBeneficiarioTesto": "Hai cambiato «{vecchio}» in «{nuovo}». {n, plural, =1{Un'altra transazione ha} other{Altre {n} transazioni hanno}} il vecchio nome.",
+  "@rinominaBeneficiarioTesto": {
+    "placeholders": {
+      "vecchio": {
+        "type": "String"
+      },
+      "nuovo": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "soloQuestaTransazione": "Solo questa transazione",
+  "tutteN": "Tutte ({n})",
+  "@tutteN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nuovaTransazione": "Nuova transazione",
+  "modificaTransazione": "Modifica transazione",
+  "creaPrimaConto": "Crea prima un conto.",
+  "creaNuovoConto": "Crea nuovo conto",
+  "eliminareTransazione": "Eliminare la transazione?",
+  "trasferimentoEliminato": "Il trasferimento viene eliminato da entrambi i conti.",
+  "transazioneEliminata": "La transazione viene eliminata definitivamente.",
+  "trasferimentoTooltip": "Trasferimento tra conti: non è né entrata né uscita",
+  "inseritaDaRicorrente": "Inserita da una transazione ricorrente",
+  "confermataDallaBanca": "Confermata dalla banca",
+  "senzaCategoria": "Senza categoria",
+  "senzaImporto": "Senza importo",
+  "trasferimentoA": "Trasferimento a {conto}",
+  "@trasferimentoA": {
+    "placeholders": {
+      "conto": {
+        "type": "String"
+      }
+    }
+  },
+  "trasferimentoDa": "Trasferimento da {conto}",
+  "@trasferimentoDa": {
+    "placeholders": {
+      "conto": {
+        "type": "String"
+      }
+    }
+  },
+  "contoEliminato": "conto eliminato",
+  "contoChiusoTitolo": "{nome} (chiuso)",
+  "@contoChiusoTitolo": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "nessunaUscitaSenzaCategoria": "Nessuna uscita senza categoria.",
+  "nessunaTransazioneMese": "Nessuna transazione in questo mese.",
+  "nessunaTransazione": "Nessuna transazione.",
+  "nessunaTransazioneRicerca": "Nessuna transazione corrisponde alla ricerca.",
+  "nonCiSonoConti": "Non ci sono ancora conti.",
+  "ordina": "Ordina",
+  "xlMese": "Mese",
+  "xlSi": "Sì",
+  "xlNo": "No",
+  "xlNelBudget": "Nel budget",
+  "xlAperto": "Aperto",
+  "xlChiuso": "Chiuso",
+  "xlObiettivo": "Obiettivo",
+  "xlScadenzaObiettivo": "Scadenza obiettivo",
+  "xlSforamento": "Sforamento",
+  "xlNascosta": "Nascosta",
+  "xlVersoConto": "Verso conto",
+  "xlFrequenza": "Frequenza",
+  "xlInizio": "Inizio",
+  "xlFine": "Fine",
+  "xlProssima": "Prossima",
+  "xlInserisciDaSola": "Inserisci da sola",
+  "xlVoce": "Voce",
+  "xlValore": "Valore",
+  "xlMedia": "Media",
+  "xlTotaleEntrate": "Totale entrate",
+  "xlTotaleUscite": "Totale uscite",
+  "xlNetto": "Netto",
+  "xlFoglioBudgetPerMese": "Budget per mese",
+  "xlFoglioEntrateUscite": "Entrate e uscite",
+  "xlFoglioCategorie": "Categorie",
+  "xlFoglioInfo": "Info",
+  "xlFoglioBudget": "Budget {mese}",
+  "@xlFoglioBudget": {
+    "placeholders": {
+      "mese": {
+        "type": "String"
+      }
+    }
+  },
+  "xlFoglioBudgetPeriodo": "Budget {primo} - {ultimo}",
+  "@xlFoglioBudgetPeriodo": {
+    "placeholders": {
+      "primo": {
+        "type": "String"
+      },
+      "ultimo": {
+        "type": "String"
+      }
+    }
+  },
+  "xlBeneficiarioN": "Beneficiario {n}",
+  "@xlBeneficiarioN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "xlSforaCategoria": "Sulla categoria del mese dopo",
+  "xlSforaDaAssegnare": "Su Da assegnare del mese dopo",
+  "xlEsportatoIl": "Esportato il",
+  "xlPeriodo": "Periodo",
+  "xlTutto": "Tutto",
+  "xlDallInizio": "dall'inizio",
+  "xlAnonimizzati": "Beneficiari e note anonimizzati",
+  "xlImporti": "Importi",
+  "xlImportiNota": "In euro con due decimali; entrate e uscite in colonne separate, sempre positive. Date nel formato aaaa-mm-gg.",
+  "xlBudgetPerMeseNota": "Una riga per categoria e mese (aaaa-mm), più «Da assegnare» del mese.",
+  "xlFileTutto": "DuckySaving{budget} - tutto - {data}.xlsx",
+  "@xlFileTutto": {
+    "placeholders": {
+      "budget": {
+        "type": "String"
+      },
+      "data": {
+        "type": "String"
+      }
+    }
+  },
+  "xlFileMese": "DuckySaving{budget} - {mese}.xlsx",
+  "@xlFileMese": {
+    "placeholders": {
+      "budget": {
+        "type": "String"
+      },
+      "mese": {
+        "type": "String"
+      }
+    }
+  },
+  "xlSalvaTitolo": "Salva l'esportazione in Excel",
+  "xlSpiegazione": "Tutto il budget in un file .xlsx: transazioni, budget per mese, conti, categorie, ricorrenti e informazioni. Importi in euro con due decimali, date aaaa-mm-gg. Il file resta sul dispositivo, nella cartella che scegli.",
+  "xlDaUnaData": "Da una data a un'altra",
+  "xlDal": "Dal",
+  "xlAl": "Al",
+  "xlAnonimizza": "Anonimizza beneficiari e note",
+  "xlAnonimizzaNota": "I beneficiari diventano «Beneficiario 1», «Beneficiario 2»…; le note si tolgono. Conti e categorie restano.",
+  "xlEsporto": "Esporto…",
+  "xlEsporta": "Esporta",
+  "xlBudgetEsportato": "Budget esportato in Excel.",
+  "xlEsportazioneSalvata": "Esportazione in Excel salvata.",
+  "xlNonRiuscita": "Esportazione non riuscita: {errore}",
+  "@xlNonRiuscita": {
+    "placeholders": {
+      "errore": {
+        "type": "String"
+      }
+    }
+  },
+  "freqUnaVolta": "Una volta sola",
+  "freqGiornaliera": "Ogni giorno",
+  "freqSettimanale": "Ogni settimana",
+  "freqDueSettimane": "Ogni 2 settimane",
+  "freqDueVolteMese": "Due volte al mese",
+  "freqQuattroSettimane": "Ogni 4 settimane",
+  "freqMensile": "Ogni mese",
+  "freqDueMesi": "Ogni 2 mesi",
+  "freqTrimestrale": "Ogni 3 mesi",
+  "freqQuattroMesi": "Ogni 4 mesi",
+  "freqSemestrale": "Ogni 6 mesi",
+  "freqAnnuale": "Ogni anno",
+  "freqDueAnni": "Ogni 2 anni",
+  "rpSchedaDoveVanno": "Dove vanno i soldi",
+  "rpSchedaBeneficiari": "Beneficiari",
+  "rpSchedaAndamento": "Andamento",
+  "rpSchedaEntrateUscite": "Entrate e uscite",
+  "rpSchedaPatrimonio": "Patrimonio",
+  "rpPeriodoMese": "Mese singolo",
+  "rpPeriodoTreMesi": "Tre mesi",
+  "rpPeriodoSeiMesi": "Sei mesi",
+  "rpPeriodoAnno": "Da inizio anno",
+  "rpPeriodoDodiciMesi": "Dodici mesi",
+  "rpPeriodoAScelta": "Mesi a scelta…",
+  "rpPeriodo": "Periodo",
+  "rpCambiaMesi": "Cambia i mesi",
+  "rpPrimoMese": "Primo mese del periodo",
+  "rpUltimoMese": "Ultimo mese del periodo",
+  "rpEntrateDi": "entrate di {periodo}",
+  "@rpEntrateDi": {
+    "placeholders": {
+      "periodo": {
+        "type": "String"
+      }
+    }
+  },
+  "rpGiaDisponibili": "già disponibili (avanzo e saldi iniziali)",
+  "rpDaCoprire": "da coprire dai mesi prima",
+  "rpAssegnatoCategorie": "assegnato alle categorie",
+  "rpSpesoCategorie": "speso nelle categorie",
+  "rpGruppiScelte": "Le categorie scelte divise per gruppi",
+  "rpGruppiDisponibili": "I soldi disponibili divisi per gruppi",
+  "rpGruppiEntrate": "Le entrate divise per gruppi",
+  "rpSpiegaScelte": "Ogni blocco è largo quanto la sua quota del totale delle categorie scelte.",
+  "rpSpiegaDisponibili": "Soldi disponibili: le entrate del periodo più quelli che c'erano già (avanzo dei mesi prima e saldi iniziali). Le righe sono la parte ancora da assegnare, come nel Budget.",
+  "rpSpiegaAssegnato": "Ogni blocco è largo quanto la sua quota delle entrate. Le righe sono la parte delle entrate non ancora assegnata.",
+  "rpSpiegaSpeso": "Ogni blocco è largo quanto la sua quota delle entrate. Le righe sono la parte delle entrate non spesa.",
+  "rpFlussoDisponibili": "Il flusso dei soldi disponibili",
+  "rpFlussoEntrate": "Il flusso delle entrate",
+  "rpFlussoUscite": "Il flusso delle uscite",
+  "rpSulTotaleAssegnato": "assegnato",
+  "rpSulTotaleSpeso": "speso",
+  "rpSpFlussoDisponibili": "I soldi disponibili si dividono nei gruppi e poi nelle categorie; lo spessore è proporzionale agli euro. Le percentuali sono sul totale {totale}.",
+  "@rpSpFlussoDisponibili": {
+    "placeholders": {
+      "totale": {
+        "type": "String"
+      }
+    }
+  },
+  "rpSpFlussoEntrateTel": "Le entrate si dividono nei gruppi e poi nelle categorie; lo spessore è proporzionale agli euro. Le percentuali sono sul totale {totale}. Per leggerlo meglio aprilo a tutto schermo.",
+  "@rpSpFlussoEntrateTel": {
+    "placeholders": {
+      "totale": {
+        "type": "String"
+      }
+    }
+  },
+  "rpSpFlussoEntrateDesk": "Da sinistra a destra: le entrate si dividono nei gruppi e poi nelle categorie. Lo spessore di ogni flusso è proporzionale agli euro; passa sopra un flusso per vederne l'importo. Le percentuali sono sul totale {totale}.",
+  "@rpSpFlussoEntrateDesk": {
+    "placeholders": {
+      "totale": {
+        "type": "String"
+      }
+    }
+  },
+  "rpSpUsciteTel": "Da quali conti escono i soldi e in quali gruppi e categorie vanno; lo spessore è proporzionale agli euro. Per leggerlo meglio aprilo a tutto schermo.",
+  "rpSpUsciteDesk": "Da sinistra a destra: i conti da cui escono i soldi, poi i gruppi e le categorie in cui vanno. Conta lo speso, qualunque sia la scelta Assegnato/Speso; trasferimenti tra conti e saldi iniziali restano fuori.",
+  "rpGiornoPerGiorno": "{mese} giorno per giorno",
+  "@rpGiornoPerGiorno": {
+    "placeholders": {
+      "mese": {
+        "type": "String"
+      }
+    }
+  },
+  "rpSpGiorno": "Ogni giorno mostra la spesa variabile e si colora rispetto alla media del mese; toccalo per vederne le transazioni.",
+  "rpVocePerVoce": "Voce per voce",
+  "rpSpVoce": "Le barrette sono tutte sulla stessa scala: la categoria più grande fa da riferimento.",
+  "rpRestoOltreDisponibili": "Assegnato oltre i soldi disponibili",
+  "rpRestoEntrateNonAssegnate": "Entrate non assegnate",
+  "rpRestoOltreEntrate": "Assegnato oltre le entrate",
+  "rpRisparmiato": "Risparmiato",
+  "rpSpesoOltreEntrate": "Speso oltre le entrate",
+  "rpNessunImporto": "Nessun importo nel periodo.",
+  "rpDisponibili": "Disponibili",
+  "rpEntrate": "Entrate",
+  "rpDeiSoldiDisponibili": "dei soldi disponibili",
+  "rpDelleEntrate": "delle entrate",
+  "rpSchermoIntero": "Schermo intero",
+  "rpRuotaVerticale": "Ruota in verticale",
+  "rpRaddrizza": "Raddrizza",
+  "rpDiagrammaFlusso": "Diagramma a flusso: {voci}",
+  "@rpDiagrammaFlusso": {
+    "placeholders": {
+      "voci": {
+        "type": "String"
+      }
+    }
+  },
+  "rpSalvaImmagineTitolo": "Salva l'immagine del diagramma",
+  "rpDiagramma": "Diagramma",
+  "rpDiagrammaNonDisegnato": "Diagramma non ancora disegnato.",
+  "rpImmagineNonGenerata": "Immagine non generata.",
+  "rpImmagineSalvata": "Immagine salvata.",
+  "rpImmagineNonCreata": "Immagine non creata: {errore}",
+  "@rpImmagineNonCreata": {
+    "placeholders": {
+      "errore": {
+        "type": "String"
+      }
+    }
+  },
+  "rpCondividiImmagine": "Condividi immagine",
+  "rpSalvaImmagine": "Salva immagine",
+  "rpTotaleUscite": "Totale uscite",
+  "rpComeCambiaSpesa": "Come cambia la spesa",
+  "rpSpesaMedia": "spesa media al mese",
+  "rpSpesaDi": "spesa di {periodo}",
+  "@rpSpesaDi": {
+    "placeholders": {
+      "periodo": {
+        "type": "String"
+      }
+    }
+  },
+  "rpMesePiuCaro": "il mese più caro, {mese}",
+  "@rpMesePiuCaro": {
+    "placeholders": {
+      "mese": {
+        "type": "String"
+      }
+    }
+  },
+  "rpSpesaMeseXMese": "La spesa mese per mese",
+  "rpSpAndamento": "Ogni colonna è la spesa di un mese, divisa per gruppi con gli stessi colori delle altre schede; la linea tratteggiata è la media. Tocca una colonna per vederne il dettaglio.",
+  "rpComeLaMedia": "come la media",
+  "rpRispettoMedia": "{importo} rispetto alla media",
+  "@rpRispettoMedia": {
+    "placeholders": {
+      "importo": {
+        "type": "String"
+      }
+    }
+  },
+  "rpMediaImporto": "media {importo}",
+  "@rpMediaImporto": {
+    "placeholders": {
+      "importo": {
+        "type": "String"
+      }
+    }
+  },
+  "rpMeseXMese": "Mese per mese",
+  "rpSpFreccia": "La freccia confronta ogni mese con il precedente: verso l'alto si è speso di più.",
+  "rpInAumento": "in aumento",
+  "rpInCalo": "in calo",
+  "rpAChiVanno": "A chi vanno i soldi",
+  "rpSpesiIn": "spesi in {periodo}",
+  "@rpSpesiIn": {
+    "placeholders": {
+      "periodo": {
+        "type": "String"
+      }
+    }
+  },
+  "rpNumBeneficiari": "{n, plural, =1{beneficiario} other{beneficiari}}",
+  "@rpNumBeneficiari": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rpPrimiCinque": "della spesa va ai primi cinque",
+  "rpSpesaPerBeneficiario": "Spesa per beneficiario",
+  "rpSpBeneficiari": "Dal beneficiario a cui va di più. Conta la spesa meno i rimborsi; i trasferimenti verso i conti fuori budget compaiono come \"Trasferimento a …\". Tocca un beneficiario per vederne le transazioni.",
+  "rpMostraPrimi": "Mostra solo i primi {n}",
+  "@rpMostraPrimi": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rpMostraTutti": "Mostra tutti i {n} beneficiari",
+  "@rpMostraTutti": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rpTransazioniIn": "{n, plural, =1{1 transazione} other{{n} transazioni}} in {periodo}",
+  "@rpTransazioniIn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "periodo": {
+        "type": "String"
+      }
+    }
+  },
+  "rpSpesoImporto": "Speso {importo}",
+  "@rpSpesoImporto": {
+    "placeholders": {
+      "importo": {
+        "type": "String"
+      }
+    }
+  },
+  "rpUscite": "Uscite",
+  "rpEntrateNelPeriodo": "entrate nel periodo",
+  "rpUsciteNelPeriodo": "uscite nel periodo",
+  "rpNettoNelPeriodo": "netto nel periodo",
+  "rpMesiInAttivo": "mesi chiusi in attivo",
+  "rpEntrateMedie": "entrate medie al mese",
+  "rpUsciteMedie": "uscite medie al mese",
+  "rpNettoMedio": "netto medio al mese",
+  "rpSpEntrateUscite": "Il netto è entrate meno uscite: positivo, il mese ha messo da parte qualcosa. Tocca un gruppo per vederne le categorie.",
+  "rpNSuTot": "{n} su {tot}",
+  "@rpNSuTot": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "tot": {
+        "type": "int"
+      }
+    }
+  },
+  "rpQuantoHai": "Quanto hai",
+  "rpPatrimonioFine": "patrimonio a fine {mese}",
+  "@rpPatrimonioFine": {
+    "placeholders": {
+      "mese": {
+        "type": "String"
+      }
+    }
+  },
+  "rpContiAttivo": "conti in attivo",
+  "rpDebitiCarte": "debiti e carte",
+  "rpAInizio": "a inizio {mese}",
+  "@rpAInizio": {
+    "placeholders": {
+      "mese": {
+        "type": "String"
+      }
+    }
+  },
+  "rpSaldiInizialiAggiunti": "saldi iniziali di conti aggiunti",
+  "rpNelPeriodo": "nel periodo {periodo}",
+  "@rpNelPeriodo": {
+    "placeholders": {
+      "periodo": {
+        "type": "String"
+      }
+    }
+  },
+  "rpPatrimonioFineMese": "Il patrimonio a fine mese",
+  "rpSpPatrimonio": "La somma dei saldi di tutti i conti, anche quelli fuori budget, alla fine di ogni mese. Sopra lo zero i conti in attivo, sotto i debiti; la linea è il patrimonio netto e parte, sul bordo sinistro, dal patrimonio al primo giorno del periodo. Tocca una colonna per scegliere il mese.",
+  "rpDescrPatrimonio": "Patrimonio a fine mese",
+  "rpLegContiAttivo": "Conti in attivo",
+  "rpLegDebiti": "Debiti",
+  "rpLegPatrimonioNetto": "Patrimonio netto",
+  "rpSpPatrimonioFreccia": "La freccia dice quanto è cambiato il patrimonio nel mese, senza contare i saldi iniziali dei conti.",
+  "rpInizioMese": "Inizio {mese}",
+  "@rpInizioMese": {
+    "placeholders": {
+      "mese": {
+        "type": "String"
+      }
+    }
+  },
+  "rpTutte": "tutte",
+  "rpCategorie": "Categorie",
+  "rpBeneficiari": "Beneficiari",
+  "rpAzzeraFiltri": "Azzera filtri",
+  "rpNotaFiltri1": "Contano solo le transazioni che passano i filtri.",
+  "rpNotaFiltri2": "Con il filtro sulle categorie restano fuori le entrate da assegnare e le uscite senza categoria; l'assegnato è solo quello delle categorie scelte.",
+  "rpNotaFiltri3": "L'assegnato non dipende da conti e beneficiari.",
+  "rpNotaFiltri4": "Il patrimonio dipende solo dai conti.",
+  "rpCerca": "Cerca",
+  "rpTuttiMaiusc": "Tutti",
+  "rpNessuno": "Nessuno",
+  "rpGiorniSettimana": "lun,mar,mer,gio,ven,sab,dom",
+  "rpCalMeseFuturo": "Mese futuro: i colori compariranno con le spese.",
+  "rpCalSpiega": "Media giornaliera della spesa variabile: {media}. Verde fino alla media, giallo fino al doppio, rosso oltre. Le categorie segnate come spesa fissa (si cambia toccando la categoria nel Budget) non contano per i colori.",
+  "@rpCalSpiega": {
+    "placeholders": {
+      "media": {
+        "type": "String"
+      }
+    }
+  },
+  "rpCalTocca": "Tocca un giorno per vederne le transazioni.",
+  "rpCalVariabile": "spesa variabile {importo}",
+  "@rpCalVariabile": {
+    "placeholders": {
+      "importo": {
+        "type": "String"
+      }
+    }
+  },
+  "rpCalFisse": "spese fisse {importo}",
+  "@rpCalFisse": {
+    "placeholders": {
+      "importo": {
+        "type": "String"
+      }
+    }
+  },
+  "rpCalNessunaSpesa": "nessuna spesa",
+  "rpCalFisseBreve": "+ {importo} fisse",
+  "@rpCalFisseBreve": {
+    "placeholders": {
+      "importo": {
+        "type": "String"
+      }
+    }
+  },
+  "rpCalF": "F",
+  "rpCalTransazioniDel": "Transazioni del {data}",
+  "@rpCalTransazioniDel": {
+    "placeholders": {
+      "data": {
+        "type": "String"
+      }
+    }
+  },
+  "rpNDiTot": "{n} di {tot}",
+  "@rpNDiTot": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "tot": {
+        "type": "int"
+      }
+    }
+  },
+  "ricTrasferimentoA": "Trasferimento a {conto}",
+  "@ricTrasferimentoA": {
+    "placeholders": {
+      "conto": {
+        "type": "String"
+      }
+    }
+  },
+  "ricContoEliminato": "conto eliminato",
+  "ricVariabile": "Variabile",
+  "ricDalConto": "dal {conto}",
+  "@ricDalConto": {
+    "placeholders": {
+      "conto": {
+        "type": "String"
+      }
+    }
+  },
+  "ricConclusa": "conclusa",
+  "ricInPausa": "in pausa",
+  "ricProssima": "prossima {data}",
+  "@ricProssima": {
+    "placeholders": {
+      "data": {
+        "type": "String"
+      }
+    }
+  },
+  "ricFinoAl": "fino al {data}",
+  "@ricFinoAl": {
+    "placeholders": {
+      "data": {
+        "type": "String"
+      }
+    }
+  },
+  "ricImportoDallaBanca": "importo dalla banca",
+  "ricDaConfermareMinuscolo": "da confermare",
+  "ricTitoloConto": "Ricorrenti · {conto}",
+  "@ricTitoloConto": {
+    "placeholders": {
+      "conto": {
+        "type": "String"
+      }
+    }
+  },
+  "ricTitolo": "Ricorrenti",
+  "ricNuova": "Nuova ricorrente",
+  "ricSpiegazione": "Alla data prevista una ricorrente entra da sola nel registro. Quelle con \"Inserisci da sola\" spento compaiono invece qui tra quelle da confermare: confermata, entra nel registro; scartata, quella volta non avviene. Finché non è confermata non conta nei saldi né nel Budget.",
+  "ricTutteIntestazione": "TUTTE LE RICORRENTI",
+  "ricIntestazione": "RICORRENTI",
+  "ricCerca": "Cerca per nome, beneficiario, categoria o nota",
+  "ricNessunaCorrisponde": "Nessuna ricorrente corrisponde alla ricerca.",
+  "ricNessunaTutte": "Nessuna transazione ricorrente. Aggiungi l'affitto, lo stipendio o un abbonamento: l'app te li proporrà alla scadenza.",
+  "ricNessunaConto": "Nessuna ricorrente per questo conto.",
+  "ricDaConfermareIntestazione": "DA CONFERMARE ({n})",
+  "@ricDaConfermareIntestazione": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ricConfermaTutte": "Conferma tutte",
+  "ricConferma": "Conferma",
+  "ricScarta": "Scarta",
+  "ricVuotoSenzaImporto": "Vuoto per confermarla senza importo",
+  "ricModifica": "Modifica",
+  "ricRiprendi": "Riprendi",
+  "ricMettiInPausa": "Metti in pausa",
+  "ricSpostaAltraCategoria": "Sposta in un'altra categoria",
+  "ricAzioni": "Azioni",
+  "ricAlMese": "{importo} al mese",
+  "@ricAlMese": {
+    "placeholders": {
+      "importo": {
+        "type": "String"
+      }
+    }
+  },
+  "ricEliminareTitolo": "Eliminare la ricorrente?",
+  "ricEliminareTesto": "\"{titolo}\" non verrà più proposta, e le sue volte da confermare vengono tolte. Le transazioni già nel registro restano.",
+  "@ricEliminareTesto": {
+    "placeholders": {
+      "titolo": {
+        "type": "String"
+      }
+    }
+  },
+  "ricSpostaIn": "Sposta «{titolo}» in",
+  "@ricSpostaIn": {
+    "placeholders": {
+      "titolo": {
+        "type": "String"
+      }
+    }
+  },
+  "ricDiCategoria": "Ricorrenti di {nome}",
+  "@ricDiCategoria": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "ricNessunaAttiva": "Nessuna ricorrente attiva: la categoria si può nascondere.",
+  "ricPerNascondere": "Per nascondere la categoria metti in pausa, sposta o elimina le ricorrenti attive.",
+  "ricAttive": "{n, plural, =1{1 attiva} other{{n} attive}}",
+  "@ricAttive": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ricAlMeseTotale": "Al mese {importo}",
+  "@ricAlMeseTotale": {
+    "placeholders": {
+      "importo": {
+        "type": "String"
+      }
+    }
+  },
+  "ricInserisciDaSola": "Inserisci da sola",
+  "ricEntraAllaScadenza": "Entra nel registro alla scadenza",
+  "ricVaConfermata": "Va confermata prima di entrare nel registro",
+  "ricModificaTitolo": "Modifica ricorrente",
+  "ricCreaPrimaConto": "Crea prima un conto.",
+  "ricCreaNuovoConto": "Crea nuovo conto",
+  "ricImportoVariabile": "Importo variabile",
+  "ricImportoVariabileSpiega": "Cambia ogni volta, come lo stipendio o le bollette: lo scrivi quando confermi.",
+  "ricOgniVoltaMeseDopo": "Ogni volta conta nel Budget del mese dopo la sua data.",
+  "ricSiRipete": "Si ripete",
+  "ricPrimaVolta": "Prima volta",
+  "ricProssimaVolta": "Prossima volta",
+  "ricFinoAlCampo": "Fino al",
+  "ricSenzaFine": "Senza fine",
+  "ricPrimaDellaProssima": "Prima della prossima volta",
+  "ricImportoComeBanca": "Importo = quello della banca",
+  "ricImportoComeBancaSpiega": "Quando la banca porta il movimento dello stesso conto, entro {giorni} giorni dalla scadenza, la transazione prende il suo importo reale. Se non arriva, resta da confermare.",
+  "@ricImportoComeBancaSpiega": {
+    "placeholders": {
+      "giorni": {
+        "type": "int"
+      }
+    }
+  },
+  "ricEsitoDaBanca": "Alla data prevista non entra nulla finché la banca non porta il movimento: se non arriva, la volta compare tra quelle da confermare.",
+  "ricEsitoAutomaticaVariabile": "Alla data prevista entra da sola nel registro senza importo, come promemoria. Se l'app resta chiusa per qualche giorno, all'apertura inserisce anche le volte arretrate.",
+  "ricEsitoAutomatica": "Alla data prevista la transazione entra da sola nel registro. Se l'app resta chiusa per qualche giorno, all'apertura inserisce anche le volte arretrate, ognuna con la sua data.",
+  "ricEsitoDaConfermare": "Alla data prevista la transazione compare tra quelle da confermare; entra nel registro quando la confermi. Se l'app resta chiusa per qualche giorno, all'apertura propone anche le volte arretrate, ognuna con la sua data.",
+  "ricSalva": "Salva ricorrente",
+  "bnEsitoNuove": "Nuove: {nuove}, confermate dalla banca: {abbinate}",
+  "@bnEsitoNuove": {
+    "placeholders": {
+      "nuove": {
+        "type": "int"
+      },
+      "abbinate": {
+        "type": "int"
+      }
+    }
+  },
+  "bnEsitoDaAbbinare": ", da abbinare: {n}",
+  "@bnEsitoDaAbbinare": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bnEsitoTrasferimenti": ", trasferimenti tra i tuoi conti: {n}",
+  "@bnEsitoTrasferimenti": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bnEsitoDaCategorizzare": ", da categorizzare: {n}",
+  "@bnEsitoDaCategorizzare": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bnContiNonAggiornati": "Conti non aggiornati: {n}",
+  "@bnContiNonAggiornati": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bnDaSapere": "Da sapere (conti aggiornati comunque):",
+  "bnMancaSessione": "Manca la sessione su questo dispositivo: premi «Rinnova».",
+  "bnConsensoScadutoRinnova": "Consenso scaduto: premi «Rinnova».",
+  "bnNonInEuroAvviso": "{n, plural, =1{1 movimento non in euro non importato: il collegamento e il consenso sono a posto.} other{{n} movimenti non in euro non importati: il collegamento e il consenso sono a posto.}}",
+  "@bnNonInEuroAvviso": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bnNonRiuscito": "Non riuscito: {errore}",
+  "@bnNonRiuscito": {
+    "placeholders": {
+      "errore": {
+        "type": "String"
+      }
+    }
+  },
+  "bnAggiornatoAlle": "Aggiornato alle {ora}, {movimenti}",
+  "@bnAggiornatoAlle": {
+    "placeholders": {
+      "ora": {
+        "type": "String"
+      },
+      "movimenti": {
+        "type": "String"
+      }
+    }
+  },
+  "bnNuoviMovimenti": "{n, plural, =0{nessun nuovo movimento} =1{1 nuovo movimento} other{{n} nuovi movimenti}}",
+  "@bnNuoviMovimenti": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bnBancheDaRinnovare": "Banche da rinnovare",
+  "bnProblemaBanca": "Problema con la banca",
+  "bnDaRinnovareElenco": "Da rinnovare: {banche}.",
+  "@bnDaRinnovareElenco": {
+    "placeholders": {
+      "banche": {
+        "type": "String"
+      }
+    }
+  },
+  "bnCopia": "Copia",
+  "bnRinnova": "Rinnova",
+  "bnVedi": "Vedi",
+  "bnScaricoMovimenti": "Scarico i movimenti…",
+  "bnAggiornaDallaBanca": "Aggiorna dalla banca",
+  "bnAggiornaDalleBanche": "Aggiorna dalle banche",
+  "bnStatoScaduto": "Consenso scaduto",
+  "bnStatoInScadenza": "{giorni, plural, =1{Il consenso scade fra 1 giorno} other{Il consenso scade fra {giorni} giorni}}",
+  "@bnStatoInScadenza": {
+    "placeholders": {
+      "giorni": {
+        "type": "int"
+      }
+    }
+  },
+  "bnStatoValido": "Consenso fino al {data}",
+  "@bnStatoValido": {
+    "placeholders": {
+      "data": {
+        "type": "String"
+      }
+    }
+  },
+  "bnMaiScaricato": "mai scaricato",
+  "bnUltimoScarico": "ultimo scarico {data}",
+  "@bnUltimoScarico": {
+    "placeholders": {
+      "data": {
+        "type": "String"
+      }
+    }
+  },
+  "bnImportaTutto": "; importa tutto",
+  "bnImportaDal": "; importa dal {data}",
+  "@bnImportaDal": {
+    "placeholders": {
+      "data": {
+        "type": "String"
+      }
+    }
+  },
+  "bnTrascinaRiordinare": "Trascina per riordinare",
+  "bnDaRinnovareScaduto": "Da rinnovare: il consenso è scaduto il {data}",
+  "@bnDaRinnovareScaduto": {
+    "placeholders": {
+      "data": {
+        "type": "String"
+      }
+    }
+  },
+  "bnDaRinnovareSessione": "Da rinnovare: manca la sessione su questo dispositivo",
+  "bnDaRinnovareRifiutato": "Da rinnovare: la banca ha detto che il consenso non è più valido",
+  "bnUltimoAggiornamentoNonRiuscito": "Ultimo aggiornamento non riuscito (il consenso è valido): {errore}",
+  "@bnUltimoAggiornamentoNonRiuscito": {
+    "placeholders": {
+      "errore": {
+        "type": "String"
+      }
+    }
+  },
+  "bnNonInEuroRiga": "{n, plural, =1{1 movimento non in euro non importato (il conto è aggiornato)} other{{n} movimenti non in euro non importati (il conto è aggiornato)}}",
+  "@bnNonInEuroRiga": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bnAggiorna": "Aggiorna",
+  "bnAltro": "Altro",
+  "bnCambiaContoApp": "Cambia conto dell'app…",
+  "bnContiAccantonamentoPuntini": "Conti di accantonamento…",
+  "bnDataPartenzaPuntini": "Data di partenza…",
+  "bnRinnovaConsenso": "Rinnova il consenso",
+  "bnScollega": "Scollega",
+  "bnIncollaCodice": "Incolla il codice",
+  "bnIncollaCodiceSpiega": "Nel browser accedi a {banca} e autorizza. Alla fine si apre una pagina di DuckySaving con un codice: copialo e incollalo qui (va bene anche l'indirizzo intero della pagina).",
+  "@bnIncollaCodiceSpiega": {
+    "placeholders": {
+      "banca": {
+        "type": "String"
+      }
+    }
+  },
+  "bnCodice": "Codice",
+  "bnContinua": "Continua",
+  "bnSaldiCoincidono": "I saldi coincidono.",
+  "bnEtichettaDifferenza": "Differenza",
+  "bnInAttesaAccredito": "In attesa di accredito",
+  "bnInAttesaAddebito": "In attesa di addebito",
+  "bnInSospesoBanca": "In sospeso in banca",
+  "bnNomeFuoriBudget": "{nome} (fuori budget)",
+  "@bnNomeFuoriBudget": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "bnSalvo": "Salvo…",
+  "bnImportoChiave": "Importo la chiave…",
+  "bnRimuovo": "Rimuovo…",
+  "bnCollego": "Collego…",
+  "bnScollego": "Scollego…",
+  "bnAppIdNonValido": "L'Application ID è un codice come 1a2b3c4d-5e6f-…: controllalo.",
+  "bnAppIdSalvato": "Application ID salvato nel portachiavi.",
+  "bnScegliChiave": "Scegli la chiave privata (.pem) di Enable Banking",
+  "bnChiaveSalvata": "Chiave salvata nel portachiavi. Il file si può togliere dal PC.",
+  "bnCredenzialiTolte": "Credenziali tolte da questo dispositivo.",
+  "bnQualeBanca": "Quale banca colleghi?",
+  "bnNessunContoRestituito": "La banca non ha restituito conti.",
+  "bnNessunContoCollegato": "Nessun conto collegato.",
+  "bnCollegatiN": "{n, plural, =1{Collegato 1 conto: premi «Aggiorna dalla banca» per scaricare i movimenti.} other{Collegati {n} conti: premi «Aggiorna dalla banca» per scaricare i movimenti.}}",
+  "@bnCollegatiN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bnACheContoCorrispondono": "A quale conto corrispondono?",
+  "bnNonCollegare": "Non collegare",
+  "bnCollega": "Collega",
+  "bnContoCambiato": "{descrizione} ora va in {conto}: al prossimo scarico scegli da quando importare.",
+  "@bnContoCambiato": {
+    "placeholders": {
+      "descrizione": {
+        "type": "String"
+      },
+      "conto": {
+        "type": "String"
+      }
+    }
+  },
+  "bnNessunAltroConto": "Non ci sono altri conti aperti in DuckySaving.",
+  "bnContiAccantonamento": "Conti di accantonamento",
+  "bnAccantonamentoSpiega": "Segna i conti di DuckySaving che sulla banca sono portafogli dentro questo conto: il loro saldo si somma nel confronto.",
+  "bnDataPartenzaSalvata": "Data di partenza salvata: vale dal prossimo scarico.",
+  "bnScollegato": "{descrizione} scollegato. Le transazioni restano.",
+  "@bnScollegato": {
+    "placeholders": {
+      "descrizione": {
+        "type": "String"
+      }
+    }
+  },
+  "bnCredenzialiTitolo": "Credenziali di Enable Banking",
+  "bnCredenzialiSpiega": "Restano nel portachiavi di questo dispositivo: non vanno nel budget né su Dropbox.",
+  "bnChiavePresente": "Chiave privata: presente",
+  "bnChiaveManca": "Chiave privata: manca",
+  "bnSostituisciChiave": "Sostituisci la chiave",
+  "bnImportaChiavePem": "Importa chiave .pem",
+  "bnRimuoviCredenziali": "Rimuovi le credenziali",
+  "bnContiCollegati": "Conti collegati",
+  "bnNessunContoCollegatoSpiega": "Nessun conto collegato. Collega una banca (ING, Webank…) per scaricare i movimenti nel conto che scegli.",
+  "bnCollegaBanca": "Collega banca",
+  "bnConferma": "Conferma",
+  "bnStessoGiorno": "stesso giorno della banca",
+  "bnGiorniPrima": "{n, plural, =1{1 giorno prima della banca} other{{n} giorni prima della banca}}",
+  "@bnGiorniPrima": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bnGiorniDopo": "{n, plural, =1{1 giorno dopo la banca} other{{n} giorni dopo la banca}}",
+  "@bnGiorniDopo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bnDaAbbinare": "Da abbinare",
+  "bnDaAbbinareSpiega": "Movimenti della banca con lo stesso importo di più spese già scritte a mano, a pochi giorni di distanza. Scegli quale spesa è lo stesso movimento («Abbina a questa»: tiene categoria e nota) oppure «Nuovo movimento» se non è nessuna; «Ignora» lo lascia fuori. Finché non scegli, il movimento non entra nel registro.",
+  "bnMovimentoDellaBanca": "MOVIMENTO DELLA BANCA",
+  "bnSenzaBeneficiario": "Senza beneficiario",
+  "bnContoDi": "Conto: {conto}",
+  "@bnContoDi": {
+    "placeholders": {
+      "conto": {
+        "type": "String"
+      }
+    }
+  },
+  "bnTestoBanca": "Testo della banca: {testo}",
+  "@bnTestoBanca": {
+    "placeholders": {
+      "testo": {
+        "type": "String"
+      }
+    }
+  },
+  "bnCandidateSparite": "Le spese candidate non ci sono più: aggiungilo come movimento nuovo.",
+  "bnEQuestaSpesa": "È questa spesa già scritta?",
+  "bnEUnaDiQueste": "È una di queste {n} spese già scritte?",
+  "@bnEUnaDiQueste": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bnNonENessuna": "Non è nessuna di queste?",
+  "bnIgnora": "Ignora",
+  "bnNuovoMovimento": "Nuovo movimento",
+  "bnPiuProbabile": "Più probabile",
+  "bnAbbinaAQuesta": "Abbina a questa",
+  "bnDaCategorizzare": "Da categorizzare",
+  "bnNessunaUscitaSenza": "Nessuna uscita dalla banca senza categoria.",
+  "bnUsalaSempre": "Usala sempre quando il testo contiene:",
+  "bnRegoleTitolo": "Regole beneficiario → categoria",
+  "bnRegoleSpiega": "Senza regola si usa l'ultima categoria data allo stesso beneficiario.",
+  "bnNessunaRegola": "Nessuna regola.",
+  "bnEliminaRegola": "Elimina la regola",
+  "bnFiltroTutti": "Tutti",
+  "bnFiltroManuale": "Abbinati a mano",
+  "bnFiltroRicorrente": "Abbinati a ricorrente",
+  "bnFiltroNuova": "Nuove transazioni",
+  "bnFiltroIgnorato": "Ignorati",
+  "bnFiltroRegistrato": "Già nel registro",
+  "bnPeriodo30": "Ultimi 30 giorni",
+  "bnPeriodo3Mesi": "Ultimi 3 mesi",
+  "bnPeriodo12Mesi": "Ultimi 12 mesi",
+  "bnPeriodoTutto": "Tutto",
+  "bnEsitoEliminata": "Transazione eliminata dopo lo scarico",
+  "bnEsitoManuale": "Abbinato a una transazione scritta a mano{dove}",
+  "@bnEsitoManuale": {
+    "placeholders": {
+      "dove": {
+        "type": "String"
+      }
+    }
+  },
+  "bnEsitoRicorrente": "Abbinato a una ricorrente{dove}",
+  "@bnEsitoRicorrente": {
+    "placeholders": {
+      "dove": {
+        "type": "String"
+      }
+    }
+  },
+  "bnEsitoNuovaEntrata": "Nuova transazione · Entrata, va in Da assegnare",
+  "bnSuggerisciTrasferimento": "Forse è un trasferimento con {conto} ({data})",
+  "@bnSuggerisciTrasferimento": {
+    "placeholders": {
+      "conto": {"type": "String"},
+      "data": {"type": "String"}
+    }
+  },
+  "bnConfermaTrasferimento": "Trasforma in trasferimento",
+  "bnTrasferimentoCreato": "Trasferimento creato",
+  "bnTrasferimentoNonPiuPossibile": "Non è più possibile: le transazioni sono cambiate",
+  "bnEsitoNuova": "Nuova transazione{dove}",
+  "@bnEsitoNuova": {
+    "placeholders": {
+      "dove": {
+        "type": "String"
+      }
+    }
+  },
+  "bnEsitoDaAbbinareRiga": "Da abbinare: scegli in Banche",
+  "bnEsitoIgnorato": "Ignorato: non è nel registro",
+  "bnEsitoRegistrato": "Nel registro (scaricato prima dello storico){dove}",
+  "@bnEsitoRegistrato": {
+    "placeholders": {
+      "dove": {
+        "type": "String"
+      }
+    }
+  },
+  "bnMovimentiScaricati": "Movimenti scaricati",
+  "bnStoricoSpiega": "Ogni movimento arrivato dalle banche e dove è finito. Tocca una riga per aprire la transazione collegata.",
+  "bnTutteLeBanche": "Tutte le banche",
+  "bnRiepilogoFiltro": "{n, plural, =1{1 movimento} other{{n} movimenti}} · entrate {entrate} · uscite {uscite}",
+  "@bnRiepilogoFiltro": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "entrate": {
+        "type": "String"
+      },
+      "uscite": {
+        "type": "String"
+      }
+    }
+  },
+  "bnNessunMovimentoScaricato": "Nessun movimento scaricato finora. Collega una banca e usa «Aggiorna dalla banca».",
+  "bnNessunMovimentoFiltri": "Nessun movimento con questi filtri.",
+  "bnScegliSpesaGiusta": "Scegli la spesa giusta nella lista «Da abbinare».",
+  "bnRipristinareTitolo": "Ripristinare il movimento?",
+  "bnRipristinareTesto": "Torna nella lista «Da abbinare» se ci sono spese simili, altrimenti entra nel registro come transazione nuova.",
+  "bnTransazioneEliminata": "La transazione collegata è stata eliminata.",
+  "bnParteManuali": "abbinati a mano: {n}",
+  "@bnParteManuali": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bnParteRicorrenti": "a ricorrenti: {n}",
+  "@bnParteRicorrenti": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bnParteNuovi": "nuovi: {n}",
+  "@bnParteNuovi": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bnParteDaAbbinare": "da abbinare: {n}",
+  "@bnParteDaAbbinare": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bnParteIgnorati": "ignorati: {n}",
+  "@bnParteIgnorati": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bnStoricoVuoto": "Qui vedrai ogni movimento arrivato dalle banche e dove è finito.",
+  "bnStoricoTotale": "{n, plural, =1{1 movimento} other{{n} movimenti}}{parti}.",
+  "@bnStoricoTotale": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "parti": {
+        "type": "String"
+      }
+    }
+  },
+  "bnVediMovimenti": "Vedi i movimenti scaricati",
+  "bnDoppioniTitolo": "Doppioni già importati",
+  "bnDoppioniSpiega": "Cerca i movimenti della banca che hanno già una spesa scritta a mano (stesso conto e importo, al massimo {giorni} giorni di distanza) e unisce le coppie che scegli. Resta la spesa scritta a mano, con categoria e note.",
+  "@bnDoppioniSpiega": {
+    "placeholders": {
+      "giorni": {
+        "type": "int"
+      }
+    }
+  },
+  "bnCercaDoppioni": "Cerca doppioni",
+  "bnNessunDoppione": "Nessun doppione trovato.",
+  "bnDoppioniTrovati": "Doppioni trovati: {n}",
+  "@bnDoppioniTrovati": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bnDoppioniDialogoSpiega": "Per ogni coppia scelta resta la spesa scritta a mano, confermata dalla banca; la copia arrivata dalla banca si elimina. Subito dopo puoi annullare con «Annulla modifica» o Ctrl+Z.",
+  "bnDoppioniMassimo": "Si uniscono al massimo {max} coppie per volta: ripeti la ricerca per le altre.",
+  "@bnDoppioniMassimo": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "bnDoppioneRiga": "A mano: {dataMano} · {benMano}\nBanca: {dataBanca} · {benBanca}",
+  "@bnDoppioneRiga": {
+    "placeholders": {
+      "dataMano": {
+        "type": "String"
+      },
+      "benMano": {
+        "type": "String"
+      },
+      "dataBanca": {
+        "type": "String"
+      },
+      "benBanca": {
+        "type": "String"
+      }
+    }
+  },
+  "bnUnisci": "Unisci {n}",
+  "@bnUnisci": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bnDaQuandoImportare": "Da quando importare?",
+  "bnDaQuandoSpiega": "{banca} · {descrizione}. Scegli una data se il periodo prima è già registrato a mano: quei movimenti non entrano.",
+  "@bnDaQuandoSpiega": {
+    "placeholders": {
+      "banca": {
+        "type": "String"
+      },
+      "descrizione": {
+        "type": "String"
+      }
+    }
+  },
+  "bnTutto": "Tutto",
+  "bnTuttoSpiega": "Quello che dà la banca: la prima volta gli ultimi {giorni} giorni",
+  "@bnTuttoSpiega": {
+    "placeholders": {
+      "giorni": {
+        "type": "int"
+      }
+    }
+  },
+  "bnDalData": "Dal {data}",
+  "@bnDalData": {
+    "placeholders": {
+      "data": {
+        "type": "String"
+      }
+    }
+  },
+  "bnCambiaData": "Cambia data",
+  "bnAvvisoConsenso": "Consenso {parti}",
+  "@bnAvvisoConsenso": {
+    "placeholders": {
+      "parti": {
+        "type": "String"
+      }
+    }
+  },
+  "bnAvvisoScaduto": "scaduto: {banche}",
+  "@bnAvvisoScaduto": {
+    "placeholders": {
+      "banche": {
+        "type": "String"
+      }
+    }
+  },
+  "bnAvvisoInScadenza": "in scadenza: {banche}",
+  "@bnAvvisoInScadenza": {
+    "placeholders": {
+      "banche": {
+        "type": "String"
+      }
+    }
+  },
+  "bnSaldoNonFornito": "La banca non fornisce il saldo del conto.",
+  "bnSaldoNonConfrontabile": "Saldo della banca in {valuta}: non confrontabile con DuckySaving.",
+  "@bnSaldoNonConfrontabile": {
+    "placeholders": {
+      "valuta": {
+        "type": "String"
+      }
+    }
+  },
+  "bnSaldoContabile": "contabile",
+  "bnSaldoDisponibile": "disponibile",
+  "bnLettoIl": "{giorno}/{mese} alle {ora}",
+  "@bnLettoIl": {
+    "placeholders": {
+      "giorno": {
+        "type": "String"
+      },
+      "mese": {
+        "type": "String"
+      },
+      "ora": {
+        "type": "String"
+      }
+    }
+  },
+  "bnSaldoBanca": "Saldo della banca ({tipo}, letto il {letto}): {saldoBanca} · DuckySaving: {saldoApp}",
+  "@bnSaldoBanca": {
+    "placeholders": {
+      "tipo": {
+        "type": "String"
+      },
+      "letto": {
+        "type": "String"
+      },
+      "saldoBanca": {
+        "type": "String"
+      },
+      "saldoApp": {
+        "type": "String"
+      }
+    }
+  },
+  "bnCompresiAccantonamenti": "Compresi gli accantonamenti: {nomi}.",
+  "@bnCompresiAccantonamenti": {
+    "placeholders": {
+      "nomi": {
+        "type": "String"
+      }
+    }
+  },
+  "bnInAttesaRiga": "{etichetta}: {importo} ({nomi}).",
+  "@bnInAttesaRiga": {
+    "placeholders": {
+      "etichetta": {
+        "type": "String"
+      },
+      "importo": {
+        "type": "String"
+      },
+      "nomi": {
+        "type": "String"
+      }
+    }
+  },
+  "bnDifferenzaRiga": "{etichetta}: {importo} {verso}.",
+  "@bnDifferenzaRiga": {
+    "placeholders": {
+      "etichetta": {
+        "type": "String"
+      },
+      "importo": {
+        "type": "String"
+      },
+      "verso": {
+        "type": "String"
+      }
+    }
+  },
+  "bnInPiuApp": "in più in DuckySaving",
+  "bnInMenoApp": "in meno in DuckySaving",
+  "bnSaldoContabileNota": "Il saldo contabile è {importo}: può includere risparmi impegnati o accantonamenti.",
+  "@bnSaldoContabileNota": {
+    "placeholders": {
+      "importo": {
+        "type": "String"
+      }
+    }
+  },
+  "bnSoloDisponibile": "La banca dà solo il saldo disponibile: può includere fido e movimenti in sospeso.",
+  "bnInSospesoRiga": "{etichetta}: {importo} · {nome}",
+  "@bnInSospesoRiga": {
+    "placeholders": {
+      "etichetta": {
+        "type": "String"
+      },
+      "importo": {
+        "type": "String"
+      },
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "sncOggiAlle": "oggi alle {ora}",
+  "@sncOggiAlle": {
+    "placeholders": {
+      "ora": {
+        "type": "String"
+      }
+    }
+  },
+  "sncIlAlle": "il {data} alle {ora}",
+  "@sncIlAlle": {
+    "placeholders": {
+      "data": {
+        "type": "String"
+      },
+      "ora": {
+        "type": "String"
+      }
+    }
+  },
+  "sncSoloDesktop": "La sincronizzazione funziona su Windows e Linux (attraverso una cartella di Dropbox) e su Android (collegandosi a Dropbox).",
+  "sncCartellaCondivisaPer": "Cartella condivisa per DuckySaving",
+  "sncNonRiescoUsare": "Non riesco a usare la cartella: {errore}",
+  "@sncNonRiescoUsare": {
+    "placeholders": {
+      "errore": {
+        "type": "String"
+      }
+    }
+  },
+  "sncNonRiescoAprireDropbox": "Non riesco ad aprire Dropbox: {errore}",
+  "@sncNonRiescoAprireDropbox": {
+    "placeholders": {
+      "errore": {
+        "type": "String"
+      }
+    }
+  },
+  "sncNonRiescoCollegareDropbox": "Non riesco a collegare Dropbox: {errore}",
+  "@sncNonRiescoCollegareDropbox": {
+    "placeholders": {
+      "errore": {
+        "type": "String"
+      }
+    }
+  },
+  "sncNonRiescoAprireBrowser": "Non riesco ad aprire il browser.",
+  "sncScriviChiave": "Scrivi prima la chiave dell'app Dropbox.",
+  "sncIncollaCodice": "Incolla il codice mostrato da Dropbox.",
+  "sncScriviCartella": "Scrivi il nome della cartella di Dropbox.",
+  "sncSpiegaCartella": "Per usare questo budget su più computer, scegli una cartella dentro Dropbox (per esempio \"Dropbox/DuckySaving\"). DuckySaving ci scrive le modifiche di questo computer e legge quelle degli altri: ognuno tiene i suoi dati e funziona anche senza rete.",
+  "sncSpiegaPiuBudget": "La stessa cartella può contenere più budget: ognuno ha la sua sottocartella.",
+  "sncQuestoBudget": "questo budget",
+  "sncSincronizzaBudget": "Sincronizza \"{nome}\"",
+  "@sncSincronizzaBudget": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "sncApriGiaCondiviso": "Apri un budget già condiviso",
+  "sncSpiegaDropbox": "Per usare questo budget anche sui computer, DuckySaving si collega al tuo Dropbox. Non serve la password: Dropbox ti chiede il permesso nel browser. La chiave dell'app è già inserita: tocca \"Collega Dropbox\".",
+  "sncChiaveApp": "Chiave dell'app Dropbox",
+  "sncCollegaDropbox": "Collega Dropbox",
+  "sncNelBrowser": "Nel browser tocca \"Consenti\" e copia il codice che Dropbox mostra, poi torna qui e incollalo.",
+  "sncCodiceDropbox": "Codice di Dropbox",
+  "sncDropboxCollegato": "Dropbox è collegato. Scegli la cartella dove stanno i budget condivisi: sui computer è la stessa cartella dentro Dropbox. Ognuno tiene i suoi dati e funziona anche senza rete.",
+  "sncCartellaDropbox": "Cartella di Dropbox",
+  "sncCartellaEsempio": "Per esempio DuckySaving: la crea se non c'è.",
+  "sncSfogliaDropbox": "Sfoglia Dropbox",
+  "sncScollegaDropbox": "Scollega Dropbox",
+  "sncSmettereTitolo": "Smettere di sincronizzare?",
+  "sncSmettereTesto": "Il budget resta su questo computer com'è ora. Le modifiche fatte qui non arriveranno più agli altri dispositivi, e viceversa, finché non riattivi la sincronizzazione.",
+  "sncSmetti": "Smetti",
+  "sncCartellaCondivisaIntestazione": "CARTELLA CONDIVISA",
+  "sncBudgetProtetto": "Budget protetto da password: i file nella cartella condivisa sono cifrati.",
+  "sncPartiraApertura": "La sincronizzazione partirà alla prossima apertura.",
+  "sncSincronizzaOra": "Sincronizza ora",
+  "sncSmettiDiSincronizzare": "Smetti di sincronizzare",
+  "sncAltriDispositivi": "ALTRI DISPOSITIVI",
+  "sncPerAprireAndroid": "Per aprire questo budget su un computer: installa DuckySaving e Dropbox, apri \"I miei budget\", scegli \"Apri un budget condiviso\" e indica la cartella di Dropbox che vedi qui sopra.",
+  "sncPerAprireComputer": "Per aprire questo budget su un altro computer: installa DuckySaving, apri \"I miei budget\" e scegli \"Apri un budget condiviso\", indicando la stessa cartella di Dropbox.",
+  "sncInCorso": "Sincronizzazione in corso…",
+  "sncUltimoTentativo": "Ultimo tentativo non riuscito: {errore}",
+  "@sncUltimoTentativo": {
+    "placeholders": {
+      "errore": {
+        "type": "String"
+      }
+    }
+  },
+  "sncInAttesaPrimoGiro": "In attesa del primo giro",
+  "sncAllineato": "Allineato {quando}",
+  "@sncAllineato": {
+    "placeholders": {
+      "quando": {
+        "type": "String"
+      }
+    }
+  },
+  "sncNonRiescoElenco": "Non riesco a leggere l'elenco degli altri dispositivi: riprova dopo \"Sincronizza ora\".",
+  "sncNessunAltro": "Nessun altro dispositivo ancora: le modifiche di questo dispositivo sono già nella cartella e aspettano il prossimo.",
+  "sncUltimaModifica": "Ultima modifica {quando}",
+  "@sncUltimaModifica": {
+    "placeholders": {
+      "quando": {
+        "type": "String"
+      }
+    }
+  },
+  "sncCollegaPrima": "Collega prima Dropbox da Sincronizzazione.",
+  "sncCartellaCondivisaDialogo": "Cartella condivisa di DuckySaving",
+  "sncQualeBudget": "Quale budget?",
+  "sncAgg": "agg. {quando}",
+  "@sncAgg": {
+    "placeholders": {
+      "quando": {
+        "type": "String"
+      }
+    }
+  },
+  "sncBudgetCondivisoNome": "budget condiviso",
+  "sncGiaSuDispositivo": "\"{nome}\" è già su questo dispositivo: apro quello.",
+  "@sncGiaSuDispositivo": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "sncEsisteGiaTitolo": "Esiste già un budget con questo nome",
+  "sncEsisteGiaTesto": "Su questo dispositivo c'è già un budget «{nome}» non collegato a questo della cartella condivisa. Il tuo budget non viene toccato: quello della cartella si apre come copia separata, per esempio «{nome} (2)». Se erano lo stesso budget, poi elimina il doppione da «I miei budget».",
+  "@sncEsisteGiaTesto": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "sncApriComeCopia": "Apri come copia",
+  "sncCartellaBudgetCondivisi": "La cartella dei budget condivisi",
+  "sncCerca": "Cerca",
+  "sncEliminatoDaAltro": "Questo budget è stato eliminato dalla cartella condivisa da un altro dispositivo.",
+  "sncCondividiDiNuovo": "Condividi di nuovo",
+  "sncEliminaDaQuesto": "Elimina da questo dispositivo",
+  "sncCondividereTitolo": "Condividere di nuovo?",
+  "sncCondividereTesto": "I dati di questo dispositivo tornano nella cartella come un budget condiviso nuovo. Sugli altri dispositivi va aperto da \"Apri un budget condiviso\": fallo da un dispositivo solo, per non creare doppioni.",
+  "sncCondividi": "Condividi",
+  "sncEliminareBudgetTitolo": "Eliminare \"{nome}\"?",
+  "@sncEliminareBudgetTitolo": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "sncEliminareBudgetTesto": "La copia del budget su questo dispositivo viene cancellata, con i suoi backup. Non si può annullare.",
+  "sncCercoBudget": "Cerco i budget nella cartella «{cartella}»…",
+  "@sncCercoBudget": {
+    "placeholders": {
+      "cartella": {
+        "type": "String"
+      }
+    }
+  },
+  "sncNonRiescoLeggereCartella": "Non riesco a leggere la cartella «{cartella}»: {errore}",
+  "@sncNonRiescoLeggereCartella": {
+    "placeholders": {
+      "cartella": {
+        "type": "String"
+      },
+      "errore": {
+        "type": "String"
+      }
+    }
+  },
+  "sncNessunBudgetCondiviso": "In «{cartella}» non ci sono budget condivisi. Controlla il nome della cartella.",
+  "@sncNessunBudgetCondiviso": {
+    "placeholders": {
+      "cartella": {
+        "type": "String"
+      }
+    }
+  },
+  "sncErrore": "Errore",
+  "sncNessunRisultato": "Nessun risultato",
+  "sncRiprova": "Riprova",
+  "sncScaricoBudget": "Scarico il budget «{nome}»…",
+  "@sncScaricoBudget": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "sncMessaggioRete": "Non riesco a collegarmi: controlla la connessione a internet e riprova.",
+  "sncNonRiescoScaricare": "Non riesco a scaricare il budget: {errore}",
+  "@sncNonRiescoScaricare": {
+    "placeholders": {
+      "errore": {
+        "type": "String"
+      }
+    }
+  },
+  "sncNonRiescoLeggereDropbox": "Non riesco a leggere Dropbox: controlla la rete e riprova.",
+  "sncCartellaSuperiore": "Cartella superiore",
+  "sncScegliCartella": "Scegli la cartella",
+  "sncContieneBudget": "{n, plural, =1{Contiene 1 budget condiviso} other{Contiene {n} budget condivisi}}",
+  "@sncContieneBudget": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sncScegliQuesta": "Scegli questa cartella",
+  "sncPuoiChiudere": "Puoi chiudere e scrivere il percorso a mano.",
+  "sncNessunaSottocartella": "Nessuna sottocartella.",
+  "sncContieneBudgetCondivisi": "Contiene budget condivisi",
+  "sncLuceAggiornato": "aggiornato",
+  "sncLuceInAttesa": "in attesa di caricare o scaricare",
+  "sncLuceErrore": "errore",
+  "sncTooltipLuce": "Sincronizzazione: {stato}",
+  "@sncTooltipLuce": {
+    "placeholders": {
+      "stato": {
+        "type": "String"
+      }
+    }
+  },
+  "impTitolo": "Importa",
+  "impTitoloScegliYnab": "Scegli i file esportati da YNAB 4",
+  "impTitoloScegliFoglio": "Scegli il foglio da importare",
+  "impTitoloSalvaModello": "Salva il modello da compilare",
+  "impNomeFileModello": "DuckySaving - modello da compilare.xlsx",
+  "impNonRiescoLeggereFoglio": "Non riesco a leggere il foglio: {errore}",
+  "@impNonRiescoLeggereFoglio": {
+    "placeholders": {
+      "errore": {
+        "type": "String"
+      }
+    }
+  },
+  "impFoglioVuoto": "Il foglio è vuoto.",
+  "impIncollaLink": "Incolla il link del foglio Google.",
+  "impModelloSalvato": "Modello salvato.",
+  "impSalvataggioNonRiuscito": "Salvataggio non riuscito: {errore}",
+  "@impSalvataggioNonRiuscito": {
+    "placeholders": {
+      "errore": {
+        "type": "String"
+      }
+    }
+  },
+  "impNonRiescoAprireFile": "Non riesco ad aprire i file: {errore}",
+  "@impNonRiescoAprireFile": {
+    "placeholders": {
+      "errore": {
+        "type": "String"
+      }
+    }
+  },
+  "impFileNonYnab": "\"{nome}\" non sembra un file esportato da YNAB 4: servono Register.csv e Budget.csv (e, per le ricorrenti, Budget.yfull).",
+  "@impFileNonYnab": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "impImportazioneNonRiuscita": "Importazione non riuscita: {errore}",
+  "@impImportazioneNonRiuscita": {
+    "placeholders": {
+      "errore": {
+        "type": "String"
+      }
+    }
+  },
+  "impTitoloBudgetConDati": "Questo budget ha già dei dati",
+  "impTitoloSostituire": "Sostituire i dati attuali?",
+  "impTestoBudgetConDati": "Puoi importare YNAB in un budget nuovo, lasciando questo com'è, oppure sostituire con YNAB tutti i conti, le categorie, le transazioni e le ricorrenti di questo budget. Le banche collegate e le regole sui beneficiari si tolgono.",
+  "impTestoSostituire": "L'importazione toglie tutti i conti, le categorie, le transazioni e le ricorrenti che ci sono ora e li sostituisce con quelli di YNAB. Le banche collegate e le regole sui beneficiari si tolgono.",
+  "impSostituisciDati": "Sostituisci i dati",
+  "impImportaInNuovoBudget": "Importa in un nuovo budget",
+  "impSostituisciImporta": "Sostituisci e importa",
+  "impCreaImporta": "Crea e importa",
+  "impNomeBudgetDaYnab": "Da YNAB 4",
+  "impImportatiRiepilogo": "Importati {conti, plural, =1{1 conto} other{{conti} conti}}, {categorie, plural, =1{1 categoria} other{{categorie} categorie}}, {transazioni, plural, =1{1 transazione} other{{transazioni} transazioni}}, {assegnazioni, plural, =1{1 assegnazione} other{{assegnazioni} assegnazioni}} e {ricorrenti, plural, =1{1 ricorrente} other{{ricorrenti} ricorrenti}}.",
+  "@impImportatiRiepilogo": {
+    "placeholders": {
+      "conti": {
+        "type": "int"
+      },
+      "categorie": {
+        "type": "int"
+      },
+      "transazioni": {
+        "type": "int"
+      },
+      "assegnazioni": {
+        "type": "int"
+      },
+      "ricorrenti": {
+        "type": "int"
+      }
+    }
+  },
+  "impDaFoglioTitolo": "Da foglio di calcolo",
+  "impDaFoglioSpiega": "Un file Excel (.xlsx) o CSV, anche l'estratto movimenti della banca, oppure un foglio Google. Può contenere transazioni o il piano del budget (categorie con l'importo di ogni mese): scegli tu le colonne, vedi l'anteprima e le righe già presenti, poi importi. I dati che ci sono restano.",
+  "impScegliUnFile": "Scegli un file…",
+  "impScaricaModello": "Scarica il modello da compilare",
+  "impFoglioGoogle": "Foglio Google",
+  "impFoglioGoogleSpiega": "Incolla il link del foglio, condiviso con \"Chiunque abbia il link\" (in Google Fogli: Condividi > Accesso generale). Non serve accedere con il tuo account. In alternativa scarica il foglio con File > Scarica > Microsoft Excel e scegli il file.",
+  "impYnabSpiega": "In YNAB 4 scegli File > Export: nascono due file, Register.csv (le transazioni) e Budget.csv (gli importi assegnati mese per mese). Le transazioni programmate sono invece in Budget.yfull, nella cartella del budget di YNAB (…/nome del budget~….ynab4/data1~…/cartella del dispositivo). Sceglili qui, anche insieme.",
+  "impRigaTransazioni": "Transazioni",
+  "impRigaBudget": "Budget",
+  "impRigaRicorrenti": "Ricorrenti",
+  "impBudgetCsvFacoltativo": "Budget.csv (facoltativo)",
+  "impYfullFacoltativo": "Budget.yfull (facoltativo)",
+  "impScegliIFile": "Scegli i file…",
+  "impDaScegliere": "Da scegliere",
+  "impScelto": "Scelto",
+  "impImportazioneInCorso": "Importazione…",
+  "impImportaQuestiDati": "Importa questi dati",
+  "impVerraImportato": "Verrà importato",
+  "impVoceConti": "{nel, plural, =1{1 conto nel budget} other{{nel} conti nel budget}}{fuori, plural, =0{} =1{ e 1 fuori budget ({nomi})} other{ e {fuori} fuori budget ({nomi})}}",
+  "@impVoceConti": {
+    "placeholders": {
+      "nel": {
+        "type": "int"
+      },
+      "fuori": {
+        "type": "int"
+      },
+      "nomi": {
+        "type": "String"
+      }
+    }
+  },
+  "impVoceContiVuoti": "{n, plural, =1{1 conto vuoto, importato come chiuso} other{{n} conti vuoti, importati come chiusi}}",
+  "@impVoceContiVuoti": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "impVoceGruppiCategorie": "{gruppi, plural, =1{1 gruppo} other{{gruppi} gruppi}} e {categorie, plural, =1{1 categoria} other{{categorie} categorie}}{nascoste, plural, =0{} other{, più {nascoste} nascoste}}",
+  "@impVoceGruppiCategorie": {
+    "placeholders": {
+      "gruppi": {
+        "type": "int"
+      },
+      "categorie": {
+        "type": "int"
+      },
+      "nascoste": {
+        "type": "int"
+      }
+    }
+  },
+  "impVoceTransazioni": "{n, plural, =1{1 transazione} other{{n} transazioni}}{periodo}",
+  "@impVoceTransazioni": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "periodo": {
+        "type": "String"
+      }
+    }
+  },
+  "impVocePeriodo": " da {primo} a {ultimo}",
+  "@impVocePeriodo": {
+    "placeholders": {
+      "primo": {
+        "type": "String"
+      },
+      "ultimo": {
+        "type": "String"
+      }
+    }
+  },
+  "impVoceSenzaBudgetCsv": "Senza Budget.csv non si importano gli importi assegnati",
+  "impVoceAssegnazioni": "{n, plural, =1{1 assegnazione} other{{n} assegnazioni}} in {mesi, plural, =1{1 mese} other{{mesi} mesi}}",
+  "@impVoceAssegnazioni": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "mesi": {
+        "type": "int"
+      }
+    }
+  },
+  "impVocePianificate": "{n, plural, =1{1 ricorrente dalle transazioni programmate} other{{n} ricorrenti dalle transazioni programmate}}{variabili, plural, =0{} =1{, di cui 1 con importo variabile (lo scrivi a ogni conferma)} other{, di cui {variabili} con importo variabile (lo scrivi a ogni conferma)}}",
+  "@impVocePianificate": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "variabili": {
+        "type": "int"
+      }
+    }
+  },
+  "impProgrammateScartate": "Programmate che non si possono importare (si ricreano a mano in Ricorrenti):",
+  "impSenzaYfull": "Le transazioni programmate di YNAB non sono nei CSV: per averle tra le ricorrenti scegli anche Budget.yfull.",
+  "impScartataRicorrente": "{descrizione}: {motivo}",
+  "@impScartataRicorrente": {
+    "placeholders": {
+      "descrizione": {
+        "type": "String"
+      },
+      "motivo": {
+        "type": "String"
+      }
+    }
+  },
+  "impSuConto": "su {conto}",
+  "@impSuConto": {
+    "placeholders": {
+      "conto": {
+        "type": "String"
+      }
+    }
+  },
+  "impMotivoContoNonImportato": "il conto non è tra quelli importati",
+  "impMotivoContoArrivoNonImportato": "il conto di arrivo non è tra quelli importati",
+  "impMotivoMancaData": "manca la data",
+  "impMotivoFrequenza": "frequenza \"{codice}\" sconosciuta",
+  "@impMotivoFrequenza": {
+    "placeholders": {
+      "codice": {
+        "type": "String"
+      }
+    }
+  },
+  "impMotivoImportoIllegibile": "importo non leggibile",
+  "impTitoloDaFoglio": "Importa da foglio",
+  "impColonne": "Colonne",
+  "impAnteprima": "Anteprima",
+  "impFoglio": "Foglio",
+  "impContiene": "Contiene",
+  "impPianoBudget": "Piano del budget",
+  "impIntestazioni": "Intestazioni",
+  "impNessunaIntestazione": "Nessuna: i dati iniziano dalla riga 1",
+  "impRigaCelle": "Riga {n}: {celle}",
+  "@impRigaCelle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "celle": {
+        "type": "String"
+      }
+    }
+  },
+  "impColonneSpiegaTransazioni": "Indica dove sono i dati. Per l'importo basta una colonna con il segno meno per le uscite, oppure due colonne per uscite ed entrate.",
+  "impColonneSpiegaPiano": "Una riga per categoria con l'importo previsto ogni mese. Il gruppo è facoltativo: un nome di gruppo vale fino al successivo, e le righe del totale, senza importo o di note si saltano.",
+  "impImportoMensile": "Importo mensile",
+  "impCampoUscita": "Uscita",
+  "impCampoEntrata": "Entrata",
+  "impUscitePositive": "Le uscite sono scritte senza il segno meno",
+  "impUscitePositiveNota": "Succede negli estratti di alcune carte di credito.",
+  "impRigheSenzaConto": "Righe senza conto",
+  "impNuovoContoVoce": "Nuovo conto…",
+  "impNomeNuovoConto": "Nome del nuovo conto",
+  "impNomeContoEsempio": "Per esempio Hype o PayPal",
+  "impAssegnaNelMese": "Assegna nel mese",
+  "impMancaData": "Scegli la colonna della data.",
+  "impMancaImporto": "Scegli la colonna dell'importo, oppure quelle delle uscite e delle entrate.",
+  "impMancaCategorie": "Scegli la colonna delle categorie.",
+  "impMancaImportoPrevisto": "Scegli la colonna dell'importo previsto.",
+  "impColonnaLettera": "Colonna {lettera}",
+  "@impColonnaLettera": {
+    "placeholders": {
+      "lettera": {
+        "type": "String"
+      }
+    }
+  },
+  "impScegliColonne": "Scegli le colonne per vedere che cosa verrà importato.",
+  "impSoloNuove": "Solo le nuove",
+  "impTutte": "Tutte",
+  "impNessuna": "Nessuna",
+  "impMostraTutte": "Mostra tutte ({n})",
+  "@impMostraTutte": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "impImportaNTransazioni": "{n, plural, =1{Importa 1 transazione} other{Importa {n} transazioni}}",
+  "@impImportaNTransazioni": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "impImportaPiano": "{n, plural, =1{Importa il piano (1 categoria)} other{Importa il piano ({n} categorie)}}",
+  "@impImportaPiano": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "impRiepTransazioni": "{n, plural, =1{1 transazione nel foglio} other{{n} transazioni nel foglio}}{periodo}",
+  "@impRiepTransazioni": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "periodo": {
+        "type": "String"
+      }
+    }
+  },
+  "impRiepPeriodo": ", dal {da} al {a}",
+  "@impRiepPeriodo": {
+    "placeholders": {
+      "da": {
+        "type": "String"
+      },
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "impRiepUguali": "{n} già presenti (stessa data, conto e importo): non scelte",
+  "@impRiepUguali": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "impRiepSimili": "{n} forse già presenti (stesso importo a pochi giorni): non scelte, controllale",
+  "@impRiepSimili": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "impContiNuovi": "Conti nuovi: {elenco}",
+  "@impContiNuovi": {
+    "placeholders": {
+      "elenco": {
+        "type": "String"
+      }
+    }
+  },
+  "impCategorieNuove": "Categorie nuove: {elenco}",
+  "@impCategorieNuove": {
+    "placeholders": {
+      "elenco": {
+        "type": "String"
+      }
+    }
+  },
+  "impEntranoDaRiconciliare": "Entrano da riconciliare; senza categoria vanno in \"Da assegnare\"",
+  "impRiepCategorie": "{n, plural, =1{1 categoria} other{{n} categorie}}, {presenti} già presenti e {nuove} nuove",
+  "@impRiepCategorie": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "presenti": {
+        "type": "int"
+      },
+      "nuove": {
+        "type": "int"
+      }
+    }
+  },
+  "impGruppiNuovi": "Gruppi nuovi: {elenco}",
+  "@impGruppiNuovi": {
+    "placeholders": {
+      "elenco": {
+        "type": "String"
+      }
+    }
+  },
+  "impTotaleAssegnato": "Totale assegnato in {mese}: {totale}",
+  "@impTotaleAssegnato": {
+    "placeholders": {
+      "mese": {
+        "type": "String"
+      },
+      "totale": {
+        "type": "String"
+      }
+    }
+  },
+  "impSostituiscono": "{n, plural, =1{Per 1 categoria l'importo sostituisce quello già assegnato in {mese}} other{Per {n} categorie l'importo sostituisce quello già assegnato in {mese}}}",
+  "@impSostituiscono": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "mese": {
+        "type": "String"
+      }
+    }
+  },
+  "impMesiSuccessivi": "Per i mesi successivi usa \"Come il mese scorso\" nel Budget",
+  "impRigheNonImportate": "Righe che non si importano:",
+  "impRigaScartata": "riga {riga}: {motivo}",
+  "@impRigaScartata": {
+    "placeholders": {
+      "riga": {
+        "type": "int"
+      },
+      "motivo": {
+        "type": "String"
+      }
+    }
+  },
+  "impEAltre": "e altre {n}",
+  "@impEAltre": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "impRigaSola": "Riga {n}",
+  "@impRigaSola": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "impNuovoM": "(nuovo)",
+  "impNuovaF": "(nuova)",
+  "impDalBeneficiario": "(dal beneficiario)",
+  "impGiaPresente": "Già presente",
+  "impForsePresente": "Forse già presente: {data}",
+  "@impForsePresente": {
+    "placeholders": {
+      "data": {
+        "type": "String"
+      }
+    }
+  },
+  "impVoceNuova": "nuova",
+  "impVoceGiaPresente": "già presente",
+  "impVocePrima": "prima {importo}",
+  "@impVocePrima": {
+    "placeholders": {
+      "importo": {
+        "type": "String"
+      }
+    }
+  },
+  "impPTransazioni": "{n, plural, =1{1 transazione} other{{n} transazioni}}",
+  "@impPTransazioni": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "impPContiNuovi": "{n, plural, =1{1 conto nuovo} other{{n} conti nuovi}}",
+  "@impPContiNuovi": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "impPCategorieNuove": "{n, plural, =1{1 categoria nuova} other{{n} categorie nuove}}",
+  "@impPCategorieNuove": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "impPImportiAssegnati": "{n, plural, =1{1 importo assegnato in {mese}} other{{n} importi assegnati in {mese}}}",
+  "@impPImportiAssegnati": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "mese": {
+        "type": "String"
+      }
+    }
+  },
+  "impNienteDaImportare": "Niente da importare.",
+  "impImportatiElenco": "Importati: {elenco}.",
+  "@impImportatiElenco": {
+    "placeholders": {
+      "elenco": {
+        "type": "String"
+      }
+    }
+  },
+  "impErrNonFoglio": "\"{nome}\" non è un foglio di calcolo: servono un file .xlsx o un CSV.",
+  "@impErrNonFoglio": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "impErrFileTroppoGrande": "Il file è troppo grande: il massimo è {mb} MB.",
+  "@impErrFileTroppoGrande": {
+    "placeholders": {
+      "mb": {
+        "type": "int"
+      }
+    }
+  },
+  "impErrXlsxTroppiDati": "Il file .xlsx contiene troppi dati una volta aperto (massimo {mb} MB).",
+  "@impErrXlsxTroppiDati": {
+    "placeholders": {
+      "mb": {
+        "type": "int"
+      }
+    }
+  },
+  "impErrXlsxNonValido": "Il file non è un .xlsx valido.",
+  "impErrXlsxTroppeVoci": "Il file .xlsx contiene troppe voci (massimo {n}).",
+  "@impErrXlsxTroppeVoci": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "impErrNonXlsx": "Il file non è un .xlsx (forse è un .xls del vecchio Excel o un .ods: salvalo come .xlsx).",
+  "impErrXlsxSenzaFogli": "Il file .xlsx non ha fogli.",
+  "impErrGoogleTroppoGrande": "Il foglio è troppo grande (oltre 50 MB): copia in un foglio nuovo solo le schede che servono.",
+  "impErrLinkNonGoogle": "Il link non sembra di un foglio Google: copialo dalla barra del browser mentre il foglio è aperto.",
+  "impErrGoogleNonEsiste": "Il foglio non esiste o il link è sbagliato.",
+  "impErrGoogleNonDato": "Google non ha dato il foglio: in Google Fogli scegli Condividi > Accesso generale > \"Chiunque abbia il link\", oppure scarica il foglio (File > Scarica > Microsoft Excel) e scegli il file.",
+  "impErrGoogleRete": "Non riesco a collegarmi a Google: controlla la connessione, oppure scarica il foglio come .xlsx e scegli il file.",
+  "impErrScaricamento": "Scaricamento non riuscito: {errore}",
+  "@impErrScaricamento": {
+    "placeholders": {
+      "errore": {
+        "type": "String"
+      }
+    }
+  },
+  "impCellaImporto": "importo non valido: \"{testo}\"",
+  "@impCellaImporto": {
+    "placeholders": {
+      "testo": {
+        "type": "String"
+      }
+    }
+  },
+  "impCellaData": "data non valida: \"{testo}\"",
+  "@impCellaData": {
+    "placeholders": {
+      "testo": {
+        "type": "String"
+      }
+    }
+  },
+  "impCellaMancaData": "manca la data",
+  "impCellaMancaCategoria": "manca la categoria",
+  "impCellaMancaConto": "manca il conto",
+  "impCategoriaRipetuta": "la categoria \"{categoria}\" compare più volte",
+  "@impCategoriaRipetuta": {
+    "placeholders": {
+      "categoria": {
+        "type": "String"
+      }
+    }
+  },
+  "impYnabImporto": "Importo non valido: \"{testo}\"",
+  "@impYnabImporto": {
+    "placeholders": {
+      "testo": {
+        "type": "String"
+      }
+    }
+  },
+  "impYnabData": "Data non valida: \"{testo}\"",
+  "@impYnabData": {
+    "placeholders": {
+      "testo": {
+        "type": "String"
+      }
+    }
+  },
+  "impYnabMese": "Mese non riconosciuto: \"{testo}\"",
+  "@impYnabMese": {
+    "placeholders": {
+      "testo": {
+        "type": "String"
+      }
+    }
+  },
+  "impYnabRegistroVuoto": "Il file del registro è vuoto.",
+  "impYnabBudgetVuoto": "Il file del budget è vuoto.",
+  "impYnabRegistroColonne": "Il file del registro non sembra un'esportazione di YNAB 4: mancano le colonne {colonne}.",
+  "@impYnabRegistroColonne": {
+    "placeholders": {
+      "colonne": {
+        "type": "String"
+      }
+    }
+  },
+  "impYnabBudgetColonne": "Il file del budget non sembra un'esportazione di YNAB 4: mancano le colonne {colonne}.",
+  "@impYnabBudgetColonne": {
+    "placeholders": {
+      "colonne": {
+        "type": "String"
+      }
+    }
+  },
+  "impYnabYfull": "Il file Budget.yfull non è leggibile.",
+  "divisaNome": "Divisa: {categorie}",
+  "@divisaNome": {
+    "placeholders": {
+      "categorie": {
+        "type": "String"
+      }
+    }
+  },
+  "errBancaNoChiavePem": "Il file non contiene una chiave privata RSA in formato PEM.",
+  "errBancaChiaveIllegibile": "La chiave privata non è leggibile.",
+  "errBancaIncollaCodice": "Incolla il codice.",
+  "errBancaRifiutato": "La banca ha rifiutato l'accesso: {dettaglio}.",
+  "@errBancaRifiutato": {
+    "placeholders": {
+      "dettaglio": {
+        "type": "String"
+      }
+    }
+  },
+  "errBancaCodiceAltraRichiesta": "Il codice viene da un'altra richiesta: ripeti il collegamento.",
+  "errBancaNoCodice": "Nell'indirizzo non c'è il codice.",
+  "errBancaCodiceSpazi": "Il codice non deve contenere spazi.",
+  "errBancaNessunaConnessione": "Nessuna connessione: riprova quando c'è rete.",
+  "errBancaNonRisponde": "La banca non risponde: riprova tra poco.",
+  "errBancaNonSicura": "Connessione non sicura: riprova.",
+  "errBancaInterrotta": "Connessione interrotta: riprova.",
+  "errBancaRispostaIllegibile": "Risposta di Enable Banking non leggibile.",
+  "errBancaConsensoScaduto": "Consenso scaduto: premi «Rinnova».",
+  "errBancaCodiceUsato": "Questo codice è già stato usato o è scaduto: vale una volta sola. Premi di nuovo «Collega banca», autorizza e incolla il codice nuovo.",
+  "errBancaLimite": "La banca limita gli accessi: riprova più tardi.",
+  "errBancaChiaveRifiutata": "Enable Banking non accetta la chiave o l'id dell'app ({testo}).",
+  "@errBancaChiaveRifiutata": {
+    "placeholders": {
+      "testo": {
+        "type": "String"
+      }
+    }
+  },
+  "errBancaGenerico": "Enable Banking: {testo}",
+  "@errBancaGenerico": {
+    "placeholders": {
+      "testo": {
+        "type": "String"
+      }
+    }
+  },
+  "errBancaErroreStato": "errore {stato}",
+  "@errBancaErroreStato": {
+    "placeholders": {
+      "stato": {
+        "type": "int"
+      }
+    }
+  },
+  "errBancaNonInElenco": "{banca} non è nell'elenco delle banche ({paese}).",
+  "@errBancaNonInElenco": {
+    "placeholders": {
+      "banca": {
+        "type": "String"
+      },
+      "paese": {
+        "type": "String"
+      }
+    }
+  },
+  "errBancaMancaIndirizzo": "Manca l'indirizzo della banca.",
+  "errBancaMancaSessione": "Manca la sessione.",
+  "errBancaNessunConto": "La banca non ha restituito conti consultabili (stato della sessione: {stato}; conti nella risposta: {conti}, senza accesso ai movimenti: {senzaAccesso}). Nella pagina della banca scegli i conti da condividere e conferma anche nell'app della banca, se lo chiede; poi riprova.",
+  "@errBancaNessunConto": {
+    "placeholders": {
+      "stato": {
+        "type": "String"
+      },
+      "conti": {
+        "type": "int"
+      },
+      "senzaAccesso": {
+        "type": "int"
+      }
+    }
+  },
+  "errDbxNonRaggiungibile": "Dropbox non è raggiungibile: controlla la rete.",
+  "errDbxNonRisponde": "Dropbox non risponde: riprova tra poco.",
+  "errDbxInterrotta": "Connessione a Dropbox interrotta: riprova.",
+  "errDbxNonSicura": "Connessione a Dropbox non sicura: riprova.",
+  "errDbxAccessoNonValido": "L'accesso a Dropbox non è più valido: collega di nuovo Dropbox.",
+  "errDbxRispostaNonValida": "Risposta di Dropbox non valida.",
+  "errDbxRispostaNonValidaStato": "Risposta di Dropbox non valida ({stato}).",
+  "@errDbxRispostaNonValidaStato": {
+    "placeholders": {
+      "stato": {
+        "type": "int"
+      }
+    }
+  },
+  "errDbxSpazio": "Lo spazio su Dropbox è finito.",
+  "errDbxPermessi": "All'app Dropbox mancano dei permessi: attivali nella scheda \"Permissions\" e collega di nuovo Dropbox.",
+  "errDbxErroreStato": "Dropbox ha risposto con un errore ({stato}).",
+  "@errDbxErroreStato": {
+    "placeholders": {
+      "stato": {
+        "type": "int"
+      }
+    }
+  },
+  "errDbxCodiceNonAccettato": "Dropbox non ha accettato il codice: controlla di averlo copiato tutto e riprova (vale pochi minuti).",
+  "errDbxNoRefresh": "Dropbox non ha dato il permesso di restare collegati: nella scheda \"Permissions\" dell'app attiva i permessi e riprova.",
+  "errDbxNonCollegato": "Dropbox non è collegato: aprilo da Sincronizzazione e collegalo.",
+  "errNomeBudgetDoppio": "C'è già un budget con questo nome.",
+  "nomePrimoBudget": "Il mio budget",
+  "linguaTitolo": "Lingua",
+  "linguaSistema": "Lingua del sistema",
+  "linguaItaliano": "Italiano",
+  "linguaInglese": "English",
+  "linguaVoce": "Lingua: {nome}",
+  "@linguaVoce": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  }
+}

@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 0.1.24+25
+version: 0.1.25+26
 
 environment:
   sdk: ^3.14.0
@@ -30,6 +30,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
   material_ui: ^1.1.0
   drift: ^2.35.4
   drift_flutter: ^0.3.1
@@ -64,6 +67,9 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+
+  # Genera AppLocalizations da lib/l10n/*.arb (l10n.yaml).
+  generate: true
 
   # Caratteri inclusi nell'app, così funzionano anche senza rete.
   # Licenza SIL Open Font License: vedi assets/fonts/OFL-*.txt.

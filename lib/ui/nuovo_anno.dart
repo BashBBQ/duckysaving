@@ -2,6 +2,8 @@
 /// modello e riporto del disponibile, poi crea il budget nuovo e lo apre.
 library;
 
+import '../l10n/contesto.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/mese.dart';
@@ -102,7 +104,7 @@ class _NuovoAnnoState extends State<_NuovoAnno> {
     } on NomeBudgetNonValido catch (e) {
       _fallito(e.messaggio);
     } catch (e) {
-      _fallito('Non riesco a creare il budget: $e');
+      if (mounted) _fallito(context.l.nonRiescoCreareBudget('$e'));
     }
   }
 
@@ -137,7 +139,7 @@ class _NuovoAnnoState extends State<_NuovoAnno> {
     final tenue = stile(dimensione: 13, colore: Colori.testoTenue);
     return AlertDialog(
       title: Text(
-        'Nuovo anno da questo budget',
+        context.l.nuovoAnnoTitolo,
         style: stile(dimensione: 20, peso: 700, titolo: true),
       ),
       content: SizedBox(
@@ -151,36 +153,33 @@ class _NuovoAnnoState extends State<_NuovoAnno> {
                 controller: _nome,
                 enabled: !_inCorso,
                 decoration: InputDecoration(
-                  labelText: 'Nome del budget nuovo',
+                  labelText: context.l.nomeBudgetNuovo,
                   errorText: _errore,
                   errorMaxLines: 4,
                 ),
               ),
               const SizedBox(height: 12),
               _scelta(
-                'Mese di partenza',
+                context.l.mesePartenza,
                 _partenza,
                 _mesi(_corrente.indietro(11), 25),
                 (m) => _scegliPartenza(m!),
               ),
               const SizedBox(height: 12),
               _scelta(
-                'Importi assegnati come in',
+                context.l.importiAssegnatiComeIn,
                 _modello,
                 _mesi(_corrente.indietro(12), 13),
                 (m) => setState(() => _modello = m),
                 nessuno: _riporta
-                    ? 'Nessun mese (solo riporto)'
-                    : 'Nessun mese',
+                    ? context.l.nessunMeseSoloRiporto
+                    : context.l.nessunMese,
               ),
               const SizedBox(height: 4),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Riporta il disponibile delle categorie'),
-                subtitle: const Text(
-                  'Quello accumulato si aggiunge all\'assegnato del mese di '
-                  'partenza.',
-                ),
+                title: Text(context.l.riportaDisponibile),
+                subtitle: Text(context.l.riportaDisponibileSub),
                 value: _riporta,
                 onChanged: _inCorso
                     ? null
@@ -188,24 +187,16 @@ class _NuovoAnnoState extends State<_NuovoAnno> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Si copiano conti aperti, categorie, obiettivi ancora da '
-                'raggiungere e transazioni ricorrenti. Ogni conto parte con '
-                'il saldo che ha prima dell\'1 ${_partenza.nome}. Le '
-                'transazioni non si copiano e questo budget non cambia.',
+                context.l.nuovoAnnoCosaSiCopia(_partenza.nome),
                 style: tenue,
               ),
               const SizedBox(height: 8),
               Text(
-                'Le banche collegate non si copiano: vanno ricollegate nel '
-                'budget nuovo. Anche la condivisione va riattivata.',
+                context.l.nuovoAnnoBanche,
                 style: stile(dimensione: 13, peso: 600),
               ),
               const SizedBox(height: 8),
-              Text(
-                'Se dopo registri altri movimenti qui, correggi i saldi nel '
-                'budget nuovo da «Modifica conto».',
-                style: tenue,
-              ),
+              Text(context.l.nuovoAnnoSaldi, style: tenue),
             ],
           ),
         ),
@@ -213,11 +204,11 @@ class _NuovoAnnoState extends State<_NuovoAnno> {
       actions: [
         TextButton(
           onPressed: _inCorso ? null : () => Navigator.of(context).pop(),
-          child: const Text('Annulla'),
+          child: Text(context.l.annulla),
         ),
         FilledButton(
           onPressed: _inCorso ? null : _crea,
-          child: const Text('Crea e apri'),
+          child: Text(context.l.creaEApri),
         ),
       ],
     );

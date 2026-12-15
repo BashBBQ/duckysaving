@@ -1,15 +1,10 @@
 /// Formati di date e testi per l'interfaccia.
 library;
 
+import '../core/lingua.dart';
 import '../core/mese.dart';
 
-String dueCifre(int n) => n.toString().padLeft(2, '0');
-
-/// "14/11"
-String dataBreve(DateTime d) => '${dueCifre(d.day)}/${dueCifre(d.month)}';
-
-/// "14/11/2026"
-String dataCompleta(DateTime d) => '${dataBreve(d)}/${d.year}';
+export '../core/formato_data.dart' show dataBreve, dataCompleta, dueCifre;
 
 /// "Novembre 2026"
 String titoloMese(Mese m) => '${m.nome[0].toUpperCase()}${m.nome.substring(1)}';
@@ -38,8 +33,14 @@ const _abbreviazioni = [
   'lug', 'ago', 'set', 'ott', 'nov', 'dic',
 ];
 
-/// "nov"
-String meseAbbreviato(Mese m) => _abbreviazioni[m.numero - 1];
+const _abbreviazioniInglesi = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', //
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+];
+
+/// "nov" o "Nov"
+String meseAbbreviato(Mese m) =>
+    (Lingua.inglese ? _abbreviazioniInglesi : _abbreviazioni)[m.numero - 1];
 
 /// "nov 2026"
 String meseBreve(Mese m) => '${meseAbbreviato(m)} ${m.anno}';

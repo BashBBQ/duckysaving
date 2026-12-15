@@ -257,6 +257,7 @@ class _Disegno {
   /// Entrate → gruppi → categorie; il resto delle entrate è un gruppo grigio
   /// senza voci.
   factory _Disegno.entrate(
+    AppLocalizations l,
     DatiReport dati,
     Distribuzione d,
     MisuraReport misura,
@@ -265,17 +266,20 @@ class _Disegno {
     final gruppi = [
       for (final g in d.gruppi)
         (
-          nome: dati.nomeGruppo(g.gruppoId),
+          nome: dati.nomeGruppo(g.gruppoId, l.senzaCategoria),
           colore: coloreGruppo(d, g),
           totale: g.totale,
           voci: [
             for (final v in g.voci)
-              (nome: dati.nomeCategoria(v.categoriaId), importo: v.importo),
+              (
+                nome: dati.nomeCategoria(v.categoriaId, l.senzaCategoria),
+                importo: v.importo,
+              ),
           ],
         ),
       if (d.resto > 0)
         (
-          nome: nomeResto(misura, d),
+          nome: nomeResto(l, misura, d),
           colore: coloreNeutro,
           totale: d.resto,
           voci: <({String nome, int importo})>[],
@@ -285,10 +289,10 @@ class _Disegno {
       sorgenti: [
         (
           nome: d.resto < 0
-              ? misura.etichetta
+              ? misura.etichetta(l)
               : d.giaDisponibili != 0
-              ? 'Disponibili'
-              : 'Entrate',
+              ? l.rpDisponibili
+              : l.rpEntrate,
           importo: d.resto >= 0 ? d.disponibili : d.totale,
           colore: Colori.testoTenue,
         ),
@@ -305,14 +309,19 @@ class _Disegno {
   }
 
   /// Conti → gruppi → categorie, con lo speso.
-  factory _Disegno.uscite(DatiReport dati, FlussoUscite f, double larghezza) {
+  factory _Disegno.uscite(
+    AppLocalizations l,
+    DatiReport dati,
+    FlussoUscite f,
+    double larghezza,
+  ) {
     final d = f.distribuzione;
     final indiceGruppo = {for (final (i, g) in d.gruppi.indexed) g.gruppoId: i};
     return _Disegno.calcola(
       sorgenti: [
         for (final c in f.conti)
           (
-            nome: dati.nomiConti[c.contoId] ?? 'Conto',
+            nome: dati.nomiConti[c.contoId] ?? l.conto,
             importo: c.totale,
             colore: Colori.testoTenue,
           ),
@@ -320,17 +329,20 @@ class _Disegno {
       gruppi: [
         for (final g in d.gruppi)
           (
-            nome: dati.nomeGruppo(g.gruppoId),
+            nome: dati.nomeGruppo(g.gruppoId, l.senzaCategoria),
             colore: coloreGruppo(d, g),
             totale: g.totale,
             voci: [
               for (final v in g.voci)
-                (nome: dati.nomeCategoria(v.categoriaId), importo: v.importo),
+                (
+                  nome: dati.nomeCategoria(v.categoriaId, l.senzaCategoria),
+                  importo: v.importo,
+                ),
             ],
           ),
       ],
       totaleQuote: d.totale,
-      radice: 'Totale uscite',
+      radice: l.rpTotaleUscite,
       quoteSorgenti: true,
       collegamenti: [
         for (final (i, c) in f.conti.indexed)

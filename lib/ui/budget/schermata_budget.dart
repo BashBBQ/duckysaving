@@ -9,6 +9,8 @@ import '../../core/budget.dart';
 import '../../core/importo.dart';
 import '../../core/mese.dart';
 import '../../dati/database.dart';
+import '../../l10n/app_localizations.dart';
+import '../../l10n/contesto.dart';
 import '../dialoghi.dart';
 import '../formati.dart';
 import '../selettore_mese.dart';
@@ -160,19 +162,18 @@ String euro(int centesimi) => formattaImporto(centesimi, conValuta: true);
 /// (gli spazi della quota sono indivisibili, così va a capo tutta intera).
 /// La quota mensile compare solo con una scadenza e finché l'obiettivo non è
 /// raggiunto.
-String testoObiettivo(VoceBudget voce, Mese mese) {
+String testoObiettivo(AppLocalizations l, VoceBudget voce, Mese mese) {
   final stato = voce.obiettivo!;
   final o = stato.obiettivo;
   final scadenza = o.scadenza;
   final quota = stato.quotaMensile;
-  return '${formattaImportoBreve(voce.disponibile)} di '
-      '${formattaImportoBreve(o.importo)} €'
-      '${scadenza == null ? '' : ' entro ${scadenzaBreve(scadenza, mese)}'}'
+  return '${l.obiettivoDiTotale(formattaImportoBreve(voce.disponibile), formattaImportoBreve(o.importo))}'
+      '${scadenza == null ? '' : l.obiettivoEntroData(scadenzaBreve(scadenza, mese))}'
       '${stato.raggiunto
-          ? ' · raggiunto'
+          ? l.obiettivoRaggiuntoInline
           : quota == null || quota == 0
           ? ''
-          : ' · ${formattaImportoBreve(quota)}\u00A0€\u00A0al\u00A0mese'}';
+          : l.obiettivoAlMese(formattaImportoBreve(quota))}';
 }
 
 // ---------------------------------------------------------------------------

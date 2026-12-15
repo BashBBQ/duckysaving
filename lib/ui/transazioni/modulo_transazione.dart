@@ -1,6 +1,8 @@
 /// Modulo "Nuova transazione": uscita, entrata o trasferimento tra conti.
 library;
 
+import '../../l10n/contesto.dart';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -367,26 +369,24 @@ class _ModuloTransazioneState extends State<ModuloTransazione> {
     return showDialog<_Rinomina>(
       context: context,
       builder: (contesto) => AlertDialog(
-        title: const Text('Rinominare il beneficiario?'),
+        title: Text(contesto.l.rinominareBeneficiario),
         content: Text(
-          'Hai cambiato «$vecchio» in «$nuovo». '
-          '${altre == 1 ? 'Un\'altra transazione ha' : 'Altre $altre transazioni hanno'} '
-          'il vecchio nome.',
+          contesto.l.rinominaBeneficiarioTesto(vecchio, nuovo, altre),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(contesto).pop(),
-            child: const Text('Annulla'),
+            child: Text(contesto.l.annulla),
           ),
           TextButton(
             key: const Key('rinomina-solo-questa'),
             onPressed: () => Navigator.of(contesto).pop(_Rinomina.soloQuesta),
-            child: const Text('Solo questa transazione'),
+            child: Text(contesto.l.soloQuestaTransazione),
           ),
           FilledButton(
             key: const Key('rinomina-tutte'),
             onPressed: () => Navigator.of(contesto).pop(_Rinomina.tutte),
-            child: Text('Tutte (${altre + 1})'),
+            child: Text(contesto.l.tutteN(altre + 1)),
           ),
         ],
       ),
@@ -426,12 +426,14 @@ class _ModuloTransazioneState extends State<ModuloTransazione> {
         leading: TextButton(
           style: TextButton.styleFrom(foregroundColor: Colori.bianco),
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Annulla'),
+          child: Text(context.l.annulla),
         ),
         leadingWidth: 88,
         centerTitle: true,
         title: Text(
-          _t == null ? 'Nuova transazione' : 'Modifica transazione',
+          _t == null
+              ? context.l.nuovaTransazione
+              : context.l.modificaTransazione,
           style: stile(
             dimensione: 18,
             peso: 700,
@@ -477,12 +479,12 @@ class _ModuloTransazioneState extends State<ModuloTransazione> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text('Crea prima un conto.'),
+                  Text(context.l.creaPrimaConto),
                   const SizedBox(height: 12),
                   FilledButton(
                     key: const Key('crea-conto'),
                     onPressed: () => mostraNuovoConto(context),
-                    child: const Text('Crea nuovo conto'),
+                    child: Text(context.l.creaNuovoConto),
                   ),
                 ],
               ),

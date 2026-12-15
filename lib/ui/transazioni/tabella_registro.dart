@@ -15,7 +15,7 @@ class _Tabella {
   final bool crescente;
   final ValueChanged<OrdinePer> onOrdina;
 
-  Widget _intestazione(OrdinePer colonna) {
+  Widget _intestazione(BuildContext context, OrdinePer colonna) {
     final attiva = colonna == ordine;
     return InkWell(
       onTap: () => onOrdina(colonna),
@@ -26,7 +26,7 @@ class _Tabella {
           children: [
             Flexible(
               child: Text(
-                colonna.etichetta.toUpperCase(),
+                colonna.etichetta(context.l).toUpperCase(),
                 style: attiva
                     ? stileIntestazione.copyWith(color: Colori.testo)
                     : stileIntestazione,
@@ -38,7 +38,9 @@ class _Tabella {
                 crescente ? Icons.arrow_upward : Icons.arrow_downward,
                 size: 14,
                 color: Colori.testo,
-                semanticLabel: crescente ? 'crescente' : 'decrescente',
+                semanticLabel: crescente
+                    ? context.l.crescente
+                    : context.l.decrescente,
               ),
           ],
         ),
@@ -97,9 +99,9 @@ class _Tabella {
     );
   }
 
-  Widget intestazione() => _riga(intestazione: true, [
+  Widget intestazione(BuildContext context) => _riga(intestazione: true, [
     for (final o in OrdinePer.values)
-      if (o != OrdinePer.conto || conColonnaConto) _intestazione(o),
+      if (o != OrdinePer.conto || conColonnaConto) _intestazione(context, o),
   ]);
 
   Widget riga(BuildContext context, RigaRegistro r) {
@@ -111,7 +113,7 @@ class _Tabella {
       child: Builder(
         builder: (context) {
           final t = r.transazione;
-          final testi = testiRiga(r);
+          final testi = testiRiga(context.l, r);
           return _riga([
             Text(
               dataBreve(t.data),
@@ -130,7 +132,7 @@ class _Tabella {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _Categoria(
-                        testo: 'Divisa',
+                        testo: context.l.divisaBreve,
                         senza: eUscitaSenzaCategoria(r),
                       ),
                       _PartiRiga(r),

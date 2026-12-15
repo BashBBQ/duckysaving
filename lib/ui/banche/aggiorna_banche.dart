@@ -13,6 +13,8 @@ import '../../core/movimenti_banca.dart'
     show inSospesoDaJson, movimentiDaJson, nonInEuro;
 import '../../core/saldo_banca.dart';
 import '../../dati/database.dart';
+import '../../l10n/app_localizations.dart';
+import '../../l10n/contesto.dart';
 import '../guscio.dart' show larghezzaDesktop;
 import '../stato_app.dart';
 import '../tema.dart';
@@ -64,14 +66,14 @@ class EsitoScarico {
   int get nuovi => nuove + abbinate + dubbi;
 
   /// Il testo completo, per la schermata Banche.
-  String get riepilogo => [
-    'Nuove: $nuove, confermate dalla banca: $abbinate'
-        '${dubbi > 0 ? ', da abbinare: $dubbi' : ''}'
-        '${giroconti > 0 ? ', trasferimenti tra i tuoi conti: $giroconti' : ''}'
-        '${senza > 0 ? ', da categorizzare: $senza' : ''}.',
-    if (problemi.isNotEmpty) 'Conti non aggiornati: ${problemi.length}',
+  String riepilogo(AppLocalizations l) => [
+    '${l.bnEsitoNuove(nuove, abbinate)}'
+        '${dubbi > 0 ? l.bnEsitoDaAbbinare(dubbi) : ''}'
+        '${giroconti > 0 ? l.bnEsitoTrasferimenti(giroconti) : ''}'
+        '${senza > 0 ? l.bnEsitoDaCategorizzare(senza) : ''}.',
+    if (problemi.isNotEmpty) l.bnContiNonAggiornati(problemi.length),
     ...problemi,
-    if (avvisi.isNotEmpty) 'Da sapere (conti aggiornati comunque):',
+    if (avvisi.isNotEmpty) l.bnDaSapere,
     ...avvisi,
   ].join('\n\n');
 }
@@ -80,14 +82,9 @@ String _problema(CollegamentoBanca c, String motivo) =>
     '${c.banca} · ${c.descrizione.trim()}\n$motivo';
 
 /// «Aggiornato alle 9:40, 3 nuovi movimenti».
-String testoAggiornato(DateTime quando, int nuovi) {
+String testoAggiornato(AppLocalizations l, DateTime quando, int nuovi) {
   final ora = '${quando.hour}:${quando.minute.toString().padLeft(2, '0')}';
-  final movimenti = switch (nuovi) {
-    0 => 'nessun nuovo movimento',
-    1 => '1 nuovo movimento',
-    _ => '$nuovi nuovi movimenti',
-  };
-  return 'Aggiornato alle $ora, $movimenti';
+  return l.bnAggiornatoAlle(ora, l.bnNuoviMovimenti(nuovi));
 }
 
 /// Il client di Enable Banking con le credenziali del portachiavi.
@@ -127,6 +124,7 @@ class AggiornatoreBanche extends ChangeNotifier {
   Future<EsitoScarico?> scarica(
     DatabaseDuckySaving db,
     List<CollegamentoBanca> collegamenti,
+    AppLocalizations l,
   ) async {
     if (_inCorso) return null;
     _inCorso = true;
@@ -157,8 +155,8 @@ class AggiornatoreBanche extends ChangeNotifier {
             _problema(
               c,
               s == null && !c.scadenzaConsenso.isBefore(DateTime.now())
-                  ? 'Manca la sessione su questo dispositivo: premi «Rinnova».'
-                  : 'Consenso scaduto: premi «Rinnova».',
+                  ? l.bnMancaSessione
+                  : l.bnConsensoScadutoRinnova,
             ),
           );
           continue;
@@ -187,16 +185,7 @@ class AggiornatoreBanche extends ChangeNotifier {
           final fuoriEuro = nonInEuro(righe);
           await segretiBanca.salvaNonInEuro(c.id, fuoriEuro);
           if (fuoriEuro > 0) {
-            avvisi.add(
-              _problema(
-                c,
-                fuoriEuro == 1
-                    ? '1 movimento non in euro non importato: il collegamento '
-                          'e il consenso sono a posto.'
-                    : '$fuoriEuro movimenti non in euro non importati: il '
-                          'collegamento e il consenso sono a posto.',
-              ),
-            );
+            avvisi.add(_problema(c, l.bnNonInEuroAvviso(fuoriEuro)));
           }
           await segretiBanca.salvaErroreScarico(c.id, null);
           await segretiBanca.salvaSospesi(c.id, inSospesoDaJson(righe));
@@ -214,8 +203,8 @@ class AggiornatoreBanche extends ChangeNotifier {
           // Qualunque altro errore resta di questo conto: gli altri si
           // scaricano e i trasferimenti si uniscono.
           debugPrint('Banche: ${c.banca}: $e');
-          problemi.add(_problema(c, 'Non riuscito: $e'));
-          await segretiBanca.salvaErroreScarico(c.id, 'Non riuscito: $e');
+          problemi.add(_problema(c, l.bnNonRiuscito('$e')));
+          await segretiBanca.salvaErroreScarico(c.id, l.bnNonRiuscito('$e'));
         }
       }
       // Bonifici tra conti propri (per esempio da ING a Webank): l'uscita
@@ -272,36 +261,36 @@ Future<bool> mostraProblemaBanca(
       // Con tante banche il testo è lungo: deve poter scorrere.
       scrollable: true,
       title: Text(
-        rinnova ? 'Banche da rinnovare' : 'Problema con la banca',
+        rinnova ? context.l.bnBancheDaRinnovare : context.l.bnProblemaBanca,
         style: const TextStyle(color: Colori.errore),
       ),
       content: SizedBox(
         width: 480,
         child: SelectableText(
           rinnova
-              ? 'Da rinnovare: ${daRinnovare.join(', ')}.\n\n$testo'
+              ? '${context.l.bnDaRinnovareElenco(daRinnovare.join(', '))}\n\n$testo'
               : testo,
         ),
       ),
       actions: [
         TextButton(
           onPressed: () => Clipboard.setData(ClipboardData(text: testo)),
-          child: const Text('Copia'),
+          child: Text(context.l.bnCopia),
         ),
         if (rinnova)
           FilledButton(
             key: const Key('rinnova-banche'),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Rinnova'),
+            child: Text(context.l.bnRinnova),
           ),
         rinnova
             ? TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('Chiudi'),
+                child: Text(context.l.chiudi),
               )
             : FilledButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('Chiudi'),
+                child: Text(context.l.chiudi),
               ),
       ],
     ),
@@ -338,12 +327,12 @@ Future<void> aggiornaTutteLeBanche(
   collegamenti = await db.elencoCollegamentiBanca();
   if (!context.mounted) return;
   try {
-    final esito = await aggiornatore.scarica(db, collegamenti);
+    final esito = await aggiornatore.scarica(db, collegamenti, context.l);
     if (esito == null || !context.mounted) return;
     if (esito.problemi.isNotEmpty) {
       final rinnova = await mostraProblemaBanca(
         context,
-        esito.riepilogo,
+        esito.riepilogo(context.l),
         daRinnovare: esito.daRinnovare,
       );
       // Dal desktop o dal telefono: si apre Banche, dove «Rinnova» è sulla riga.
@@ -355,9 +344,11 @@ Future<void> aggiornaTutteLeBanche(
         ?..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text(testoAggiornato(aggiornatore.quando!, esito.nuovi)),
+            content: Text(
+              testoAggiornato(context.l, aggiornatore.quando!, esito.nuovi),
+            ),
             action: SnackBarAction(
-              label: 'Vedi',
+              label: context.l.bnVedi,
               onPressed: () => apriMovimentiScaricati(context),
             ),
           ),
@@ -366,7 +357,9 @@ Future<void> aggiornaTutteLeBanche(
   } on ErroreBanca catch (e) {
     if (context.mounted) await mostraProblemaBanca(context, e.messaggio);
   } catch (e) {
-    if (context.mounted) await mostraProblemaBanca(context, 'Non riuscito: $e');
+    if (context.mounted) {
+      await mostraProblemaBanca(context, context.l.bnNonRiuscito('$e'));
+    }
   }
 }
 
@@ -400,16 +393,16 @@ class PulsanteAggiornaBanche extends StatelessWidget {
         return ListenableBuilder(
           listenable: aggiornatore,
           builder: (context, _) => aggiornatore.inCorso
-              ? const Tooltip(
-                  message: 'Scarico i movimenti…',
+              ? Tooltip(
+                  message: context.l.bnScaricoMovimenti,
                   child: Padding(
-                    padding: EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(12),
                     child: SizedBox(
                       width: 20,
                       height: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        semanticsLabel: 'Caricamento in corso',
+                        semanticsLabel: context.l.caricamentoInCorso,
                       ),
                     ),
                   ),
@@ -417,8 +410,8 @@ class PulsanteAggiornaBanche extends StatelessWidget {
               : IconButton(
                   key: const Key('aggiorna-banche'),
                   tooltip: quante == 1
-                      ? 'Aggiorna dalla banca'
-                      : 'Aggiorna dalle banche',
+                      ? context.l.bnAggiornaDallaBanca
+                      : context.l.bnAggiornaDalleBanche,
                   color: chiaro ? Colori.barraTestoTenue : null,
                   icon: const Icon(Icons.sync),
                   onPressed: () =>
@@ -451,7 +444,7 @@ class RigaAggiornamentoBanche extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
             child: Text(
-              testoAggiornato(quando, aggiornatore.nuovi),
+              testoAggiornato(context.l, quando, aggiornatore.nuovi),
               style: stile(dimensione: 12, colore: Colori.barraTestoTenue),
             ),
           ),

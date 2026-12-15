@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' show Locale;
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
@@ -8,6 +9,7 @@ import 'package:duckysaving/core/mese.dart';
 import 'package:duckysaving/core/ricorrenza.dart';
 import 'package:duckysaving/dati/database.dart';
 import 'package:duckysaving/dati/sincronizzazione.dart';
+import 'package:duckysaving/l10n/app_localizations.dart';
 import 'package:duckysaving/ui/transazioni/schermata_transazioni.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite;
@@ -125,7 +127,10 @@ void main() {
       null,
       mese: novembre,
     )).firstWhere((r) => r.transazione.id == d.t);
-    expect(testiRiga(riga).categoria, 'Divisa: Spesa, Regali');
+    expect(
+      testiRiga(lookupAppLocalizations(const Locale('it')), riga).categoria,
+      'Divisa: Spesa, Regali',
+    );
     expect(eUscitaSenzaCategoria(riga), isFalse);
     final parti = riga.perCategoria();
     expect(parti.map((r) => r.transazione.importo), [-8000, -2000]);

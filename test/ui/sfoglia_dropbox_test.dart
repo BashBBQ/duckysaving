@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:duckysaving/dati/dropbox.dart';
 import 'package:duckysaving/ui/sincronizzazione/sfoglia_dropbox.dart';
+import 'package:duckysaving/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -61,6 +62,9 @@ void main() {
   Future<void> apri(WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        locale: Locale('it'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(
           builder: (context) => TextButton(
             onPressed: () async {

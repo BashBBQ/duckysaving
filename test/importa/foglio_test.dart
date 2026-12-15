@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
+import 'dart:ui' show Locale;
 
 import 'package:archive/archive.dart';
 import 'package:drift/native.dart';
@@ -11,6 +12,8 @@ import 'package:duckysaving/importa/foglio.dart';
 import 'package:duckysaving/importa/google.dart';
 import 'package:duckysaving/importa/importa_foglio.dart';
 import 'package:duckysaving/importa/tabella.dart';
+import 'package:duckysaving/l10n/app_localizations.dart';
+import 'package:duckysaving/l10n/contesto.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Un `.xlsx` come lo salvano Excel e Google Fogli: testi nelle stringhe
@@ -345,7 +348,10 @@ void main() {
           ('Medico', 0),
         ]);
         expect(l.scartate.map((s) => s.riga), [5, 6, 8]);
-        expect(l.scartate.first.motivo, contains('data non valida'));
+        expect(
+          l.scartate.first.motivo(lProvvisoria),
+          contains('data non valida'),
+        );
       },
     );
 
@@ -419,8 +425,55 @@ void main() {
     expect(linkEsportazioneGoogle('https://example.com/foglio'), isNull);
   });
 
+  test('il modello in inglese si rilegge da solo, con le colonne inglesi', () {
+    final en = lookupAppLocalizations(const Locale('en'));
+    final fogli = leggiXlsx(modelloDaCompilare(en));
+    expect(fogli.map((f) => f.nome), [
+      'Budget',
+      'Transactions',
+      'Instructions',
+    ]);
+    final budget = proponiMappatura(fogli[0]);
+    expect(budget.tipo, TipoFoglio.budget);
+    final voci = leggiFoglio(fogli[0], budget).voci;
+    expect(voci.first.gruppo, 'Fixed costs');
+    expect(voci.first.importo, 75000);
+    final trans = proponiMappatura(fogli[1]);
+    expect(trans.tipo, TipoFoglio.transazioni);
+    final letto = leggiFoglio(fogli[1], trans);
+    expect(letto.scartate, isEmpty);
+    expect(letto.movimenti.map((m) => m.importo), [
+      225500,
+      -75000,
+      -6240,
+      -450,
+    ]);
+    expect(letto.movimenti.first.data, DateTime(2026, 11, 1));
+  });
+
+  test('riconosce le intestazioni inglesi di un estratto conto', () {
+    final f = Foglio('banca', [
+      [
+        const Cella('Transaction date'),
+        const Cella('Description'),
+        const Cella('Debit'),
+        const Cella('Credit'),
+        const Cella('Account'),
+      ],
+    ]);
+    final m = proponiMappatura(f);
+    expect(m.tipo, TipoFoglio.transazioni);
+    expect(m.colonne, {
+      Campo.data: 0,
+      Campo.beneficiario: 1,
+      Campo.uscita: 2,
+      Campo.entrata: 3,
+      Campo.conto: 4,
+    });
+  });
+
   test('il modello da compilare si rilegge da solo', () {
-    final fogli = leggiXlsx(modelloDaCompilare());
+    final fogli = leggiXlsx(modelloDaCompilare(lProvvisoria));
     expect(fogli.map((f) => f.nome), ['Budget', 'Transazioni', 'Istruzioni']);
     final budget = proponiMappatura(fogli[0]);
     expect(budget.tipo, TipoFoglio.budget);
@@ -620,7 +673,7 @@ void main() {
         final l = leggiFoglio(f, proponiMappatura(f));
         final a = await preparaImportazione(db, l, mese: Mese(2026, 11));
         expect(a.movimenti, isEmpty);
-        expect(a.scartate.single.motivo, 'manca il conto');
+        expect(a.scartate.single.motivo(lProvvisoria), 'manca il conto');
         final b = await preparaImportazione(
           db,
           l,

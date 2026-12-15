@@ -19,18 +19,14 @@ import 'mese.dart';
 
 /// Periodo del report, che finisce sempre con il mese scelto.
 enum PeriodoReport {
-  mese('Mese singolo'),
-  treMesi('Tre mesi'),
-  seiMesi('Sei mesi'),
-  anno('Da inizio anno'),
-  dodiciMesi('Dodici mesi'),
+  mese,
+  treMesi,
+  seiMesi,
+  anno,
+  dodiciMesi,
 
   /// Primo e ultimo mese scelti dall'utente; l'ultimo è il mese mostrato.
-  aScelta('Mesi a scelta…');
-
-  const PeriodoReport(this.etichetta);
-
-  final String etichetta;
+  aScelta;
 
   /// Primo mese del periodo che termina con [fine]. Per [aScelta] serve il
   /// mese scelto, [inizioScelto]; senza, il periodo è il solo [fine]. Un
@@ -146,14 +142,10 @@ Report calcolaReport({
 /// Cosa mostrano le viste "dove vanno i soldi" del Report.
 enum MisuraReport {
   /// Quanto è stato assegnato alle categorie nel periodo.
-  assegnato('Assegnato'),
+  assegnato,
 
   /// Quanto è stato speso nelle categorie nel periodo (spesa netta).
-  speso('Speso');
-
-  const MisuraReport(this.etichetta);
-
-  final String etichetta;
+  speso,
 }
 
 /// Importo di una categoria in un gruppo; `categoriaId` è `null` per le

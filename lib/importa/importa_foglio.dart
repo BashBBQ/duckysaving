@@ -238,7 +238,7 @@ Future<AnteprimaImportazione> preparaImportazione(
       if (!viste.add(unica)) {
         scartate.add((
           riga: v.riga,
-          motivo: 'la categoria "${v.categoria}" compare più volte',
+          motivo: (l) => l.impCategoriaRipetuta(v.categoria),
         ));
         continue;
       }
@@ -292,7 +292,7 @@ Future<AnteprimaImportazione> preparaImportazione(
     for (final m in lettura.movimenti) {
       final nome = m.conto ?? contoPredefinito;
       if (nome == null) {
-        scartate.add((riga: m.riga, motivo: 'manca il conto'));
+        scartate.add((riga: m.riga, motivo: (l) => l.impCellaMancaConto));
         continue;
       }
       final esistente = contiPerNome[chiaveNome(nome)];

@@ -3,6 +3,8 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/contesto.dart';
+
 import '../../dati/sincronizzazione.dart';
 import 'scarico_budget.dart';
 
@@ -69,35 +71,36 @@ class _DialogoRicercaState extends State<_DialogoRicerca> {
   Widget build(BuildContext context) {
     final String testo;
     if (_inCorso) {
-      testo = 'Cerco i budget nella cartella «${widget.cartella}»…';
+      testo = context.l.sncCercoBudget(widget.cartella);
     } else if (_errore != null && erroreDiRete(_errore!)) {
-      testo = messaggioErroreScarico(_errore!);
+      testo = messaggioErroreScarico(context.l, _errore!);
     } else if (_errore != null) {
-      testo =
-          'Non riesco a leggere la cartella «${widget.cartella}»: '
-          '$_errore';
+      testo = context.l.sncNonRiescoLeggereCartella(
+        widget.cartella,
+        '$_errore',
+      );
     } else {
-      testo =
-          'In «${widget.cartella}» non ci sono budget condivisi. '
-          'Controlla il nome della cartella.';
+      testo = context.l.sncNessunBudgetCondiviso(widget.cartella);
     }
     return AlertDialog(
       content: Row(
         children: [
           if (_inCorso)
-            const SizedBox(
+            SizedBox(
               width: 28,
               height: 28,
               child: CircularProgressIndicator(
                 strokeWidth: 3,
-                semanticsLabel: 'Caricamento in corso',
+                semanticsLabel: context.l.caricamentoInCorso,
               ),
             )
           else
             Icon(
               _errore != null ? Icons.error_outline : Icons.search_off,
               color: _errore != null ? const Color(0xFFB3261E) : null,
-              semanticLabel: _errore != null ? 'Errore' : 'Nessun risultato',
+              semanticLabel: _errore != null
+                  ? context.l.sncErrore
+                  : context.l.sncNessunRisultato,
             ),
           const SizedBox(width: 20),
           Flexible(child: Text(testo)),
@@ -107,9 +110,9 @@ class _DialogoRicercaState extends State<_DialogoRicerca> {
         if (!_inCorso) ...[
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Chiudi'),
+            child: Text(context.l.chiudi),
           ),
-          FilledButton(onPressed: _avvia, child: const Text('Riprova')),
+          FilledButton(onPressed: _avvia, child: Text(context.l.sncRiprova)),
         ],
       ],
     );

@@ -16,17 +16,66 @@ import 'package:duckysaving/ui/esporta/esporta_tutto.dart';
 import 'package:duckysaving/ui/formati.dart';
 import 'package:duckysaving/ui/report/schermata_report.dart';
 import 'package:duckysaving/ui/stato_app.dart';
+import 'package:duckysaving/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+final _it = lookupAppLocalizations(const Locale('it'));
+final _en = lookupAppLocalizations(const Locale('en'));
+
 void main() {
   group('esporta tutto il budget', () {
+    test('in inglese: fogli, intestazioni e valori tradotti', () async {
+      final db = DatabaseDuckySaving(NativeDatabase.memory());
+      addTearDown(db.close);
+      await caricaDatiEsempio(db);
+      final fogli = leggiXlsx(
+        await esportaTuttoInExcel(
+          db,
+          _en,
+          nomeBudget: 'Home',
+          adesso: DateTime(2026, 11, 30, 9, 5),
+        ),
+      );
+      expect(fogli.map((f) => f.nome), [
+        'Transactions',
+        'Budget by month',
+        'Accounts',
+        'Categories',
+        'Recurring',
+        'Info',
+      ]);
+      expect(fogli[0].righe.first.map((c) => c.testo), [
+        'Date',
+        'Account',
+        'Payee',
+        'Category',
+        'Group',
+        'Note',
+        'Income',
+        'Expense',
+        'Status',
+      ]);
+      expect(fogli[2].righe.first.map((c) => c.testo), [
+        'Account',
+        'Type',
+        'Budget',
+        'Status',
+        'Balance',
+      ]);
+      expect(
+        nomeFileTutto(_en, 'Home', DateTime(2026, 11, 30)),
+        'DuckySaving - Home - all - 2026-11-30.xlsx',
+      );
+    });
+
     test('sei fogli, importi in euro, date aaaa-mm-gg', () async {
       final db = DatabaseDuckySaving(NativeDatabase.memory());
       addTearDown(db.close);
       await caricaDatiEsempio(db);
       final byte = await esportaTuttoInExcel(
         db,
+        _it,
         nomeBudget: 'Casa',
         adesso: DateTime(2026, 11, 30, 9, 5),
       );
@@ -102,6 +151,7 @@ void main() {
       await caricaDatiEsempio(db);
       final byte = await esportaTuttoInExcel(
         db,
+        _it,
         nomeBudget: 'Casa',
         da: DateTime(2026, 11, 9),
         a: DateTime(2026, 11, 9),
@@ -169,6 +219,7 @@ void main() {
       await caricaDatiEsempio(db);
       final byte = await esportaInExcel(
         db,
+        _it,
         mese: meseEsempio,
         inizio: meseEsempio.precedente,
       );
@@ -252,6 +303,7 @@ void main() {
       final fogli = leggiXlsx(
         await esportaInExcel(
           db,
+          _it,
           mese: novembre,
           inizio: PeriodoReport.anno.inizio(novembre),
         ),
@@ -304,6 +356,9 @@ void main() {
     final stato = StatoApp.leggi(tester.element(find.byType(SchermataReport)));
     await tester.pumpWidget(
       MaterialApp(
+        locale: Locale('it'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: AmbitoStato(
           stato: stato,
           child: Scaffold(

@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../dati/database.dart';
+import '../l10n/contesto.dart';
 
 class GestoreAnnulla extends StatefulWidget {
   const GestoreAnnulla({super.key, required this.db, required this.child});
@@ -90,7 +91,7 @@ class _GestoreAnnullaState extends State<GestoreAnnulla> {
     _chiusura?.cancel();
     final avviso = m?.showSnackBar(
       SnackBar(
-        content: const Text('Modifica salvata'),
+        content: Text(context.l.modificaSalvata),
         behavior: SnackBarBehavior.floating,
         margin: EdgeInsets.only(
           left: 16,
@@ -100,7 +101,10 @@ class _GestoreAnnullaState extends State<GestoreAnnulla> {
         duration: _durataAvviso,
         // Con un'azione il SnackBar resta fisso se non si dice altrimenti.
         persist: false,
-        action: SnackBarAction(label: 'Annulla modifica', onPressed: annulla),
+        action: SnackBarAction(
+          label: context.l.annullaModifica,
+          onPressed: annulla,
+        ),
       ),
     );
     // Il timer dello Scaffold parte solo se la sua pagina è in primo piano:
@@ -112,6 +116,7 @@ class _GestoreAnnullaState extends State<GestoreAnnulla> {
     if (_annullando) return;
     _annullando = true;
     final m = ScaffoldMessenger.maybeOf(context);
+    final l = context.l;
     try {
       final fatto = await widget.db.annulla.annulla();
       _visto = await widget.db.annulla.ultimo();
@@ -119,7 +124,7 @@ class _GestoreAnnullaState extends State<GestoreAnnulla> {
         ?..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text(fatto ? 'Annullato' : 'Niente da annullare'),
+            content: Text(fatto ? l.annullato : l.nienteDaAnnullare),
             duration: const Duration(seconds: 2),
           ),
         );

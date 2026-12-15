@@ -8,17 +8,25 @@ import 'package:duckysaving/dati/database.dart';
 import 'package:duckysaving/ui/banche/schermata_banche.dart';
 import 'package:duckysaving/ui/stato_app.dart';
 import 'package:duckysaving/ui/tema.dart';
+import 'package:duckysaving/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  final l = lookupAppLocalizations(const Locale('it'));
   mainOrdineConti();
   test('colori di «Conti collegati»: significato e contrasto', () {
-    expect(coloreRigaConfronto('I saldi coincidono.'), Colori.positivo);
-    expect(coloreRigaConfronto('Differenza: 5,99 €'), Colori.avviso);
-    expect(coloreRigaConfronto('Saldo della banca'), Colori.testoTenue);
-    expect(coloreRigaConfronto('In attesa di accredito: 1 €'), Colori.accento);
-    expect(coloreRigaConfronto('In attesa di addebito: 1 €'), Colori.accento);
+    expect(coloreRigaConfronto(l, 'I saldi coincidono.'), Colori.positivo);
+    expect(coloreRigaConfronto(l, 'Differenza: 5,99 €'), Colori.avviso);
+    expect(coloreRigaConfronto(l, 'Saldo della banca'), Colori.testoTenue);
+    expect(
+      coloreRigaConfronto(l, 'In attesa di accredito: 1 €'),
+      Colori.accento,
+    );
+    expect(
+      coloreRigaConfronto(l, 'In attesa di addebito: 1 €'),
+      Colori.accento,
+    );
     // Testo piccolo: almeno 4,5:1 sui fondi chiari (l'app non ha tema scuro).
     for (final testo in [
       Colori.positivo,
@@ -71,7 +79,12 @@ void main() {
     await tester.pumpWidget(
       AmbitoStato(
         stato: StatoApp(db),
-        child: const MaterialApp(home: SchermataBanche()),
+        child: const MaterialApp(
+          locale: Locale('it'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: SchermataBanche(),
+        ),
       ),
     );
     for (var i = 0; i < 6; i++) {
@@ -162,7 +175,12 @@ void main() {
     await tester.pumpWidget(
       AmbitoStato(
         stato: StatoApp(db),
-        child: const MaterialApp(home: SchermataBanche()),
+        child: const MaterialApp(
+          locale: Locale('it'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: SchermataBanche(),
+        ),
       ),
     );
     Future<void> attendi() async {
@@ -268,7 +286,12 @@ void main() {
     await tester.pumpWidget(
       AmbitoStato(
         stato: StatoApp(db),
-        child: const MaterialApp(home: SchermataBanche()),
+        child: const MaterialApp(
+          locale: Locale('it'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: SchermataBanche(),
+        ),
       ),
     );
     Future<void> attendi() async {
@@ -335,7 +358,12 @@ void main() {
     await tester.pumpWidget(
       AmbitoStato(
         stato: StatoApp(db),
-        child: const MaterialApp(home: SchermataBanche()),
+        child: const MaterialApp(
+          locale: Locale('it'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: SchermataBanche(),
+        ),
       ),
     );
     Future<void> attendi() async {
@@ -391,7 +419,12 @@ void main() {
     await tester.pumpWidget(
       AmbitoStato(
         stato: StatoApp(db),
-        child: const MaterialApp(home: SchermataBanche()),
+        child: const MaterialApp(
+          locale: Locale('it'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: SchermataBanche(),
+        ),
       ),
     );
     Future<void> attendi() async {
@@ -442,6 +475,9 @@ void main() {
     final esiti = <({DateTime? data})?>[];
     await tester.pumpWidget(
       MaterialApp(
+        locale: Locale('it'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(
           builder: (context) => TextButton(
             onPressed: () async =>
@@ -477,6 +513,9 @@ void main() {
     final esiti = <String?>[];
     await tester.pumpWidget(
       MaterialApp(
+        locale: Locale('it'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(
           builder: (context) => TextButton(
             onPressed: () async =>
@@ -527,7 +566,12 @@ void mainOrdineConti() {
     await tester.pumpWidget(
       AmbitoStato(
         stato: StatoApp(db),
-        child: const MaterialApp(home: SchermataBanche()),
+        child: const MaterialApp(
+          locale: Locale('it'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: SchermataBanche(),
+        ),
       ),
     );
     for (var i = 0; i < 6; i++) {

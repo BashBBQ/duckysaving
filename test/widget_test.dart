@@ -13,6 +13,7 @@ import 'package:duckysaving/ui/budget/schermata_budget.dart';
 import 'package:duckysaving/ui/guscio.dart';
 import 'package:duckysaving/ui/stato_app.dart';
 import 'package:duckysaving/ui/transazioni/schermata_transazioni.dart';
+import 'package:duckysaving/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -123,6 +124,9 @@ void main() {
     String? scelta;
     await tester.pumpWidget(
       MaterialApp(
+        locale: Locale('it'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(
           builder: (context) => TextButton(
             onPressed: () async => scelta = await showDialog<String>(

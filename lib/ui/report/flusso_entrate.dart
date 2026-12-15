@@ -18,7 +18,7 @@ class FlussoEntrate extends StatelessWidget {
   Widget build(BuildContext context) => _Flusso(
     vuoto: distribuzione.gruppi.isEmpty,
     disegna: (larghezza) =>
-        _Disegno.entrate(dati, distribuzione, misura, larghezza),
+        _Disegno.entrate(context.l, dati, distribuzione, misura, larghezza),
   );
 }
 
@@ -33,7 +33,8 @@ class FlussoUsciteConti extends StatelessWidget {
     final flusso = dati.flussoUscite;
     return _Flusso(
       vuoto: flusso.conti.isEmpty,
-      disegna: (larghezza) => _Disegno.uscite(dati, flusso, larghezza),
+      disegna: (larghezza) =>
+          _Disegno.uscite(context.l, dati, flusso, larghezza),
     );
   }
 }
@@ -64,7 +65,7 @@ class PulsanteFlussoPienoSchermo extends StatelessWidget {
       ),
     ),
     icon: const Icon(Icons.fullscreen),
-    label: const Text('Schermo intero'),
+    label: Text(context.l.rpSchermoIntero),
   );
 }
 
@@ -98,7 +99,9 @@ class _PaginaFlussoPienoSchermoState extends State<PaginaFlussoPienoSchermo> {
         title: Text(widget.titolo),
         actions: [
           IconButton(
-            tooltip: giri == 0 ? 'Ruota in verticale' : 'Raddrizza',
+            tooltip: giri == 0
+                ? context.l.rpRuotaVerticale
+                : context.l.rpRaddrizza,
             icon: const Icon(Icons.screen_rotation_alt),
             onPressed: () => setState(() => _giri = giri == 0 ? 1 : 0),
           ),
@@ -144,7 +147,7 @@ class _FlussoEntrateState extends State<_Flusso> {
   Widget build(BuildContext context) {
     if (widget.vuoto) {
       return Text(
-        'Nessun importo nel periodo.',
+        context.l.rpNessunImporto,
         style: stile(colore: Colori.testoTenue),
       );
     }
@@ -203,8 +206,9 @@ class _FlussoEntrateState extends State<_Flusso> {
             ],
           ),
         );
-        final etichetta =
-            'Diagramma a flusso: ${disegno.etichette.map((e) => '${e.nome} ${e.cifre}').join(', ')}';
+        final etichetta = context.l.rpDiagrammaFlusso(
+          disegno.etichette.map((e) => '${e.nome} ${e.cifre}').join(', '),
+        );
         return Semantics(
           label: etichetta,
           child: larghezza > vincoli.maxWidth

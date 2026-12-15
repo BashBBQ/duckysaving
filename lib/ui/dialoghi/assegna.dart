@@ -13,22 +13,25 @@ Future<void> mostraAssegna(
         ? formattaImporto(riepilogo.daAssegnare)
         : '',
   );
+  final l = AppLocalizations.of(context);
   return _dialogo(
     context,
-    titolo: 'Assegna',
-    azione: 'Assegna',
+    titolo: l.assegnaTitolo,
+    azione: l.assegnaTitolo,
     contenuto: (context, aggiorna) => Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Da assegnare: ${formattaImporto(riepilogo.daAssegnare, conValuta: true)}',
+          l.assegnaDaAssegnare(
+            formattaImporto(riepilogo.daAssegnare, conValuta: true),
+          ),
           style: stile(colore: Colori.testoTenue),
         ),
         _spazio,
         DropdownButtonFormField<String>(
           initialValue: categoriaId,
-          decoration: const InputDecoration(labelText: 'Categoria'),
+          decoration: InputDecoration(labelText: l.categoria),
           items: [
             for (final c in categorie)
               DropdownMenuItem(value: c.id, child: Text(c.nome)),
@@ -42,11 +45,11 @@ Future<void> mostraAssegna(
             controller: importo,
             autofocus: true,
             keyboardType: tastiera,
-            decoration: const InputDecoration(
-              labelText: 'Importo da aggiungere',
+            decoration: InputDecoration(
+              labelText: l.assegnaImportoDaAggiungere,
               suffixText: '€',
             ),
-            validator: (t) => validaImporto(t, ammettiZero: false),
+            validator: (t) => validaImporto(context, t, ammettiZero: false),
           ),
         ),
       ],
@@ -62,10 +65,11 @@ Future<void> mostraAssegna(
   );
 }
 
-String nomeRiferimento(RiferimentoAssegnazione r) => switch (r) {
-  RiferimentoAssegnazione.mesePrecedente => 'Come il mese scorso',
-  RiferimentoAssegnazione.mediaTreMesi => 'Media degli ultimi 3 mesi',
-};
+String nomeRiferimento(AppLocalizations l, RiferimentoAssegnazione r) =>
+    switch (r) {
+      RiferimentoAssegnazione.mesePrecedente => l.rifMesePrecedente,
+      RiferimentoAssegnazione.mediaTreMesi => l.rifMediaTreMesi,
+    };
 
 /// Menu "assegna come in passato" per un gruppo o per tutte le categorie.
 ///
@@ -92,15 +96,16 @@ class MenuStorico extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final elenco = mesi;
+    final l = AppLocalizations.of(context);
     return PopupMenuButton<(Mese?, RiferimentoAssegnazione)>(
-      tooltip: 'Assegna come in passato a $ambito',
+      tooltip: l.storicoTooltip(ambito),
       icon: Icon(Icons.history, color: colore, size: 20),
       itemBuilder: (_) => [
         if (elenco == null || elenco.length < 2)
           for (final r in RiferimentoAssegnazione.values)
             PopupMenuItem(
               value: (elenco?.firstOrNull, r),
-              child: Text(nomeRiferimento(r)),
+              child: Text(nomeRiferimento(l, r)),
             )
         else
           for (final (i, m) in elenco.indexed) ...[
@@ -111,7 +116,7 @@ class MenuStorico extends StatelessWidget {
               child: Text(titoloMese(m), style: stile(peso: 600)),
             ),
             for (final r in RiferimentoAssegnazione.values)
-              PopupMenuItem(value: (m, r), child: Text(nomeRiferimento(r))),
+              PopupMenuItem(value: (m, r), child: Text(nomeRiferimento(l, r))),
           ],
       ],
       onSelected: (scelta) =>
@@ -132,53 +137,55 @@ Future<void> _confermaStorico(
   final ids = [for (final c in categorie) c.id];
   final proposte = await stato.db.proposteDaStorico(ids, mese, riferimento);
   if (!context.mounted) return;
+  final l = AppLocalizations.of(context);
   final totale = proposte.values.fold(0, (s, v) => s + v);
   final spiegazione = switch (riferimento) {
-    RiferimentoAssegnazione.mesePrecedente =>
-      "l'importo assegnato a ${mese.precedente.nome}",
-    RiferimentoAssegnazione.mediaTreMesi =>
-      "la media di quanto assegnato nei tre mesi prima di ${mese.nome}",
+    RiferimentoAssegnazione.mesePrecedente => l.storicoSpiegaMesePrecedente(
+      mese.precedente.nome,
+    ),
+    RiferimentoAssegnazione.mediaTreMesi => l.storicoSpiegaMedia(mese.nome),
   };
   await _dialogo(
     context,
-    titolo: nomeRiferimento(riferimento),
-    azione: 'Assegna',
+    titolo: nomeRiferimento(l, riferimento),
+    azione: l.assegnaTitolo,
     contenuto: (context, aggiorna) => Text(
-      'A ogni categoria (${categorie.length}, $ambito) viene assegnato a '
-      '${mese.nome} $spiegazione, per un totale di '
-      '${formattaImporto(totale, conValuta: true)}.\n\n'
-      'Gli importi già assegnati a ${mese.nome} vengono sostituiti.',
+      l.storicoConferma(
+        categorie.length,
+        ambito,
+        mese.nome,
+        spiegazione,
+        formattaImporto(totale, conValuta: true),
+      ),
     ),
     conferma: () => stato.db.assegnaDaStorico(ids, mese, riferimento),
   );
 }
 
-String nomeRiempimento(RiempimentoBudget r) => switch (r) {
-  RiempimentoBudget.assegnatoMesePrecedente => 'Come il mese scorso',
-  RiempimentoBudget.spesaMesePrecedente => 'Pari alle spese del mese scorso',
-  RiempimentoBudget.mediaSpesaTreMesi =>
-    'Media delle spese degli ultimi 3 mesi',
-  RiempimentoBudget.mediaSpesaAnno => "Media delle spese dell'ultimo anno",
-  RiempimentoBudget.ricorrenti => 'Spese ricorrenti programmate nel mese',
-  RiempimentoBudget.disponibileZero => 'Disponibile a zero',
-  RiempimentoBudget.azzera => "Azzera tutto l'assegnato",
+String nomeRiempimento(AppLocalizations l, RiempimentoBudget r) => switch (r) {
+  RiempimentoBudget.assegnatoMesePrecedente => l.riempiAssegnatoMesePrecedente,
+  RiempimentoBudget.spesaMesePrecedente => l.riempiSpesaMesePrecedente,
+  RiempimentoBudget.mediaSpesaTreMesi => l.riempiMediaSpesaTreMesi,
+  RiempimentoBudget.mediaSpesaAnno => l.riempiMediaSpesaAnno,
+  RiempimentoBudget.ricorrenti => l.riempiRicorrenti,
+  RiempimentoBudget.disponibileZero => l.riempiDisponibileZero,
+  RiempimentoBudget.azzera => l.riempiAzzera,
 };
 
-String _spiegaRiempimento(RiempimentoBudget r, Mese mese) => switch (r) {
-  RiempimentoBudget.assegnatoMesePrecedente =>
-    "l'importo assegnato a ${mese.precedente.nome}",
-  RiempimentoBudget.spesaMesePrecedente =>
-    'la spesa di ${mese.precedente.nome} (i trasferimenti non contano)',
-  RiempimentoBudget.mediaSpesaTreMesi =>
-    'la media della spesa dei tre mesi prima di ${mese.nome}',
-  RiempimentoBudget.mediaSpesaAnno =>
-    'la media della spesa dei dodici mesi prima di ${mese.nome}',
-  RiempimentoBudget.ricorrenti =>
-    'il totale delle uscite ricorrenti programmate a ${mese.nome}',
-  RiempimentoBudget.disponibileZero =>
-    "l'importo che porta a zero il disponibile",
-  RiempimentoBudget.azzera => 'zero',
-};
+String _spiegaRiempimento(AppLocalizations l, RiempimentoBudget r, Mese mese) =>
+    switch (r) {
+      RiempimentoBudget.assegnatoMesePrecedente =>
+        l.storicoSpiegaMesePrecedente(mese.precedente.nome),
+      RiempimentoBudget.spesaMesePrecedente =>
+        l.riempiSpiegaSpesaMesePrecedente(mese.precedente.nome),
+      RiempimentoBudget.mediaSpesaTreMesi => l.riempiSpiegaMediaTreMesi(
+        mese.nome,
+      ),
+      RiempimentoBudget.mediaSpesaAnno => l.riempiSpiegaMediaAnno(mese.nome),
+      RiempimentoBudget.ricorrenti => l.riempiSpiegaRicorrenti(mese.nome),
+      RiempimentoBudget.disponibileZero => l.riempiSpiegaDisponibileZero,
+      RiempimentoBudget.azzera => l.zero,
+    };
 
 /// Menu "Riempi il budget": riempie l'assegnato del mese di [riepilogo] per
 /// le [categorie], dopo un'anteprima. Si può annullare con "Annulla".
@@ -196,21 +203,22 @@ class MenuRiempi extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return PopupMenuButton<RiempimentoBudget>(
-      tooltip: 'Riempi il budget',
+      tooltip: l.riempiTooltip,
       icon: Icon(Icons.auto_fix_high, color: colore, size: 20),
       itemBuilder: (_) => [
         PopupMenuItem(
           enabled: false,
           height: 32,
           child: Text(
-            'Riempi il budget di ${riepilogo.mese.nome}',
+            l.riempiTitoloMenu(riepilogo.mese.nome),
             style: stile(peso: 600),
           ),
         ),
         for (final r in RiempimentoBudget.values) ...[
           if (r == RiempimentoBudget.disponibileZero) const PopupMenuDivider(),
-          PopupMenuItem(value: r, child: Text(nomeRiempimento(r))),
+          PopupMenuItem(value: r, child: Text(nomeRiempimento(l, r))),
         ],
       ],
       onSelected: (r) => _confermaRiempimento(context, categorie, riepilogo, r),
@@ -225,36 +233,41 @@ Future<void> _confermaRiempimento(
   RiempimentoBudget tipo,
 ) async {
   final stato = StatoApp.leggi(context);
+  final l = AppLocalizations.of(context);
   final mese = riepilogo.mese;
   final ids = [for (final c in categorie) c.id];
   final nomi = {for (final c in categorie) c.id: c.nome};
   final cambi = await stato.db.anteprimaRiempimento(ids, mese, tipo);
   if (!context.mounted) return;
   if (cambi.isEmpty) {
-    _avviso(context, 'Niente da cambiare: è già così.');
+    _avviso(context, l.riempiNiente);
     return;
   }
   final delta = cambi.fold(0, (s, c) => s + c.nuovo - c.attuale);
   final totale = riepilogo.assegnatoMese + delta;
   await _dialogo(
     context,
-    titolo: nomeRiempimento(tipo),
-    azione: 'Applica',
+    titolo: nomeRiempimento(l, tipo),
+    azione: l.riempiApplica,
     contenuto: (context, aggiorna) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'A ${mese.nome} viene assegnato a ogni categoria '
-          '${_spiegaRiempimento(tipo, mese)}. Cambiano ${cambi.length} '
-          'categorie su ${categorie.length}; gli importi già assegnati a '
-          '${mese.nome} vengono sostituiti.',
+          l.riempiConferma(
+            mese.nome,
+            _spiegaRiempimento(l, tipo, mese),
+            cambi.length,
+            categorie.length.toString(),
+          ),
         ),
         _spazio,
         Text(
-          'Assegnato del mese: ${formattaImporto(riepilogo.assegnatoMese, conValuta: true)} '
-          '→ ${formattaImporto(totale, conValuta: true)}\n'
-          'Da assegnare: ${formattaImporto(riepilogo.daAssegnare, conValuta: true)} '
-          '→ ${formattaImporto(riepilogo.daAssegnare - delta, conValuta: true)}',
+          l.riempiRiepilogo(
+            formattaImporto(riepilogo.assegnatoMese, conValuta: true),
+            formattaImporto(totale, conValuta: true),
+            formattaImporto(riepilogo.daAssegnare, conValuta: true),
+            formattaImporto(riepilogo.daAssegnare - delta, conValuta: true),
+          ),
           style: stile(peso: 600),
         ),
         _spazio,
@@ -311,6 +324,7 @@ class MenuAssegnato extends StatelessWidget {
       for (final c in categorie)
         c.id: comeLoSpeso(riepilogo.voce(c.id)?.speso ?? 0),
     };
+    final l = AppLocalizations.of(context);
     final scelta = await showMenu<_SceltaAssegnato>(
       context: context,
       position: RelativeRect.fromRect(
@@ -320,7 +334,7 @@ class MenuAssegnato extends StatelessWidget {
       items: [
         for (final s in _SceltaAssegnato.values)
           if (s != _SceltaAssegnato.speso || speso.values.any((v) => v > 0))
-            PopupMenuItem(value: s, child: Text(s.nome)),
+            PopupMenuItem(value: s, child: Text(s.nome(l))),
       ],
     );
     if (scelta == null || !context.mounted) return;
@@ -349,13 +363,16 @@ class MenuAssegnato extends StatelessWidget {
     final totale = importi.values.fold(0, (s, v) => s + v);
     await _dialogo(
       context,
-      titolo: scelta.nome,
-      azione: 'Assegna',
+      titolo: scelta.nome(l),
+      azione: l.assegnaTitolo,
       contenuto: (context, aggiorna) => Text(
-        'A ogni categoria (${categorie.length}, $ambito) viene assegnato a '
-        '${mese.nome} ${scelta.spiegazione}, per un totale di '
-        '${formattaImporto(totale, conValuta: true)}.\n\n'
-        'Gli importi già assegnati a ${mese.nome} vengono sostituiti.',
+        l.storicoConferma(
+          categorie.length,
+          ambito!,
+          mese.nome,
+          scelta.spiegazione(l),
+          formattaImporto(totale, conValuta: true),
+        ),
       ),
       conferma: () => db.assegnaImporti(importi, mese),
     );
@@ -363,12 +380,22 @@ class MenuAssegnato extends StatelessWidget {
 }
 
 enum _SceltaAssegnato {
-  speso('Come lo speso', "quanto speso nel mese"),
-  mesePrecedente('Come il mese scorso', "l'importo del mese precedente"),
-  media('Media degli ultimi 3 mesi', 'la media dei tre mesi precedenti'),
-  azzera('Azzera', 'zero');
+  speso,
+  mesePrecedente,
+  media,
+  azzera;
 
-  const _SceltaAssegnato(this.nome, this.spiegazione);
-  final String nome;
-  final String spiegazione;
+  String nome(AppLocalizations l) => switch (this) {
+    speso => l.sceltaSpeso,
+    mesePrecedente => l.rifMesePrecedente,
+    media => l.rifMediaTreMesi,
+    azzera => l.sceltaAzzera,
+  };
+
+  String spiegazione(AppLocalizations l) => switch (this) {
+    speso => l.sceltaSpesoSpiega,
+    mesePrecedente => l.sceltaMesePrecedenteSpiega,
+    media => l.sceltaMediaSpiega,
+    azzera => l.zero,
+  };
 }

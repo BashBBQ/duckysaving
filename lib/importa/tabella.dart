@@ -12,11 +12,16 @@ import 'dart:typed_data';
 import 'package:archive/archive.dart';
 import 'package:xml/xml.dart';
 
+import '../l10n/contesto.dart';
+
 /// Errore sollevato quando un file non si riesce a leggere come foglio.
 class FoglioNonValido implements Exception {
-  FoglioNonValido(this.messaggio);
+  FoglioNonValido(this.testo);
 
-  final String messaggio;
+  final Messaggio testo;
+
+  /// Il messaggio in italiano, per i registri e i test.
+  String get messaggio => testo(lProvvisoria);
 
   @override
   String toString() => messaggio;
@@ -88,10 +93,7 @@ List<Foglio> leggiFoglioDiCalcolo(String nomeFile, Uint8List byte) {
   if (sembraXlsx(byte)) return leggiXlsx(byte);
   final testo = testoDaByte(byte);
   if (testo.trimLeft().startsWith('<')) {
-    throw FoglioNonValido(
-      '"$nomeFile" non è un foglio di calcolo: servono un file .xlsx o un '
-      'CSV.',
-    );
+    throw FoglioNonValido((l) => l.impErrNonFoglio(nomeFile));
   }
   final nome = nomeFile.replaceFirst(RegExp(r'\.[^.]*$'), '');
   return [Foglio(nome, leggiRigheCsv(testo))];
@@ -260,14 +262,13 @@ class LimitiXlsx {
   void controllaFile(int byte) {
     if (byte > byteFile) {
       throw FoglioNonValido(
-        'Il file è troppo grande: il massimo è ${byteFile ~/ (1024 * 1024)} MB.',
+        (l) => l.impErrFileTroppoGrande(byteFile ~/ (1024 * 1024)),
       );
     }
   }
 
   FoglioNonValido get _troppiDati => FoglioNonValido(
-    'Il file .xlsx contiene troppi dati una volta aperto (massimo '
-    '${byteDecompressi ~/ (1024 * 1024)} MB).',
+    (l) => l.impErrXlsxTroppiDati(byteDecompressi ~/ (1024 * 1024)),
   );
 }
 
@@ -284,7 +285,7 @@ class _Xlsx {
   /// una voce superi la sua).
   static _Xlsx apri(Uint8List byte, LimitiXlsx limiti) {
     limiti.controllaFile(byte.length);
-    final nonValido = FoglioNonValido('Il file non è un .xlsx valido.');
+    final nonValido = FoglioNonValido((l) => l.impErrXlsxNonValido);
     try {
       var voci = 0;
       var totale = 0;
@@ -293,9 +294,7 @@ class _Xlsx {
         files: false,
       )) {
         if (++voci > limiti.voci) {
-          throw FoglioNonValido(
-            'Il file .xlsx contiene troppe voci (massimo ${limiti.voci}).',
-          );
+          throw FoglioNonValido((l) => l.impErrXlsxTroppeVoci(limiti.voci));
         }
         // Un collegamento simbolico si decomprimerebbe già all'apertura, e
         // in un .xlsx non ce ne sono.
@@ -325,7 +324,7 @@ class _Xlsx {
       contenuto = file.content;
     } on ArchiveException {
       // La voce è rotta o più grande di quanto dichiara.
-      throw FoglioNonValido('Il file non è un .xlsx valido.');
+      throw FoglioNonValido((l) => l.impErrXlsxNonValido);
     }
     // Si conta ogni lettura: più schede possono puntare alla stessa voce.
     _letti += contenuto.length;
@@ -359,10 +358,7 @@ List<Foglio> leggiXlsx(
   final xlsx = _Xlsx.apri(byte, limiti);
   final libro = xlsx.xml('xl/workbook.xml');
   if (libro == null) {
-    throw FoglioNonValido(
-      'Il file non è un .xlsx (forse è un .xls del vecchio Excel o un .ods: '
-      'salvalo come .xlsx).',
-    );
+    throw FoglioNonValido((l) => l.impErrNonXlsx);
   }
 
   final collegamenti = <String, String>{};
@@ -401,7 +397,7 @@ List<Foglio> leggiXlsx(
     if (doc == null) continue;
     fogli.add(Foglio(nome, _righeFoglio(doc, condivise)));
   }
-  if (fogli.isEmpty) throw FoglioNonValido('Il file .xlsx non ha fogli.');
+  if (fogli.isEmpty) throw FoglioNonValido((l) => l.impErrXlsxSenzaFogli);
   return fogli;
 }
 

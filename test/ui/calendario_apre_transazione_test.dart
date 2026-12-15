@@ -3,6 +3,7 @@ import 'package:duckysaving/core/mese.dart';
 import 'package:duckysaving/dati/database.dart';
 import 'package:duckysaving/ui/report/calendario_giorni.dart';
 import 'package:duckysaving/ui/stato_app.dart';
+import 'package:duckysaving/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,6 +31,9 @@ void main() {
         AmbitoStato(
           stato: stato,
           child: MaterialApp(
+            locale: Locale('it'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
               body: SingleChildScrollView(
                 child: CalendarioGiorni(

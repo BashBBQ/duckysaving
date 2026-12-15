@@ -3,11 +3,15 @@ library;
 
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 
 import '../dati/archivio_budget.dart';
 import '../dati/database.dart';
 import '../dati/protezione.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/contesto.dart';
+import '../l10n/lingua_scelta.dart';
 import 'tema.dart';
 
 const _rosso = Color(0xFFB3261E);
@@ -23,30 +27,18 @@ double _larghezzaFinestra(BuildContext context, double massima) {
   return disponibile < massima ? disponibile : massima;
 }
 
-/// Testo per chi ha dimenticato la password.
-const testoPasswordDimenticata =
-    'La password non si può recuperare né reimpostare: non è salvata da '
-    'nessuna parte, nemmeno nell\'app. Senza password i dati di questo '
-    'budget restano illeggibili. Se l\'hai cambiata da poco, prova quella '
-    'nuova anche su questo dispositivo.';
-
-Future<void> mostraPasswordDimenticata(BuildContext context) =>
-    showDialog<void>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Password dimenticata'),
-        content: const SizedBox(
-          width: 400,
-          child: Text(testoPasswordDimenticata),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c),
-            child: const Text('Ho capito'),
-          ),
-        ],
-      ),
-    );
+Future<void> mostraPasswordDimenticata(
+  BuildContext context,
+) => showDialog<void>(
+  context: context,
+  builder: (c) => AlertDialog(
+    title: Text(c.l.passwordDimenticata),
+    content: SizedBox(width: 400, child: Text(c.l.passwordDimenticataTesto)),
+    actions: [
+      TextButton(onPressed: () => Navigator.pop(c), child: Text(c.l.hoCapito)),
+    ],
+  ),
+);
 
 /// Campo per una password, con l'occhio per mostrarla.
 class CampoPassword extends StatefulWidget {
@@ -88,7 +80,7 @@ class _CampoPasswordState extends State<CampoPassword> {
       errorText: widget.errore,
       errorMaxLines: 3,
       suffixIcon: IconButton(
-        tooltip: _visibile ? 'Nascondi' : 'Mostra',
+        tooltip: _visibile ? context.l.nascondi : context.l.mostra,
         icon: Icon(_visibile ? Icons.visibility_off : Icons.visibility),
         onPressed: () => setState(() => _visibile = !_visibile),
       ),
@@ -153,14 +145,14 @@ class _DialogoSbloccoState extends State<_DialogoSblocco> {
     } on PasswordErrata {
       if (mounted) {
         setState(() {
-          _errore = 'Password errata.';
+          _errore = context.l.passwordErrata;
           _inCorso = false;
         });
       }
     } catch (e) {
       if (mounted) {
         setState(() {
-          _errore = 'Non riesco ad aprire il budget: $e';
+          _errore = context.l.nonRiescoAprireBudget('$e');
           _inCorso = false;
         });
       }
@@ -170,7 +162,7 @@ class _DialogoSbloccoState extends State<_DialogoSblocco> {
   @override
   Widget build(BuildContext context) => AlertDialog(
     title: Text(
-      'Password di "${widget.nome}"',
+      context.l.passwordDiNome(widget.nome),
       style: stile(dimensione: 20, peso: 700, titolo: true),
     ),
     insetPadding: _margineFinestra,
@@ -182,7 +174,7 @@ class _DialogoSbloccoState extends State<_DialogoSblocco> {
         children: [
           CampoPassword(
             controller: _campo,
-            etichetta: 'Password',
+            etichetta: context.l.password,
             errore: _errore,
             autofocus: true,
             abilitato: !_inCorso,
@@ -191,7 +183,7 @@ class _DialogoSbloccoState extends State<_DialogoSblocco> {
           const SizedBox(height: 8),
           TextButton(
             onPressed: () => mostraPasswordDimenticata(context),
-            child: const Text('Password dimenticata?'),
+            child: Text(context.l.passwordDimenticataDomanda),
           ),
         ],
       ),
@@ -200,20 +192,20 @@ class _DialogoSbloccoState extends State<_DialogoSblocco> {
       if (!widget.bloccante)
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Annulla'),
+          child: Text(context.l.annulla),
         ),
       FilledButton(
         onPressed: _inCorso ? null : _conferma,
         child: _inCorso
-            ? const SizedBox(
+            ? SizedBox(
                 width: 16,
                 height: 16,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  semanticsLabel: 'Caricamento in corso',
+                  semanticsLabel: context.l.caricamentoInCorso,
                 ),
               )
-            : const Text('Apri'),
+            : Text(context.l.apri),
       ),
     ],
   );
@@ -288,7 +280,7 @@ class _DialogoPasswordNuovaState<T> extends State<_DialogoPasswordNuova<T>> {
         ? controllaPasswordNuova(_nuova.text, _ripetuta.text)
         : null;
     final erroreVecchia = widget.conVecchia && _vecchia.text.isEmpty
-        ? 'Scrivi la password attuale.'
+        ? context.l.scriviPasswordAttuale
         : null;
     setState(() {
       _erroreNuova = erroreNuova;
@@ -306,14 +298,14 @@ class _DialogoPasswordNuovaState<T> extends State<_DialogoPasswordNuova<T>> {
     } on PasswordErrata {
       if (mounted) {
         setState(() {
-          _erroreVecchia = 'Password errata.';
+          _erroreVecchia = context.l.passwordErrata;
           _inCorso = false;
         });
       }
     } catch (e) {
       if (mounted) {
         setState(() {
-          _errore = 'Operazione non riuscita: $e';
+          _errore = context.l.operazioneNonRiuscita('$e');
           _inCorso = false;
         });
       }
@@ -342,7 +334,7 @@ class _DialogoPasswordNuovaState<T> extends State<_DialogoPasswordNuova<T>> {
             if (widget.conVecchia)
               CampoPassword(
                 controller: _vecchia,
-                etichetta: 'Password attuale',
+                etichetta: context.l.passwordAttuale,
                 errore: _erroreVecchia,
                 autofocus: true,
                 abilitato: !_inCorso,
@@ -350,13 +342,13 @@ class _DialogoPasswordNuovaState<T> extends State<_DialogoPasswordNuova<T>> {
             if (widget.conNuova) ...[
               CampoPassword(
                 controller: _nuova,
-                etichetta: 'Password nuova',
+                etichetta: context.l.passwordNuova,
                 autofocus: !widget.conVecchia,
                 abilitato: !_inCorso,
               ),
               CampoPassword(
                 controller: _ripetuta,
-                etichetta: 'Ripeti la password nuova',
+                etichetta: context.l.ripetiPasswordNuova,
                 errore: _erroreNuova,
                 abilitato: !_inCorso,
                 onSubmitted: (_) => _conferma(),
@@ -373,17 +365,17 @@ class _DialogoPasswordNuovaState<T> extends State<_DialogoPasswordNuova<T>> {
     actions: [
       TextButton(
         onPressed: _inCorso ? null : () => Navigator.pop(context),
-        child: const Text('Annulla'),
+        child: Text(context.l.annulla),
       ),
       FilledButton(
         onPressed: _inCorso ? null : _conferma,
         child: _inCorso
-            ? const SizedBox(
+            ? SizedBox(
                 width: 16,
                 height: 16,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  semanticsLabel: 'Caricamento in corso',
+                  semanticsLabel: context.l.caricamentoInCorso,
                 ),
               )
             : Text(widget.azione),
@@ -400,7 +392,11 @@ class SbloccoAvvio extends StatefulWidget {
     required this.archivio,
     required this.budget,
     required this.apri,
+    this.lingua,
   });
+
+  /// La lingua scelta (`null` = quella del sistema).
+  final ValueListenable<String?>? lingua;
 
   final ArchivioBudget archivio;
   final VoceBudget budget;
@@ -421,7 +417,7 @@ class _SbloccoAvvioState extends State<SbloccoAvvio> {
   final _campo = TextEditingController();
   late VoceBudget _budget = widget.budget;
   List<VoceBudget> _altri = const [];
-  String? _errore;
+  String Function(AppLocalizations)? _errore;
   bool _inCorso = false;
 
   @override
@@ -451,12 +447,12 @@ class _SbloccoAvvioState extends State<SbloccoAvvio> {
       widget.apri(_budget, db, chiave);
     } on PasswordErrata {
       setState(() {
-        _errore = 'Password errata.';
+        _errore = (l) => l.passwordErrata;
         _inCorso = false;
       });
     } catch (e) {
       setState(() {
-        _errore = 'Non riesco ad aprire il budget: $e';
+        _errore = (l) => l.nonRiescoAprireBudget('$e');
         _inCorso = false;
       });
     }
@@ -481,92 +477,102 @@ class _SbloccoAvvioState extends State<SbloccoAvvio> {
       for (final v in _altri)
         if (v.id != _budget.id) v,
     ];
-    return MaterialApp(
-      title: 'DuckySaving',
-      debugShowCheckedModeBanner: false,
-      theme: temaDuckySaving(),
-      locale: const Locale('it'),
-      supportedLocales: const [Locale('it')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      home: Builder(
-        builder: (context) => Scaffold(
-          body: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: Riquadro(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const Icon(
-                          Icons.lock_outline,
-                          size: 40,
-                          color: Colori.accento,
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          _budget.nome,
-                          textAlign: TextAlign.center,
-                          style: stile(dimensione: 22, peso: 700, titolo: true),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Questo budget è protetto da password.',
-                          textAlign: TextAlign.center,
-                          style: stile(colore: Colori.testoTenue),
-                        ),
-                        const SizedBox(height: 16),
-                        CampoPassword(
-                          controller: _campo,
-                          etichetta: 'Password',
-                          errore: _errore,
-                          autofocus: true,
-                          abilitato: !_inCorso,
-                          onSubmitted: (_) => _sblocca(),
-                        ),
-                        const SizedBox(height: 16),
-                        FilledButton(
-                          onPressed: _inCorso ? null : _sblocca,
-                          child: _inCorso
-                              ? const SizedBox(
-                                  width: 16,
-                                  height: 16,
-                                  child: CircularProgressIndicator(
-                                    semanticsLabel: 'Caricamento in corso',
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : const Text('Apri'),
-                        ),
-                        TextButton(
-                          onPressed: () => mostraPasswordDimenticata(context),
-                          child: const Text('Password dimenticata?'),
-                        ),
-                        if (altri.isNotEmpty) ...[
-                          const Divider(height: 32),
-                          Text(
-                            'OPPURE APRI UN ALTRO BUDGET',
-                            style: stileIntestazione,
+    return LinguaApp(
+      scelta: widget.lingua,
+      costruisci: (locale, risolvi) => MaterialApp(
+        title: 'DuckySaving',
+        debugShowCheckedModeBanner: false,
+        theme: temaDuckySaving(),
+        locale: locale,
+        localeResolutionCallback: risolvi,
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        builder: (context, child) => AmbitoLingua(child: child!),
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: Riquadro(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const Icon(
+                            Icons.lock_outline,
+                            size: 40,
+                            color: Colori.accento,
                           ),
-                          for (final v in altri)
-                            ListTile(
-                              contentPadding: EdgeInsets.zero,
-                              leading: Icon(
-                                widget.archivio.protetto(v)
-                                    ? Icons.lock_outline
-                                    : Icons.account_balance_wallet_outlined,
-                                color: Colori.testoTenue,
-                              ),
-                              title: Text(v.nome),
-                              enabled: !_inCorso,
-                              onTap: () => _scegli(v),
+                          const SizedBox(height: 12),
+                          Text(
+                            _budget.nome,
+                            textAlign: TextAlign.center,
+                            style: stile(
+                              dimensione: 22,
+                              peso: 700,
+                              titolo: true,
                             ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            context.l.budgetProtetto,
+                            textAlign: TextAlign.center,
+                            style: stile(colore: Colori.testoTenue),
+                          ),
+                          const SizedBox(height: 16),
+                          CampoPassword(
+                            controller: _campo,
+                            etichetta: context.l.password,
+                            errore: _errore?.call(context.l),
+                            autofocus: true,
+                            abilitato: !_inCorso,
+                            onSubmitted: (_) => _sblocca(),
+                          ),
+                          const SizedBox(height: 16),
+                          FilledButton(
+                            onPressed: _inCorso ? null : _sblocca,
+                            child: _inCorso
+                                ? SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(
+                                      semanticsLabel:
+                                          context.l.caricamentoInCorso,
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : Text(context.l.apri),
+                          ),
+                          TextButton(
+                            onPressed: () => mostraPasswordDimenticata(context),
+                            child: Text(context.l.passwordDimenticataDomanda),
+                          ),
+                          if (altri.isNotEmpty) ...[
+                            const Divider(height: 32),
+                            Text(
+                              context.l.oppureApriAltroBudget,
+                              style: stileIntestazione,
+                            ),
+                            for (final v in altri)
+                              ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                leading: Icon(
+                                  widget.archivio.protetto(v)
+                                      ? Icons.lock_outline
+                                      : Icons.account_balance_wallet_outlined,
+                                  color: Colori.testoTenue,
+                                ),
+                                title: Text(v.nome),
+                                enabled: !_inCorso,
+                                onTap: () => _scegli(v),
+                              ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ),

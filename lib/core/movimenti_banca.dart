@@ -9,6 +9,7 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 
 import '../importa/foglio.dart' show Corrispondenza;
+import '../l10n/app_localizations.dart';
 import 'importo.dart';
 
 /// Un movimento della banca, già in centesimi.
@@ -130,10 +131,16 @@ List<MovimentoSospeso> inSospesoDaJson(List<Object?> righe) => [
 ];
 
 /// Le righe da mostrare sotto il conto collegato.
-List<String> testoInSospeso(List<MovimentoSospeso> sospesi) => [
+List<String> testoInSospeso(
+  AppLocalizations l,
+  List<MovimentoSospeso> sospesi,
+) => [
   for (final m in sospesi)
-    'In sospeso in banca: '
-        '${formattaImporto(m.importo, conValuta: true)} · ${m.nome}',
+    l.bnInSospesoRiga(
+      l.bnInSospesoBanca,
+      formattaImporto(m.importo, conValuta: true),
+      m.nome,
+    ),
 ];
 
 /// Legge i movimenti di una risposta di `/accounts/{uid}/transactions`.
@@ -584,6 +591,51 @@ List<CoppiaTrasferimento> trovaTrasferimentiPropri(
       if (e.length == 1 && perEntrata[e.single]!.length == 1)
         (uscita: u, entrata: e.single),
   ];
+}
+
+/// Suggerimenti di trasferimento per movimenti della banca rimasti entrate o
+/// uscite normali: per ogni transazione di [nuove] cerca in [altre] una
+/// transazione di segno opposto, stesso importo, conto diverso e data entro
+/// [giorni] giorni. Si suggerisce solo se la scelta è chiara: una sola
+/// candidata, o una strettamente più vicina per data delle altre, e che non
+/// sia la scelta di un'altra transazione. Restituisce id della transazione
+/// → id dell'altra metà.
+Map<String, String> trovaSuggerimentiTrasferimento({
+  required List<TransazioneRegistro> nuove,
+  required List<TransazioneRegistro> altre,
+  int giorni = giorniTrasferimento,
+}) {
+  final scelte = <String, String>{};
+  for (final n in nuove) {
+    if (n.importo == 0) continue;
+    final c =
+        [
+          for (final a in altre)
+            if (a.id != n.id &&
+                a.importo == -n.importo &&
+                a.contoId != n.contoId &&
+                _distanza(a.data, n.data) <= giorni)
+              a,
+        ]..sort(
+          (x, y) =>
+              _distanza(x.data, n.data).compareTo(_distanza(y.data, n.data)),
+        );
+    if (c.isEmpty) continue;
+    if (c.length > 1 &&
+        _distanza(c[0].data, n.data) == _distanza(c[1].data, n.data)) {
+      continue;
+    }
+    scelte[n.id] = c.first.id;
+  }
+  // Un'altra metà scelta da più transazioni diverse è ambigua.
+  final conteggio = <String, int>{};
+  for (final a in scelte.values) {
+    conteggio[a] = (conteggio[a] ?? 0) + 1;
+  }
+  return {
+    for (final MapEntry(:key, :value) in scelte.entries)
+      if (conteggio[value] == 1) key: value,
+  };
 }
 
 // ---------------------------------------------------------------------------

@@ -11,6 +11,8 @@ import '../../dati/database.dart';
 import '../../importa/foglio.dart';
 import '../../importa/importa_foglio.dart';
 import '../../importa/tabella.dart';
+import '../../l10n/contesto.dart';
+import '../formati.dart';
 import '../stato_app.dart';
 import '../tema.dart';
 
@@ -124,6 +126,7 @@ class _SchermataFoglioState extends State<SchermataFoglio> {
     final stato = StatoApp.leggi(context);
     final messaggio = ScaffoldMessenger.of(context);
     final navigatore = Navigator.of(context);
+    final l = context.l;
     setState(() => _inCorso = true);
     final EsitoFoglio esito;
     try {
@@ -132,17 +135,17 @@ class _SchermataFoglioState extends State<SchermataFoglio> {
       if (mounted) {
         setState(() {
           _inCorso = false;
-          _errore = 'Importazione non riuscita: $e';
+          _errore = l.impImportazioneNonRiuscita('$e');
         });
       }
       return;
     }
     final parti = [
-      if (esito.transazioni > 0) '${esito.transazioni} transazioni',
-      if (esito.conti > 0) '${esito.conti} conti nuovi',
-      if (esito.categorie > 0) '${esito.categorie} categorie nuove',
+      if (esito.transazioni > 0) l.impPTransazioni(esito.transazioni),
+      if (esito.conti > 0) l.impPContiNuovi(esito.conti),
+      if (esito.categorie > 0) l.impPCategorieNuove(esito.categorie),
       if (esito.assegnazioni > 0)
-        '${esito.assegnazioni} importi assegnati in ${anteprima.mese.nome}',
+        l.impPImportiAssegnati(esito.assegnazioni, anteprima.mese.nome),
     ];
     if (anteprima.lettura.tipo == TipoFoglio.budget) {
       stato.mese = anteprima.mese;
@@ -159,8 +162,8 @@ class _SchermataFoglioState extends State<SchermataFoglio> {
       SnackBar(
         content: Text(
           parti.isEmpty
-              ? 'Niente da importare.'
-              : 'Importati: ${parti.join(', ')}.',
+              ? l.impNienteDaImportare
+              : l.impImportatiElenco(parti.join(', ')),
         ),
       ),
     );
@@ -177,7 +180,7 @@ class _SchermataFoglioState extends State<SchermataFoglio> {
         return Scaffold(
           appBar: AppBar(
             title: Text(
-              'Importa da foglio',
+              context.l.impTitoloDaFoglio,
               style: stile(dimensione: 20, peso: 700, titolo: true),
             ),
           ),
@@ -198,9 +201,15 @@ class _SchermataFoglioState extends State<SchermataFoglio> {
                         ..._sceltaFoglio(largo),
                       ]),
                       const SizedBox(height: 16),
-                      _scheda([_titolo('Colonne'), ..._colonne(largo)]),
+                      _scheda([
+                        _titolo(context.l.impColonne),
+                        ..._colonne(largo),
+                      ]),
                       const SizedBox(height: 16),
-                      _scheda([_titolo('Anteprima'), ..._sezioneAnteprima()]),
+                      _scheda([
+                        _titolo(context.l.impAnteprima),
+                        ..._sezioneAnteprima(),
+                      ]),
                     ],
                   ),
                 ),
@@ -278,15 +287,16 @@ class _SchermataFoglioState extends State<SchermataFoglio> {
 
   List<Widget> _sceltaFoglio(bool largo) {
     final f = _corrente;
+    final l = context.l;
     String anteprimaRiga(int r) {
       final celle = f.righe[r].where((c) => !c.isEmpty).take(4);
-      return 'Riga ${r + 1}: ${celle.join(' · ')}';
+      return l.impRigaCelle(r + 1, celle.join(' · '));
     }
 
     return [
       if (widget.fogli.length > 1)
         _campo(
-          'Foglio',
+          l.impFoglio,
           _menu<int>(
             key: const ValueKey('foglio'),
             valore: _foglio,
@@ -299,19 +309,19 @@ class _SchermataFoglioState extends State<SchermataFoglio> {
           largo,
         ),
       _campo(
-        'Contiene',
+        l.impContiene,
         Align(
           alignment: Alignment.centerLeft,
           child: SegmentedButton<TipoFoglio>(
             showSelectedIcon: false,
-            segments: const [
+            segments: [
               ButtonSegment(
                 value: TipoFoglio.transazioni,
-                label: Text('Transazioni'),
+                label: Text(l.impRigaTransazioni),
               ),
               ButtonSegment(
                 value: TipoFoglio.budget,
-                label: Text('Piano del budget'),
+                label: Text(l.impPianoBudget),
               ),
             ],
             selected: {_mappatura.tipo},
@@ -332,12 +342,12 @@ class _SchermataFoglioState extends State<SchermataFoglio> {
         largo,
       ),
       _campo(
-        'Intestazioni',
+        l.impIntestazioni,
         _menu<int>(
           key: ValueKey('intestazione-$_foglio'),
           valore: _mappatura.intestazione,
           voci: [
-            (-1, 'Nessuna: i dati iniziano dalla riga 1'),
+            (-1, l.impNessunaIntestazione),
             for (var r = 0; r < f.righe.length && r < 20; r++)
               if (f.righe[r].any((c) => !c.isEmpty)) (r, anteprimaRiga(r)),
           ],
@@ -351,34 +361,28 @@ class _SchermataFoglioState extends State<SchermataFoglio> {
 
   List<Widget> _colonne(bool largo) {
     final f = _corrente;
+    final l = context.l;
     final m = _mappatura;
     final transazioni = m.tipo == TipoFoglio.transazioni;
     final colonneConto = m.colonne.containsKey(Campo.conto);
     final mancante = m.mancante;
     return [
       Text(
-        transazioni
-            ? 'Indica dove sono i dati. Per l\'importo basta una colonna con '
-                  'il segno meno per le uscite, oppure due colonne per uscite '
-                  'ed entrate.'
-            : 'Una riga per categoria con l\'importo previsto ogni mese. Il '
-                  'gruppo è facoltativo: un nome di gruppo vale fino al '
-                  'successivo, e le righe del totale, senza importo o di '
-                  'note si saltano.',
+        transazioni ? l.impColonneSpiegaTransazioni : l.impColonneSpiegaPiano,
         style: stile(dimensione: 13, colore: Colori.testoTenue),
       ),
       const SizedBox(height: 8),
       for (final campo in Campo.per(m.tipo))
         _campo(
           campo == Campo.importo && !transazioni
-              ? 'Importo mensile'
-              : campo.etichetta,
+              ? l.impImportoMensile
+              : campo.etichetta(l),
           _menu<int>(
             key: ValueKey('colonna-$_foglio-${m.tipo.name}-${campo.name}'),
             valore: m.colonne[campo] ?? -1,
             voci: [
               (-1, '—'),
-              for (var c = 0; c < f.colonne; c++) (c, nomeColonna(f, m, c)),
+              for (var c = 0; c < f.colonne; c++) (c, nomeColonna(l, f, m, c)),
             ],
             cambia: (c) => _cambia(
               () => _mappatura = m.conColonna(campo, c < 0 ? null : c),
@@ -394,25 +398,22 @@ class _SchermataFoglioState extends State<SchermataFoglio> {
           onChanged: (v) => _cambia(
             () => _mappatura = m.copiaCon(usciteInPositivo: v ?? false),
           ),
-          title: Text(
-            'Le uscite sono scritte senza il segno meno',
-            style: stile(dimensione: 14),
-          ),
+          title: Text(l.impUscitePositive, style: stile(dimensione: 14)),
           subtitle: Text(
-            'Succede negli estratti di alcune carte di credito.',
+            l.impUscitePositiveNota,
             style: stile(dimensione: 12, colore: Colori.testoTenue),
           ),
         ),
       if (transazioni) ...[
         const Divider(height: 24),
         _campo(
-          colonneConto ? 'Righe senza conto' : 'Conto',
+          colonneConto ? l.impRigheSenzaConto : l.conto,
           _menu<String>(
             key: ValueKey('conto-${_conti.length}'),
             valore: _conto ?? _nuovoConto,
             voci: [
               for (final c in _conti) (c.id, c.nome),
-              (_nuovoConto, 'Nuovo conto…'),
+              (_nuovoConto, l.impNuovoContoVoce),
             ],
             cambia: (c) => _cambia(() => _conto = c),
           ),
@@ -420,12 +421,12 @@ class _SchermataFoglioState extends State<SchermataFoglio> {
         ),
         if (_conto == _nuovoConto)
           _campo(
-            'Nome del nuovo conto',
+            l.impNomeNuovoConto,
             TextField(
               controller: _nomeNuovoConto,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 isDense: true,
-                hintText: 'Per esempio Hype o PayPal',
+                hintText: l.impNomeContoEsempio,
               ),
               onChanged: (_) => _aggiorna(),
             ),
@@ -434,17 +435,17 @@ class _SchermataFoglioState extends State<SchermataFoglio> {
       ] else ...[
         const Divider(height: 24),
         _campo(
-          'Assegna nel mese',
+          l.impAssegnaNelMese,
           Row(
             children: [
               IconButton(
-                tooltip: 'Mese precedente',
+                tooltip: l.mesePrecedente,
                 onPressed: () => _cambia(() => _mese = _mese.precedente),
                 icon: const Icon(Icons.chevron_left),
               ),
               Text(_mese.nome, style: stile(peso: 600)),
               IconButton(
-                tooltip: 'Mese successivo',
+                tooltip: l.meseSuccessivo,
                 onPressed: () => _cambia(() => _mese = _mese.successivo),
                 icon: const Icon(Icons.chevron_right),
               ),
@@ -456,7 +457,7 @@ class _SchermataFoglioState extends State<SchermataFoglio> {
       if (mancante != null) ...[
         const SizedBox(height: 8),
         Text(
-          mancante,
+          mancante(l),
           style: stile(dimensione: 13, colore: const Color(0xFF8F3A0B)),
         ),
       ],
@@ -465,10 +466,11 @@ class _SchermataFoglioState extends State<SchermataFoglio> {
 
   List<Widget> _sezioneAnteprima() {
     final a = _anteprima;
+    final l = context.l;
     if (_mappatura.mancante != null) {
       return [
         Text(
-          'Scegli le colonne per vedere che cosa verrà importato.',
+          l.impScegliColonne,
           style: stile(dimensione: 14, colore: Colori.testoTenue),
         ),
       ];
@@ -495,7 +497,7 @@ class _SchermataFoglioState extends State<SchermataFoglio> {
                     m.scelta = m.doppione == Corrispondenza.nessuna;
                   }
                 }),
-                child: const Text('Solo le nuove'),
+                child: Text(l.impSoloNuove),
               ),
               TextButton(
                 onPressed: () => setState(() {
@@ -503,7 +505,7 @@ class _SchermataFoglioState extends State<SchermataFoglio> {
                     m.scelta = true;
                   }
                 }),
-                child: const Text('Tutte'),
+                child: Text(l.impTutte),
               ),
               TextButton(
                 onPressed: () => setState(() {
@@ -511,7 +513,7 @@ class _SchermataFoglioState extends State<SchermataFoglio> {
                     m.scelta = false;
                   }
                 }),
-                child: const Text('Nessuna'),
+                child: Text(l.impNessuna),
               ),
             ],
           ),
@@ -522,7 +524,7 @@ class _SchermataFoglioState extends State<SchermataFoglio> {
             alignment: Alignment.centerLeft,
             child: TextButton(
               onPressed: () => setState(() => _tutte = true),
-              child: Text('Mostra tutte (${righe.length})'),
+              child: Text(l.impMostraTutte(righe.length)),
             ),
           ),
       ],
@@ -540,10 +542,10 @@ class _SchermataFoglioState extends State<SchermataFoglio> {
           onPressed: _inCorso || pronte == 0 ? null : _importa,
           child: Text(
             _inCorso
-                ? 'Importazione…'
+                ? l.impImportazioneInCorso
                 : transazioni
-                ? 'Importa $scelti transazioni'
-                : 'Importa il piano ($pronte categorie)',
+                ? l.impImportaNTransazioni(scelti)
+                : l.impImportaPiano(pronte),
           ),
         ),
       ),
@@ -552,6 +554,7 @@ class _SchermataFoglioState extends State<SchermataFoglio> {
 
   List<Widget> _riepilogo(AnteprimaImportazione a) {
     final daCreare = a.daCreare;
+    final l = context.l;
     final List<String> voci;
     if (a.lettura.tipo == TipoFoglio.transazioni) {
       final uguali = a.movimenti
@@ -562,18 +565,19 @@ class _SchermataFoglioState extends State<SchermataFoglio> {
           .length;
       final date = a.movimenti.map((m) => m.movimento.data).toList()..sort();
       voci = [
-        '${a.movimenti.length} transazioni nel foglio'
-            '${date.isEmpty ? '' : ', dal ${_data(date.first)} al ${_data(date.last)}'}',
-        if (uguali > 0)
-          '$uguali già presenti (stessa data, conto e importo): non scelte',
-        if (simili > 0)
-          '$simili forse già presenti (stesso importo a pochi giorni): '
-              'non scelte, controllale',
+        l.impRiepTransazioni(
+          a.movimenti.length,
+          date.isEmpty
+              ? ''
+              : l.impRiepPeriodo(_data(date.first), _data(date.last)),
+        ),
+        if (uguali > 0) l.impRiepUguali(uguali),
+        if (simili > 0) l.impRiepSimili(simili),
         if (daCreare.conti.isNotEmpty)
-          'Conti nuovi: ${daCreare.conti.join(', ')}',
+          l.impContiNuovi(daCreare.conti.join(', ')),
         if (daCreare.categorie.isNotEmpty)
-          'Categorie nuove: ${daCreare.categorie.join(', ')}',
-        'Entrano da riconciliare; senza categoria vanno in "Da assegnare"',
+          l.impCategorieNuove(daCreare.categorie.join(', ')),
+        l.impEntranoDaRiconciliare,
       ];
     } else {
       final nuove = a.voci.where((v) => v.nuova).length;
@@ -582,16 +586,15 @@ class _SchermataFoglioState extends State<SchermataFoglio> {
           .where((v) => !v.nuova && v.assegnatoPrima != 0)
           .length;
       voci = [
-        '${a.voci.length} categorie, ${a.voci.length - nuove} già presenti e '
-            '$nuove nuove',
+        l.impRiepCategorie(a.voci.length, a.voci.length - nuove, nuove),
         if (daCreare.gruppi.isNotEmpty)
-          'Gruppi nuovi: ${daCreare.gruppi.join(', ')}',
-        'Totale assegnato in ${a.mese.nome}: '
-            '${formattaImporto(totale, conValuta: true)}',
-        if (sostituite > 0)
-          'Per $sostituite categorie l\'importo sostituisce quello già '
-              'assegnato in ${a.mese.nome}',
-        'Per i mesi successivi usa "Come il mese scorso" nel Budget',
+          l.impGruppiNuovi(daCreare.gruppi.join(', ')),
+        l.impTotaleAssegnato(
+          a.mese.nome,
+          formattaImporto(totale, conValuta: true),
+        ),
+        if (sostituite > 0) l.impSostituiscono(sostituite, a.mese.nome),
+        l.impMesiSuccessivi,
       ];
     }
     return [
@@ -603,49 +606,48 @@ class _SchermataFoglioState extends State<SchermataFoglio> {
       if (a.scartate.isNotEmpty) ...[
         const SizedBox(height: 8),
         Text(
-          'Righe che non si importano:',
+          l.impRigheNonImportate,
           style: stile(dimensione: 13, peso: 600, colore: Colori.testoTenue),
         ),
         for (final s in a.scartate.take(20))
           Text(
-            '– riga ${s.riga}: ${s.motivo}',
+            '– ${l.impRigaScartata(s.riga, s.motivo(l))}',
             style: stile(dimensione: 13, colore: Colori.testoTenue),
           ),
         if (a.scartate.length > 20)
           Text(
-            '– e altre ${a.scartate.length - 20}',
+            '– ${l.impEAltre(a.scartate.length - 20)}',
             style: stile(dimensione: 13, colore: Colori.testoTenue),
           ),
       ],
     ];
   }
 
-  static String _data(DateTime d) =>
-      '${d.day.toString().padLeft(2, '0')}/'
-      '${d.month.toString().padLeft(2, '0')}/${d.year}';
+  static String _data(DateTime d) => dataCompleta(d);
 
   Widget _rigaMovimento(MovimentoInAnteprima m) {
+    final l = context.l;
     final f = m.movimento;
     final dettagli = [
       _data(f.data),
-      m.conto + (m.contoId == null ? ' (nuovo)' : ''),
+      m.conto + (m.contoId == null ? ' ${l.impNuovoM}' : ''),
       if (m.categoria != null)
         m.categoria! +
             (m.categoriaNuova != null
-                ? ' (nuova)'
+                ? ' ${l.impNuovaF}'
                 : m.categoriaDalBeneficiario
-                ? ' (dal beneficiario)'
+                ? ' ${l.impDalBeneficiario}'
                 : '')
       else if (f.importo > 0)
-        'Da assegnare',
+        l.daAssegnare,
       if (f.nota != null && f.beneficiario != null) f.nota!,
     ];
     final simile = m.simile;
     final avviso = switch (m.doppione) {
       Corrispondenza.nessuna => null,
-      Corrispondenza.uguale => 'Già presente',
+      Corrispondenza.uguale => l.impGiaPresente,
       Corrispondenza.simile =>
-        'Forse già presente: ${_data(simile!.data)}'
+        '${l.impForsePresente(_data(simile!.data))}'
             '${simile.beneficiario == null ? '' : ' · ${simile.beneficiario}'}',
     };
     return InkWell(
@@ -666,7 +668,7 @@ class _SchermataFoglioState extends State<SchermataFoglio> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    f.beneficiario ?? f.nota ?? 'Riga ${f.riga}',
+                    f.beneficiario ?? f.nota ?? l.impRigaSola(f.riga),
                     overflow: TextOverflow.ellipsis,
                     style: stile(peso: 600),
                   ),
@@ -699,10 +701,12 @@ class _SchermataFoglioState extends State<SchermataFoglio> {
   }
 
   Widget _rigaVoce(VoceInAnteprima v) {
+    final l = context.l;
     final dettagli = [
       v.gruppo,
-      if (v.nuova) 'nuova' else 'già presente',
-      if (v.assegnatoPrima != 0) 'prima ${formattaImporto(v.assegnatoPrima)}',
+      if (v.nuova) l.impVoceNuova else l.impVoceGiaPresente,
+      if (v.assegnatoPrima != 0)
+        l.impVocePrima(formattaImporto(v.assegnatoPrima)),
     ];
     return Container(
       decoration: const BoxDecoration(

@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/budget.dart';
 import '../../core/importo.dart';
 import '../../core/mese.dart';
+import '../../l10n/app_localizations.dart';
+import '../../l10n/contesto.dart';
 import '../stato_app.dart';
 import '../tema.dart';
 
@@ -17,16 +19,17 @@ bool ultimiGiorniDelMese(Mese mese, DateTime oggi, {int giorni = 5}) =>
     oggi.day > DateTime(oggi.year, oggi.month + 1, 0).day - giorni;
 
 /// `null` se non c'è niente da ricordare.
-String? testoPromemoria({required int daAssegnare, required int inNegativo}) {
+String? testoPromemoria(
+  AppLocalizations l, {
+  required int daAssegnare,
+  required int inNegativo,
+}) {
   final parti = [
     if (daAssegnare > 0)
-      'ti restano ${formattaImporto(daAssegnare, conValuta: true)} da assegnare',
-    if (inNegativo == 1)
-      '1 categoria in negativo'
-    else if (inNegativo > 1)
-      '$inNegativo categorie in negativo',
+      l.promemoriaRestano(formattaImporto(daAssegnare, conValuta: true)),
+    if (inNegativo > 0) l.promemoriaNegative(inNegativo),
   ];
-  return parti.isEmpty ? null : 'Fine mese: ${parti.join(' e ')}';
+  return parti.isEmpty ? null : l.promemoriaTesto(parti.join(l.congiunzioneE));
 }
 
 class PromemoriaFineMese extends StatelessWidget {
@@ -48,6 +51,7 @@ class PromemoriaFineMese extends StatelessWidget {
     final stato = StatoApp.di(context);
     final mese = riepilogo.mese;
     final testo = testoPromemoria(
+      context.l,
       daAssegnare: riepilogo.daAssegnare,
       inNegativo: riepilogo.voci.where((v) => v.disponibile < 0).length,
     );
@@ -79,7 +83,7 @@ class PromemoriaFineMese extends StatelessWidget {
               ),
             ),
             IconButton(
-              tooltip: 'Chiudi per questo mese',
+              tooltip: context.l.promemoriaChiudi,
               icon: const Icon(Icons.close, size: 18),
               onPressed: () => stato.chiudiPromemoria(mese),
             ),

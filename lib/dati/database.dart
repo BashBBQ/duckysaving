@@ -17,6 +17,7 @@ import '../core/movimenti_banca.dart';
 import '../core/report.dart';
 import '../core/ricorrenza.dart';
 import '../core/semaforo.dart';
+import '../l10n/contesto.dart';
 import 'annulla.dart';
 import 'sincronizzazione.dart';
 
@@ -570,12 +571,12 @@ class DatiReport {
   /// Assegnato a ogni categoria nei mesi del periodo.
   final Map<String, int> assegnato;
 
-  String nome(VoceReport voce) =>
-      nomiCategorie[voce.categoriaId] ?? 'Senza categoria';
+  String nome(VoceReport voce, String senza) =>
+      nomiCategorie[voce.categoriaId] ?? senza;
 
-  String nomeCategoria(String? id) => nomiCategorie[id] ?? 'Senza categoria';
+  String nomeCategoria(String? id, String senza) => nomiCategorie[id] ?? senza;
 
-  String nomeGruppo(String? id) => nomiGruppi[id] ?? 'Senza categoria';
+  String nomeGruppo(String? id, String senza) => nomiGruppi[id] ?? senza;
 
   /// Entrate del periodo divise per gruppi secondo [misura]. Per l'assegnato
   /// contano anche i soldi già disponibili, così il resto è il "Da assegnare"
@@ -626,9 +627,9 @@ class DatiAndamento {
   final Map<String, String> nomiCategorie;
   final Map<String, String> nomiGruppi;
 
-  String nomeCategoria(String? id) => nomiCategorie[id] ?? 'Senza categoria';
+  String nomeCategoria(String? id, String senza) => nomiCategorie[id] ?? senza;
 
-  String nomeGruppo(String? id) => nomiGruppi[id] ?? 'Senza categoria';
+  String nomeGruppo(String? id, String senza) => nomiGruppi[id] ?? senza;
 }
 
 /// Spesa per beneficiario in un periodo, con le transazioni di ognuno.
@@ -1442,10 +1443,11 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
     List<ParteTransazione> parti,
     Map<String, String> nomi,
   ) {
+    final l = lCorrente;
     final categorie = {
-      for (final p in parti) nomi[p.categoriaId] ?? 'Senza categoria',
+      for (final p in parti) nomi[p.categoriaId] ?? l.senzaCategoria,
     };
-    return 'Divisa: ${categorie.join(', ')}';
+    return l.divisaNome(categorie.join(', '));
   }
 
   /// Vero se la transazione ha una parte in una delle categorie [ids].
@@ -2796,7 +2798,7 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
         parti: sue,
         nomiParti: {
           for (final id in sue.map((p) => p.categoriaId).nonNulls)
-            id: nomiCategorie[id] ?? 'Senza categoria',
+            id: nomiCategorie[id] ?? lCorrente.senzaCategoria,
         },
       );
     }
@@ -3130,7 +3132,9 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
       if (contata == null) continue;
       final importo = contata.importo;
       final nome = r.trasferimento
-          ? 'Trasferimento a ${r.contoCollegato ?? 'conto eliminato'}'
+          ? lCorrente.ricTrasferimentoA(
+              r.contoCollegato ?? lCorrente.contoEliminato,
+            )
           : t.beneficiario ?? '';
       movimenti.add((nome: nome, importo: importo));
       righe.putIfAbsent(chiaveBeneficiario(nome), () => []).add(contata);
@@ -3930,28 +3934,128 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
       final fuori = (await _regoleBudget()).contiFuori;
       final contoDi = {for (final t in righe) t.id: t.contoId};
       for (final c in coppie) {
-        final trasferimentoId = _uuid.v4();
-        final metaFuori = [
-          for (final id in [c.uscita, c.entrata]) fuori.contains(contoDi[id]),
-        ];
-        // Tra un conto nel budget e uno fuori la metà nel budget è una spesa
-        // (o un'entrata) vera: tiene la sua categoria, come nei trasferimenti
-        // scritti a mano. Negli altri casi nessuna metà ha categoria.
-        final misto = metaFuori[0] != metaFuori[1];
-        for (final (i, id) in [c.uscita, c.entrata].indexed) {
-          final tiene = misto && !metaFuori[i];
-          await (update(transazioni)..where((t) => t.id.equals(id))).write(
-            TransazioniCompanion(
-              trasferimentoId: Value(trasferimentoId),
-              categoriaId: tiene ? const Value.absent() : const Value(null),
-              meseSuccessivo: tiene ? const Value.absent() : const Value(false),
-            ),
-          );
-        }
+        await _fondiInTrasferimento(
+          uscita: c.uscita,
+          entrata: c.entrata,
+          fuoriUscita: fuori.contains(contoDi[c.uscita]),
+          fuoriEntrata: fuori.contains(contoDi[c.entrata]),
+        );
       }
       return coppie.length;
     });
   }
+
+  /// Dà alle due transazioni lo stesso `trasferimentoId`. Tra un conto nel
+  /// budget e uno fuori la metà nel budget è una spesa (o un'entrata) vera:
+  /// tiene la sua categoria, come nei trasferimenti scritti a mano. Negli
+  /// altri casi nessuna metà ha categoria.
+  Future<void> _fondiInTrasferimento({
+    required String uscita,
+    required String entrata,
+    required bool fuoriUscita,
+    required bool fuoriEntrata,
+  }) async {
+    final trasferimentoId = _uuid.v4();
+    final misto = fuoriUscita != fuoriEntrata;
+    for (final (id, fuori) in [
+      (uscita, fuoriUscita),
+      (entrata, fuoriEntrata),
+    ]) {
+      final tiene = misto && !fuori;
+      await (update(transazioni)..where((t) => t.id.equals(id))).write(
+        TransazioniCompanion(
+          trasferimentoId: Value(trasferimentoId),
+          categoriaId: tiene ? const Value.absent() : const Value(null),
+          meseSuccessivo: tiene ? const Value.absent() : const Value(false),
+        ),
+      );
+    }
+  }
+
+  /// Per le transazioni nuove della banca che non sono trasferimenti: se su
+  /// un altro conto c'è una transazione uguale e opposta, entro
+  /// [giorniTrasferimento] giorni, l'altra metà
+  /// ([trovaSuggerimentiTrasferimento]). Chiave: id della transazione.
+  Future<Map<String, Transazione>> suggerimentiTrasferimento(
+    Iterable<String> idTransazioni,
+  ) async {
+    final ids = idTransazioni.toList();
+    if (ids.isEmpty) return {};
+    final chiusi = {
+      for (final c in await select(conti).get())
+        if (c.chiuso) c.id,
+    };
+    final nuove =
+        await (select(transazioni)..where(
+              (t) =>
+                  t.id.isIn(ids) &
+                  t.trasferimentoId.isNull() &
+                  t.saldoIniziale.equals(false) &
+                  _intera(t),
+            ))
+            .get();
+    if (nuove.isEmpty) return {};
+    final dal = nuove
+        .map((t) => t.data)
+        .reduce((a, b) => a.isBefore(b) ? a : b)
+        .subtract(const Duration(days: giorniTrasferimento + 1));
+    final altre =
+        await (select(transazioni)..where(
+              (t) =>
+                  t.trasferimentoId.isNull() &
+                  t.saldoIniziale.equals(false) &
+                  _intera(t) &
+                  t.data.isBiggerOrEqualValue(dal),
+            ))
+            .get();
+    TransazioneRegistro registro(Transazione t) => (
+      id: t.id,
+      contoId: t.contoId,
+      data: t.data,
+      importo: t.importo,
+      idEsterno: t.idEsterno,
+    );
+    final perId = {for (final t in altre) t.id: t};
+    final scelte = trovaSuggerimentiTrasferimento(
+      nuove: [
+        for (final t in nuove)
+          if (!chiusi.contains(t.contoId)) registro(t),
+      ],
+      altre: [
+        for (final t in altre)
+          if (!chiusi.contains(t.contoId)) registro(t),
+      ],
+    );
+    return {
+      for (final MapEntry(:key, :value) in scelte.entries) key: ?perId[value],
+    };
+  }
+
+  /// Conferma un suggerimento: le due transazioni diventano un trasferimento
+  /// (uscita ed entrata si riconoscono dal segno). Falso se una non esiste
+  /// più, è già un trasferimento o i segni non sono opposti.
+  Future<bool> confermaTrasferimentoSuggerito(String idA, String idB) =>
+      transaction(() async {
+        final righe = await (select(
+          transazioni,
+        )..where((t) => t.id.isIn([idA, idB]))).get();
+        if (righe.length != 2 ||
+            righe.any((t) => t.trasferimentoId != null) ||
+            righe[0].importo != -righe[1].importo ||
+            righe[0].importo == 0) {
+          return false;
+        }
+        final fuori = (await _regoleBudget()).contiFuori;
+        final uscita = righe.firstWhere((t) => t.importo < 0);
+        final entrata = righe.firstWhere((t) => t.importo > 0);
+        await _fondiInTrasferimento(
+          uscita: uscita.id,
+          entrata: entrata.id,
+          fuoriUscita: fuori.contains(uscita.contoId),
+          fuoriEntrata: fuori.contains(entrata.contoId),
+        );
+        return true;
+      });
 
   /// Transazioni già scaricate con la descrizione lunga della banca come
   /// beneficiario: il beneficiario diventa il nome breve

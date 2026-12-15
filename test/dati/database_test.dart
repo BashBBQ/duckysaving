@@ -611,7 +611,7 @@ void main() {
     expect(
       [
         for (final v in r.perCategoria)
-          '${dati.nome(v)} ${formattaImporto(v.uscite)} ${r.millesimi(v)}',
+          '${dati.nome(v, 'Senza categoria')} ${formattaImporto(v.uscite)} ${r.millesimi(v)}',
       ],
       [
         'Affitto 750,00 519',
@@ -635,7 +635,7 @@ void main() {
     expect(t.uscite.valori, [0, 144603]);
     expect(t.netto.valori, [0, 80897]);
     expect(
-      [for (final g in t.gruppi) dati.nomeGruppo(g.id)],
+      [for (final g in t.gruppi) dati.nomeGruppo(g.id, 'Senza categoria')],
       ['Spese fisse', 'Vita quotidiana', 'Obiettivi'],
     );
     // Il patrimonio conta anche i saldi iniziali; la carta è un debito.

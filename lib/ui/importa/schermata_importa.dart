@@ -14,6 +14,8 @@ import '../../importa/google.dart';
 import '../../importa/importa_ynab4.dart';
 import '../../importa/tabella.dart';
 import '../../importa/ynab4.dart';
+import '../../l10n/app_localizations.dart';
+import '../../l10n/contesto.dart';
 import '../i_miei_budget.dart';
 import '../stato_app.dart';
 import '../tema.dart';
@@ -24,9 +26,9 @@ typedef FileScelto = ({String nome, String testo});
 
 /// Apre la finestra del sistema per scegliere i file di YNAB 4 (i CSV
 /// esportati e, se si vuole, `Budget.yfull`).
-Future<List<FileScelto>> scegliFileCsv() async {
+Future<List<FileScelto>> scegliFileCsv(AppLocalizations l) async {
   final file = await FilePicker.pickFiles(
-    dialogTitle: 'Scegli i file esportati da YNAB 4',
+    dialogTitle: l.impTitoloScegliYnab,
     type: FileType.custom,
     allowedExtensions: const ['csv', 'txt', 'yfull'],
   );
@@ -40,9 +42,9 @@ Future<List<FileScelto>> scegliFileCsv() async {
 typedef FileFoglio = ({String nome, Uint8List byte});
 
 /// Apre la finestra del sistema per scegliere un file `.xlsx` o CSV.
-Future<FileFoglio?> scegliFileFoglio() async {
+Future<FileFoglio?> scegliFileFoglio(AppLocalizations l) async {
   final file = await FilePicker.pickFiles(
-    dialogTitle: 'Scegli il foglio da importare',
+    dialogTitle: l.impTitoloScegliFoglio,
     type: FileType.custom,
     allowedExtensions: const ['xlsx', 'csv', 'txt'],
   );
@@ -54,10 +56,10 @@ Future<FileFoglio?> scegliFileFoglio() async {
 }
 
 /// Salva il modello da compilare dove sceglie l'utente; vero se salvato.
-Future<bool> salvaModelloFoglio(Uint8List byte) async {
+Future<bool> salvaModelloFoglio(AppLocalizations l, Uint8List byte) async {
   final dove = await FilePicker.saveFile(
-    dialogTitle: 'Salva il modello da compilare',
-    fileName: nomeModello,
+    dialogTitle: l.impTitoloSalvaModello,
+    fileName: nomeModello(l),
     bytes: byte,
     mimeType:
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -70,23 +72,23 @@ enum _Destinazione { sostituisci, nuovoBudget }
 class SchermataImporta extends StatefulWidget {
   const SchermataImporta({
     super.key,
-    this.scegliFile = scegliFileCsv,
-    this.scegliFoglio = scegliFileFoglio,
+    this.scegliFile,
+    this.scegliFoglio,
     this.scaricaGoogle = scaricaFoglioGoogle,
-    this.salvaModello = salvaModelloFoglio,
+    this.salvaModello,
   });
 
   /// Come si scelgono i file di YNAB; nei test si sostituisce.
-  final Future<List<FileScelto>> Function() scegliFile;
+  final Future<List<FileScelto>> Function()? scegliFile;
 
   /// Come si sceglie un foglio di calcolo; nei test si sostituisce.
-  final Future<FileFoglio?> Function() scegliFoglio;
+  final Future<FileFoglio?> Function()? scegliFoglio;
 
   /// Come si scarica un foglio Google dal link; nei test si sostituisce.
   final Future<Uint8List> Function(String link) scaricaGoogle;
 
   /// Come si salva il modello da compilare; nei test si sostituisce.
-  final Future<bool> Function(Uint8List byte) salvaModello;
+  final Future<bool> Function(Uint8List byte)? salvaModello;
 
   @override
   State<SchermataImporta> createState() => _SchermataImportaState();
@@ -120,17 +122,18 @@ class _SchermataImportaState extends State<SchermataImporta> {
     FileFoglio? file;
     List<Foglio>? fogli;
     String? errore;
+    final l = context.l;
     try {
       file = await leggi();
       if (file != null) fogli = leggiFoglioDiCalcolo(file.nome, file.byte);
     } on FoglioNonValido catch (e) {
-      errore = e.messaggio;
+      errore = e.testo(l);
     } catch (e) {
-      errore = 'Non riesco a leggere il foglio: $e';
+      errore = l.impNonRiescoLeggereFoglio('$e');
     }
     if (!mounted) return;
     if (fogli != null && fogli.every((f) => f.righe.isEmpty)) {
-      errore = 'Il foglio è vuoto.';
+      errore = l.impFoglioVuoto;
       fogli = null;
     }
     setState(() {
@@ -148,37 +151,43 @@ class _SchermataImportaState extends State<SchermataImporta> {
   Future<void> _daLink() async {
     final link = _link.text.trim();
     if (link.isEmpty) {
-      setState(() => _erroreFoglio = 'Incolla il link del foglio Google.');
+      setState(() => _erroreFoglio = context.l.impIncollaLink);
       return;
     }
     await _apriFoglio(
-      () async =>
-          (nome: 'Foglio Google', byte: await widget.scaricaGoogle(link)),
+      () async => (
+        nome: context.l.impFoglioGoogle,
+        byte: await widget.scaricaGoogle(link),
+      ),
     );
   }
 
   Future<void> _salvaModello() async {
     final messaggio = ScaffoldMessenger.of(context);
+    final l = context.l;
     try {
-      final salvato = await widget.salvaModello(modelloDaCompilare());
+      final byte = modelloDaCompilare(l);
+      final salva = widget.salvaModello;
+      final salvato = salva != null
+          ? await salva(byte)
+          : await salvaModelloFoglio(l, byte);
       if (salvato) {
-        messaggio.showSnackBar(
-          const SnackBar(content: Text('Modello salvato.')),
-        );
+        messaggio.showSnackBar(SnackBar(content: Text(l.impModelloSalvato)));
       }
     } catch (e) {
       if (mounted) {
-        setState(() => _erroreFoglio = 'Salvataggio non riuscito: $e');
+        setState(() => _erroreFoglio = l.impSalvataggioNonRiuscito('$e'));
       }
     }
   }
 
   Future<void> _scegli() async {
     final List<FileScelto> scelti;
+    final l = context.l;
     try {
-      scelti = await widget.scegliFile();
+      scelti = await (widget.scegliFile?.call() ?? scegliFileCsv(l));
     } catch (e) {
-      setState(() => _errore = 'Non riesco ad aprire i file: $e');
+      setState(() => _errore = l.impNonRiescoAprireFile('$e'));
       return;
     }
     if (scelti.isEmpty) return;
@@ -192,9 +201,7 @@ class _SchermataImportaState extends State<SchermataImporta> {
       } else if (sembraBudgetYnab(f.testo)) {
         _budget = f;
       } else {
-        errore =
-            '"${f.nome}" non sembra un file esportato da YNAB 4: servono '
-            'Register.csv e Budget.csv (e, per le ricorrenti, Budget.yfull).';
+        errore = l.impFileNonYnab(f.nome);
       }
     }
     _analizza(errore);
@@ -211,7 +218,7 @@ class _SchermataImportaState extends State<SchermataImporta> {
           budgetCompleto: _budgetCompleto?.testo,
         );
       } on FileYnabNonValido catch (e) {
-        errore = e.messaggio;
+        errore = e.testo(context.l);
       }
     }
     setState(() {
@@ -234,14 +241,15 @@ class _SchermataImportaState extends State<SchermataImporta> {
       if (scelta == _Destinazione.nuovoBudget) {
         nuovo = await chiediNomeBudget<VoceBudget>(
           context,
-          titolo: 'Nuovo budget',
-          azione: 'Crea e importa',
-          iniziale: 'Da YNAB 4',
+          titolo: context.l.nuovoBudget,
+          azione: context.l.impCreaImporta,
+          iniziale: context.l.impNomeBudgetDaYnab,
           salva: stato.archivio!.crea,
         );
         if (nuovo == null || !mounted) return;
       }
     }
+    final l = context.l;
     setState(() => _inCorso = true);
     final EsitoImportazione esito;
     try {
@@ -262,7 +270,7 @@ class _SchermataImportaState extends State<SchermataImporta> {
       if (mounted) {
         setState(() {
           _inCorso = false;
-          _errore = 'Importazione non riuscita: $e';
+          _errore = l.impImportazioneNonRiuscita('$e');
         });
       }
       return;
@@ -289,10 +297,13 @@ class _SchermataImportaState extends State<SchermataImporta> {
     messaggio.showSnackBar(
       SnackBar(
         content: Text(
-          'Importati ${esito.conti} conti, ${esito.categorie} categorie, '
-          '${esito.transazioni + esito.trasferimenti * 2} transazioni, '
-          '${esito.assegnazioni} assegnazioni e ${esito.ricorrenti} '
-          'ricorrenti.',
+          l.impImportatiRiepilogo(
+            esito.conti,
+            esito.categorie,
+            esito.transazioni + esito.trasferimenti * 2,
+            esito.assegnazioni,
+            esito.ricorrenti,
+          ),
         ),
       ),
     );
@@ -302,49 +313,36 @@ class _SchermataImportaState extends State<SchermataImporta> {
   }
 
   /// Dove importare quando il budget aperto ha già dei dati.
-  Future<_Destinazione?> _chiediDestinazione(bool budgetMultipli) =>
-      showDialog<_Destinazione>(
-        context: context,
-        builder: (c) => AlertDialog(
-          title: Text(
-            budgetMultipli
-                ? 'Questo budget ha già dei dati'
-                : 'Sostituire i dati attuali?',
+  Future<_Destinazione?> _chiediDestinazione(
+    bool budgetMultipli,
+  ) => showDialog<_Destinazione>(
+    context: context,
+    builder: (c) => AlertDialog(
+      title: Text(
+        budgetMultipli ? c.l.impTitoloBudgetConDati : c.l.impTitoloSostituire,
+      ),
+      content: Text(
+        budgetMultipli ? c.l.impTestoBudgetConDati : c.l.impTestoSostituire,
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(c), child: Text(c.l.annulla)),
+        if (budgetMultipli) ...[
+          TextButton(
+            onPressed: () => Navigator.pop(c, _Destinazione.sostituisci),
+            child: Text(c.l.impSostituisciDati),
           ),
-          content: Text(
-            budgetMultipli
-                ? 'Puoi importare YNAB in un budget nuovo, lasciando questo '
-                      'com\'è, oppure sostituire con YNAB tutti i conti, le '
-                      'categorie, le transazioni e le ricorrenti di questo '
-                      'budget. Le banche collegate e le regole sui '
-                      'beneficiari si tolgono.'
-                : 'L\'importazione toglie tutti i conti, le categorie, le '
-                      'transazioni e le ricorrenti che ci sono ora e li '
-                      'sostituisce con quelli di YNAB. Le banche collegate '
-                      'e le regole sui beneficiari si tolgono.',
+          FilledButton(
+            onPressed: () => Navigator.pop(c, _Destinazione.nuovoBudget),
+            child: Text(c.l.impImportaInNuovoBudget),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(c),
-              child: const Text('Annulla'),
-            ),
-            if (budgetMultipli) ...[
-              TextButton(
-                onPressed: () => Navigator.pop(c, _Destinazione.sostituisci),
-                child: const Text('Sostituisci i dati'),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.pop(c, _Destinazione.nuovoBudget),
-                child: const Text('Importa in un nuovo budget'),
-              ),
-            ] else
-              FilledButton(
-                onPressed: () => Navigator.pop(c, _Destinazione.sostituisci),
-                child: const Text('Sostituisci e importa'),
-              ),
-          ],
-        ),
-      );
+        ] else
+          FilledButton(
+            onPressed: () => Navigator.pop(c, _Destinazione.sostituisci),
+            child: Text(c.l.impSostituisciImporta),
+          ),
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -359,7 +357,7 @@ class _SchermataImportaState extends State<SchermataImporta> {
                   title: largo
                       ? null
                       : Text(
-                          'Importa',
+                          context.l.impTitolo,
                           style: stile(dimensione: 20, peso: 700, titolo: true),
                         ),
                 )
@@ -371,7 +369,7 @@ class _SchermataImportaState extends State<SchermataImporta> {
             children: [
               if (largo) ...[
                 Text(
-                  'Importa',
+                  context.l.impTitolo,
                   style: stile(dimensione: 26, peso: 700, titolo: true),
                 ),
                 const SizedBox(height: 20),
@@ -412,16 +410,12 @@ class _SchermataImportaState extends State<SchermataImporta> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Da foglio di calcolo',
+              context.l.impDaFoglioTitolo,
               style: stile(dimensione: 18, peso: 700, titolo: true),
             ),
             const SizedBox(height: 8),
             Text(
-              'Un file Excel (.xlsx) o CSV, anche l\'estratto movimenti della '
-              'banca, oppure un foglio Google. Può contenere transazioni o '
-              'il piano del budget (categorie con l\'importo di ogni mese): '
-              'scegli tu le colonne, vedi l\'anteprima e le righe già '
-              'presenti, poi importi. I dati che ci sono restano.',
+              context.l.impDaFoglioSpiega,
               style: stile(dimensione: 14, colore: Colori.testoTenue),
             ),
             const SizedBox(height: 16),
@@ -432,25 +426,25 @@ class _SchermataImportaState extends State<SchermataImporta> {
                 OutlinedButton.icon(
                   onPressed: _caricaFoglio
                       ? null
-                      : () => _apriFoglio(widget.scegliFoglio),
+                      : () => _apriFoglio(
+                          widget.scegliFoglio ??
+                              () => scegliFileFoglio(context.l),
+                        ),
                   icon: const Icon(Icons.table_chart_outlined, size: 18),
-                  label: const Text('Scegli un file…'),
+                  label: Text(context.l.impScegliUnFile),
                 ),
                 TextButton.icon(
                   onPressed: _caricaFoglio ? null : _salvaModello,
                   icon: const Icon(Icons.download_outlined, size: 18),
-                  label: const Text('Scarica il modello da compilare'),
+                  label: Text(context.l.impScaricaModello),
                 ),
               ],
             ),
             const SizedBox(height: 16),
-            Text('Foglio Google', style: stile(peso: 600)),
+            Text(context.l.impFoglioGoogle, style: stile(peso: 600)),
             const SizedBox(height: 4),
             Text(
-              'Incolla il link del foglio, condiviso con "Chiunque abbia il '
-              'link" (in Google Fogli: Condividi > Accesso generale). Non '
-              'serve accedere con il tuo account. In alternativa scarica il '
-              'foglio con File > Scarica > Microsoft Excel e scegli il file.',
+              context.l.impFoglioGoogleSpiega,
               style: stile(dimensione: 13, colore: Colori.testoTenue),
             ),
             const SizedBox(height: 8),
@@ -469,7 +463,7 @@ class _SchermataImportaState extends State<SchermataImporta> {
                 const SizedBox(width: 8),
                 FilledButton.tonal(
                   onPressed: _caricaFoglio ? null : _daLink,
-                  child: const Text('Apri'),
+                  child: Text(context.l.apri),
                 ),
               ],
             ),
@@ -505,26 +499,25 @@ class _SchermataImportaState extends State<SchermataImporta> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Da YNAB 4 (YNAB classic)',
+              context.l.importaSub,
               style: stile(dimensione: 18, peso: 700, titolo: true),
             ),
             const SizedBox(height: 8),
             Text(
-              'In YNAB 4 scegli File > Export: nascono due file, '
-              'Register.csv (le transazioni) e Budget.csv (gli importi '
-              'assegnati mese per mese). Le transazioni programmate sono '
-              'invece in Budget.yfull, nella cartella del budget di YNAB '
-              '(…/nome del budget~….ynab4/data1~…/cartella del '
-              'dispositivo). Sceglili qui, anche insieme.',
+              context.l.impYnabSpiega,
               style: stile(dimensione: 14, colore: Colori.testoTenue),
             ),
             const SizedBox(height: 16),
-            _rigaFile('Transazioni', _registro, 'Register.csv'),
-            _rigaFile('Budget', _budget, 'Budget.csv (facoltativo)'),
+            _rigaFile(context.l.impRigaTransazioni, _registro, 'Register.csv'),
             _rigaFile(
-              'Ricorrenti',
+              context.l.impRigaBudget,
+              _budget,
+              context.l.impBudgetCsvFacoltativo,
+            ),
+            _rigaFile(
+              context.l.impRigaRicorrenti,
               _budgetCompleto,
-              'Budget.yfull (facoltativo)',
+              context.l.impYfullFacoltativo,
             ),
             const SizedBox(height: 12),
             Align(
@@ -532,7 +525,7 @@ class _SchermataImportaState extends State<SchermataImporta> {
               child: OutlinedButton.icon(
                 onPressed: _inCorso ? null : _scegli,
                 icon: const Icon(Icons.folder_open_outlined, size: 18),
-                label: const Text('Scegli i file…'),
+                label: Text(context.l.impScegliIFile),
               ),
             ),
             if (_errore != null) ...[
@@ -551,7 +544,9 @@ class _SchermataImportaState extends State<SchermataImporta> {
                 child: FilledButton(
                   onPressed: _inCorso ? null : _importa,
                   child: Text(
-                    _inCorso ? 'Importazione…' : 'Importa questi dati',
+                    _inCorso
+                        ? context.l.impImportazioneInCorso
+                        : context.l.impImportaQuestiDati,
                   ),
                 ),
               ),
@@ -571,7 +566,9 @@ class _SchermataImportaState extends State<SchermataImporta> {
             file == null ? Icons.radio_button_unchecked : Icons.check_circle,
             size: 18,
             color: file == null ? Colori.bordoCampo : Colori.accento,
-            semanticLabel: file == null ? 'Da scegliere' : 'Scelto',
+            semanticLabel: file == null
+                ? context.l.impDaScegliere
+                : context.l.impScelto,
           ),
           const SizedBox(width: 8),
           SizedBox(width: 110, child: Text(etichetta, style: stile(peso: 600))),
@@ -590,6 +587,7 @@ class _SchermataImportaState extends State<SchermataImporta> {
   }
 
   List<Widget> _riepilogo(PianoYnab4 piano) {
+    final l = context.l;
     final nelBudget = piano.conti.where((c) => !c.fuoriBudget && !c.vuoto);
     final fuori = piano.conti.where((c) => c.fuoriBudget && !c.vuoto);
     final chiusi = piano.conti.where((c) => c.vuoto).length;
@@ -599,21 +597,25 @@ class _SchermataImportaState extends State<SchermataImporta> {
     final primo = piano.primoMese, ultimo = piano.ultimoMese;
     final mesi = piano.assegnazioni.map((a) => a.mese).toSet().length;
     final voci = <String>[
-      '${nelBudget.length} conti nel budget'
-          '${fuori.isEmpty ? '' : ' e ${fuori.length} fuori budget (${fuori.map((c) => c.nome).join(', ')})'}',
-      if (chiusi > 0) '$chiusi conti vuoti, importati come chiusi',
-      '${piano.gruppi.length} gruppi e $categorie categorie'
-          '${nascoste == 0 ? '' : ', più $nascoste nascoste'}',
-      '$transazioni transazioni'
-          '${primo == null ? '' : ' da ${primo.nome} a ${ultimo!.nome}'}',
+      l.impVoceConti(
+        nelBudget.length,
+        fuori.length,
+        fuori.map((c) => c.nome).join(', '),
+      ),
+      if (chiusi > 0) l.impVoceContiVuoti(chiusi),
+      l.impVoceGruppiCategorie(piano.gruppi.length, categorie, nascoste),
+      l.impVoceTransazioni(
+        transazioni,
+        primo == null ? '' : l.impVocePeriodo(primo.nome, ultimo!.nome),
+      ),
       if (_budget == null)
-        'Senza Budget.csv non si importano gli importi assegnati'
+        l.impVoceSenzaBudgetCsv
       else
-        '${piano.assegnazioni.length} assegnazioni in $mesi mesi',
-      if (_budgetCompleto != null) _vocePianificate(piano),
+        l.impVoceAssegnazioni(piano.assegnazioni.length, mesi),
+      if (_budgetCompleto != null) _vocePianificate(l, piano),
     ];
     return [
-      Text('Verrà importato', style: stileIntestazione),
+      Text(l.impVerraImportato, style: stileIntestazione),
       const SizedBox(height: 8),
       for (final v in voci)
         Padding(
@@ -623,29 +625,27 @@ class _SchermataImportaState extends State<SchermataImporta> {
       if (piano.ricorrenzeScartate.isNotEmpty) ...[
         const SizedBox(height: 8),
         Text(
-          'Programmate che non si possono importare (si ricreano a mano in '
-          'Ricorrenti):',
+          l.impProgrammateScartate,
           style: stile(dimensione: 13, colore: Colori.testoTenue),
         ),
         for (final r in piano.ricorrenzeScartate)
-          Text('– $r', style: stile(dimensione: 13, colore: Colori.testoTenue)),
+          Text(
+            '– ${r(l)}',
+            style: stile(dimensione: 13, colore: Colori.testoTenue),
+          ),
       ],
       if (_budgetCompleto == null) ...[
         const SizedBox(height: 8),
         Text(
-          'Le transazioni programmate di YNAB non sono nei CSV: per averle '
-          'tra le ricorrenti scegli anche Budget.yfull.',
+          l.impSenzaYfull,
           style: stile(dimensione: 13, colore: Colori.testoTenue),
         ),
       ],
     ];
   }
 
-  String _vocePianificate(PianoYnab4 piano) {
+  String _vocePianificate(AppLocalizations l, PianoYnab4 piano) {
     final variabili = piano.ricorrenze.where((r) => r.importo == 0).length;
-    return '${piano.ricorrenze.length} ricorrenti dalle transazioni '
-        'programmate'
-        '${variabili == 0 ? '' : ', di cui $variabili con importo variabile '
-                  '(lo scrivi a ogni conferma)'}';
+    return l.impVocePianificate(piano.ricorrenze.length, variabili);
   }
 }

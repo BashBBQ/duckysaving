@@ -3,7 +3,8 @@ import 'dart:io' show Platform;
 import 'dart:typed_data';
 import 'dart:ui' show AppExitResponse;
 
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart'
+    show ValueListenable, debugPrint, kDebugMode;
 import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:material_ui/material_ui.dart';
 
@@ -12,6 +13,9 @@ import 'core/mese.dart';
 import 'dati/archivio_budget.dart';
 import 'dati/database.dart';
 import 'dati/registro_errori.dart';
+import 'l10n/app_localizations.dart';
+import 'l10n/contesto.dart';
+import 'l10n/lingua_scelta.dart';
 import 'ui/annulla.dart';
 import 'ui/banner_aggiornamento.dart';
 import 'ui/benvenuto.dart';
@@ -45,6 +49,7 @@ Future<void> main() async {
       ),
     );
   }
+  await ScelteLingua.carica();
   final archivio = await ArchivioBudget.predefinito();
   final budget = await archivio.daAprire();
   void avvia(VoceBudget voce, DatabaseDuckySaving db, Uint8List? chiave) =>
@@ -57,11 +62,19 @@ Future<void> main() async {
           controlloAggiornamento: controllaAggiornamento,
           schermoProtetto: schermoProtettoPredefinito(),
           bloccoAutomatico: Platform.isAndroid,
+          lingua: ScelteLingua.scelta,
         ),
       );
   if (archivio.protetto(budget)) {
     // Prima la password: il database non si apre senza.
-    runApp(SbloccoAvvio(archivio: archivio, budget: budget, apri: avvia));
+    runApp(
+      SbloccoAvvio(
+        archivio: archivio,
+        budget: budget,
+        apri: avvia,
+        lingua: ScelteLingua.scelta,
+      ),
+    );
   } else {
     avvia(budget, archivio.apri(budget), null);
   }
@@ -80,7 +93,12 @@ class DuckySavingApp extends StatefulWidget {
     this.bloccoAutomatico = false,
     this.attesaBlocco = const Duration(minutes: 5),
     this.adesso = DateTime.now,
+    this.lingua,
   });
+
+  /// La lingua scelta (`null` = quella del sistema). Senza questo valore l'app
+  /// resta in italiano, come nei test.
+  final ValueListenable<String?>? lingua;
 
   /// Protezione dello schermo, attiva solo con un budget con password aperto.
   final SchermoProtetto schermoProtetto;
@@ -243,7 +261,7 @@ class _DuckySavingAppState extends State<DuckySavingApp>
           altri.firstOrNull ??
           await archivio.crea(
             voce.nome.toLowerCase() == nomePrimoBudget.toLowerCase()
-                ? 'Nuovo budget'
+                ? lCorrente.nuovoBudget
                 : nomePrimoBudget,
           );
       await _apriBudget(prossimo);
@@ -253,7 +271,14 @@ class _DuckySavingAppState extends State<DuckySavingApp>
       await archivio.elimina(voce);
     } catch (e) {
       _messaggi.currentState?.showSnackBar(
-        SnackBar(content: Text('Non riesco a eliminare "${voce.nome}": $e')),
+        SnackBar(
+          content: Text(
+            (_navigatore.currentContext?.l ?? lCorrente).nonRiescoEliminare(
+              voce.nome,
+              '$e',
+            ),
+          ),
+        ),
       );
     }
   }
@@ -339,22 +364,18 @@ class _DuckySavingAppState extends State<DuckySavingApp>
       context: contesto,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        title: const Text('Modifiche non sincronizzate'),
+        title: Text(context.l.modificheNonSincronizzate),
         content: SingleChildScrollView(
-          child: Text(
-            'Le ultime modifiche potrebbero non arrivare agli altri '
-            'dispositivi. Restano salvate qui e si riproverà alla prossima '
-            'apertura.\n\n$errore',
-          ),
+          child: Text(context.l.modificheNonSincronizzateTesto(errore)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Annulla'),
+            child: Text(context.l.annulla),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Chiudi comunque'),
+            child: Text(context.l.chiudiComunque),
           ),
         ],
       ),
@@ -414,32 +435,37 @@ class _DuckySavingAppState extends State<DuckySavingApp>
   Widget build(BuildContext context) {
     return AmbitoStato(
       stato: stato,
-      child: MaterialApp(
-        navigatorKey: _navigatore,
-        scaffoldMessengerKey: _messaggi,
-        title: 'DuckySaving',
-        debugShowCheckedModeBanner: false,
-        theme: temaDuckySaving(),
-        locale: const Locale('it'),
-        supportedLocales: const [Locale('it')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        // Senza conti si propone il primo avvio; il primo conto creato porta
-        // automaticamente alle schermate normali.
-        // La chiave fa ripartire da capo le schermate quando cambia budget.
-        home: Osserva<bool>(
-          key: ObjectKey(stato),
-          carica: (db) async =>
-              await db.vuoto() && (await db.categorieOrdinate()).isEmpty,
-          builder: (context, primoAvvio) => primoAvvio
-              ? const Benvenuto()
-              : BannerAggiornamento(
-                  controllo: widget.controlloAggiornamento,
-                  child: GestoreAnnulla(
-                    key: ObjectKey(stato.db),
-                    db: stato.db,
-                    child: const Guscio(),
+      child: LinguaApp(
+        scelta: widget.lingua,
+        costruisci: (locale, risolvi) => MaterialApp(
+          navigatorKey: _navigatore,
+          scaffoldMessengerKey: _messaggi,
+          title: 'DuckySaving',
+          debugShowCheckedModeBanner: false,
+          theme: temaDuckySaving(),
+          locale: locale,
+          localeResolutionCallback: risolvi,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          builder: (context, child) => AmbitoLingua(child: child!),
+          // Senza conti si propone il primo avvio; il primo conto creato porta
+          // automaticamente alle schermate normali.
+          // La chiave fa ripartire da capo le schermate quando cambia budget.
+          home: Osserva<bool>(
+            key: ObjectKey(stato),
+            carica: (db) async =>
+                await db.vuoto() && (await db.categorieOrdinate()).isEmpty,
+            builder: (context, primoAvvio) => primoAvvio
+                ? const Benvenuto()
+                : BannerAggiornamento(
+                    controllo: widget.controlloAggiornamento,
+                    child: GestoreAnnulla(
+                      key: ObjectKey(stato.db),
+                      db: stato.db,
+                      child: const Guscio(),
+                    ),
                   ),
-                ),
+          ),
         ),
       ),
     );

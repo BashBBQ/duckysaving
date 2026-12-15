@@ -19,6 +19,7 @@ Future<void> mostraAzioniCategoria(
       ))[categoria.id]!,
   };
   if (!context.mounted) return;
+  final l = AppLocalizations.of(context);
   final assegnato = TextEditingController(
     text: formattaImporto(voce.assegnato),
   );
@@ -57,12 +58,12 @@ Future<void> mostraAzioniCategoria(
   return _dialogo(
     context,
     titolo: categoria.nome,
-    azione: 'Salva',
+    azione: l.salva,
     // Le transazioni che formano lo speso del mese; sul telefono è l'unico
     // modo per vederle dal Budget.
     altraAzione: TextButton(
       onPressed: () => mostraSpeseCategoria(context, categoria, mese),
-      child: Text('Spese (${formattaImporto(voce.speso, conValuta: true)})'),
+      child: Text(l.spese(formattaImporto(voce.speso, conValuta: true))),
     ),
     contenuto: (context, aggiorna) => Column(
       mainAxisSize: MainAxisSize.min,
@@ -71,9 +72,8 @@ Future<void> mostraAzioniCategoria(
         TextFormField(
           key: const Key('nome-categoria'),
           controller: nomeCategoria,
-          decoration: const InputDecoration(labelText: 'Nome'),
-          validator: (t) =>
-              t == null || t.trim().isEmpty ? 'Scrivi un nome' : null,
+          decoration: InputDecoration(labelText: l.nome),
+          validator: (t) => t == null || t.trim().isEmpty ? l.scriviNome : null,
         ),
         const SizedBox(height: 8),
         CampoConOperatori(
@@ -88,10 +88,10 @@ Future<void> mostraAzioniCategoria(
                 invioImporto(context, assegnato, base: voce.assegnato),
             keyboardType: tastiera,
             decoration: InputDecoration(
-              labelText: 'Assegnato a ${mese.nome}',
+              labelText: l.assegnatoA(mese.nome),
               suffixText: '€',
             ),
-            validator: (t) => validaImporto(t, base: voce.assegnato),
+            validator: (t) => validaImporto(context, t, base: voce.assegnato),
           ),
         ),
         const SizedBox(height: 8),
@@ -102,42 +102,42 @@ Future<void> mostraAzioniCategoria(
             for (final MapEntry(key: r, value: importo) in proposte.entries)
               ActionChip(
                 label: Text(
-                  '${nomeRiferimento(r)}: ${formattaImporto(importo, conValuta: true)}',
+                  l.rifChip(
+                    nomeRiferimento(l, r),
+                    formattaImporto(importo, conValuta: true),
+                  ),
                 ),
                 onPressed: () => assegnato.text = formattaImporto(importo),
               ),
             if (voce.speso > 0)
               ActionChip(
                 label: Text(
-                  'Come lo speso: ${formattaImporto(voce.speso, conValuta: true)}',
+                  l.comeLoSpesoChip(
+                    formattaImporto(voce.speso, conValuta: true),
+                  ),
                 ),
                 onPressed: () => assegnato.text = formattaImporto(voce.speso),
               ),
           ],
         ),
         _spazio,
-        Text(
-          'Se la categoria chiude il mese in negativo',
-          style: stile(peso: 600),
-        ),
+        Text(l.seCategoriaNegativo, style: stile(peso: 600)),
         RadioGroup<GestioneSforamento>(
           groupValue: sforamento,
           onChanged: (v) => aggiorna(() => sforamento = v!),
-          child: const Column(
+          child: Column(
             children: [
               RadioListTile(
                 contentPadding: EdgeInsets.zero,
                 value: GestioneSforamento.daAssegnare,
-                title: Text('Sottrai da "Da assegnare" del mese successivo'),
-                subtitle: Text('La categoria riparte da zero'),
+                title: Text(l.sforamentoDaAssegnare),
+                subtitle: Text(l.sforamentoDaAssegnareSub),
               ),
               RadioListTile(
                 contentPadding: EdgeInsets.zero,
                 value: GestioneSforamento.categoria,
-                title: Text(
-                  'Sottrai dal disponibile della categoria del mese successivo',
-                ),
-                subtitle: Text('La categoria parte in negativo'),
+                title: Text(l.sforamentoCategoria),
+                subtitle: Text(l.sforamentoCategoriaSub),
               ),
             ],
           ),
@@ -145,19 +145,16 @@ Future<void> mostraAzioniCategoria(
         SwitchListTile(
           key: const Key('spesa-fissa'),
           contentPadding: EdgeInsets.zero,
-          title: Text('Spesa fissa', style: stile(peso: 600)),
-          subtitle: const Text(
-            'Affitto, rate, bollette: restano fuori dai colori del '
-            'calendario dei giorni nel Report',
-          ),
+          title: Text(l.spesaFissa, style: stile(peso: 600)),
+          subtitle: Text(l.spesaFissaSpiega),
           value: spesaFissa,
           onChanged: (v) => aggiorna(() => spesaFissa = v),
         ),
         _spazio,
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: Text('Obiettivo di risparmio', style: stile(peso: 600)),
-          subtitle: const Text('Una somma da accumulare nella categoria'),
+          title: Text(l.obiettivoRisparmio, style: stile(peso: 600)),
+          subtitle: Text(l.obiettivoRisparmioSub),
           value: conObiettivo,
           onChanged: (v) => aggiorna(() => conObiettivo = v),
         ),
@@ -169,16 +166,14 @@ Future<void> mostraAzioniCategoria(
               key: const Key('obiettivo'),
               controller: importoObiettivo,
               keyboardType: tastiera,
-              decoration: const InputDecoration(
-                labelText: 'Totale da raggiungere',
+              decoration: InputDecoration(
+                labelText: l.totaleDaRaggiungere,
                 suffixText: '€',
               ),
               validator: (t) {
-                final errore = validaImporto(t, ammettiZero: false);
+                final errore = validaImporto(context, t, ammettiZero: false);
                 if (errore != null) return errore;
-                return calcolaImporto(t!) < 0
-                    ? 'Il totale deve essere positivo'
-                    : null;
+                return calcolaImporto(t!) < 0 ? l.totalePositivo : null;
               },
               onChanged: (_) => aggiorna(() {}),
             ),
@@ -187,13 +182,10 @@ Future<void> mostraAzioniCategoria(
           DropdownButtonFormField<int?>(
             key: const Key('scadenza'),
             initialValue: scadenza,
-            decoration: const InputDecoration(labelText: 'Entro (facoltativo)'),
+            decoration: InputDecoration(labelText: l.entroFacoltativo),
             menuMaxHeight: 320,
             items: [
-              const DropdownMenuItem(
-                value: null,
-                child: Text('Nessuna scadenza'),
-              ),
+              DropdownMenuItem(value: null, child: Text(l.nessunaScadenza)),
               for (final m in mesiScadenza)
                 DropdownMenuItem(value: m.chiave, child: Text(m.nome)),
             ],
@@ -210,11 +202,16 @@ Future<void> mostraAzioniCategoria(
                 disponibile: voce.disponibile,
               );
               final testo = s.raggiunto
-                  ? 'Obiettivo già raggiunto.'
+                  ? l.obiettivoRaggiunto
                   : o.scadenza == null
-                  ? 'Mancano ${formattaImporto(s.mancante, conValuta: true)}.'
-                  : 'Servono ${formattaImporto(s.quotaMensile!, conValuta: true)} '
-                        'al mese da ${mese.nome} a ${o.scadenza!.nome}.';
+                  ? l.obiettivoMancano(
+                      formattaImporto(s.mancante, conValuta: true),
+                    )
+                  : l.obiettivoServono(
+                      formattaImporto(s.quotaMensile!, conValuta: true),
+                      mese.nome,
+                      o.scadenza!.nome,
+                    );
               return Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
@@ -235,15 +232,14 @@ Future<void> mostraAzioniCategoria(
           child: TextButton.icon(
             key: const Key('nascondi-categoria'),
             icon: const Icon(Icons.visibility_off_outlined, size: 18),
-            label: const Text('Nascondi categoria'),
+            label: Text(l.nascondiCategoria),
             onPressed: () async {
               if (voce.disponibile != 0) {
                 _avviso(
                   context,
-                  'Nella categoria ci sono '
-                  '${formattaImporto(voce.disponibile, conValuta: true)}: '
-                  'portali a zero (spostali in un\'altra categoria) prima di '
-                  'nasconderla.',
+                  l.nascondiDisponibile(
+                    formattaImporto(voce.disponibile, conValuta: true),
+                  ),
                 );
                 return;
               }
@@ -257,19 +253,15 @@ Future<void> mostraAzioniCategoria(
                   context: context,
                   builder: (c) => AlertDialog(
                     title: Text('${e.messaggio}.'),
-                    content: Text(
-                      'Prima di nascondere ${categoria.nome} metti in pausa, '
-                      'sposta in un\'altra categoria o elimina le ricorrenti '
-                      'attive. Quelle in pausa o concluse non contano.',
-                    ),
+                    content: Text(l.nascondiConRicorrenti(categoria.nome)),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(c, false),
-                        child: const Text('Chiudi'),
+                        child: Text(l.chiudi),
                       ),
                       FilledButton(
                         onPressed: () => Navigator.pop(c, true),
-                        child: const Text('Vedi ricorrenti'),
+                        child: Text(l.vediRicorrenti),
                       ),
                     ],
                   ),
@@ -316,6 +308,7 @@ Future<void> mostraNuovaCategoria(
   List<({GruppoCategorie gruppo, List<Categoria> categorie})> gruppi,
 ) {
   final db = StatoApp.leggi(context).db;
+  final l = AppLocalizations.of(context);
   const nuovoGruppo = '';
   var gruppoId = gruppi.isEmpty ? nuovoGruppo : gruppi.first.gruppo.id;
   final nome = TextEditingController();
@@ -323,8 +316,8 @@ Future<void> mostraNuovaCategoria(
   final categorieTotali = gruppi.fold(0, (s, g) => s + g.categorie.length);
   return _dialogo(
     context,
-    titolo: 'Nuova categoria',
-    azione: 'Crea',
+    titolo: l.nuovaCategoria,
+    azione: l.crea,
     contenuto: (context, aggiorna) => Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -332,19 +325,19 @@ Future<void> mostraNuovaCategoria(
         TextFormField(
           controller: nome,
           autofocus: true,
-          decoration: const InputDecoration(labelText: 'Nome'),
-          validator: (t) => (t ?? '').trim().isEmpty ? 'Scrivi un nome' : null,
+          decoration: InputDecoration(labelText: l.nome),
+          validator: (t) => (t ?? '').trim().isEmpty ? l.scriviNome : null,
         ),
         _spazio,
         DropdownButtonFormField<String>(
           initialValue: gruppoId,
-          decoration: const InputDecoration(labelText: 'Gruppo'),
+          decoration: InputDecoration(labelText: l.gruppo),
           items: [
             for (final g in gruppi)
               DropdownMenuItem(value: g.gruppo.id, child: Text(g.gruppo.nome)),
-            const DropdownMenuItem(
+            DropdownMenuItem(
               value: nuovoGruppo,
-              child: Text('Nuovo gruppo…'),
+              child: Text(l.nuovoGruppoPuntini),
             ),
           ],
           onChanged: (v) => aggiorna(() => gruppoId = v!),
@@ -353,11 +346,8 @@ Future<void> mostraNuovaCategoria(
           _spazio,
           TextFormField(
             controller: nomeGruppo,
-            decoration: const InputDecoration(
-              labelText: 'Nome del nuovo gruppo',
-            ),
-            validator: (t) =>
-                (t ?? '').trim().isEmpty ? 'Scrivi un nome' : null,
+            decoration: InputDecoration(labelText: l.nomeNuovoGruppo),
+            validator: (t) => (t ?? '').trim().isEmpty ? l.scriviNome : null,
           ),
         ],
       ],
@@ -374,11 +364,12 @@ Future<void> mostraNuovaCategoria(
 
 /// Categorie nascoste: si ripristinano da qui.
 Future<void> mostraCategorieNascoste(BuildContext context) {
+  final l = AppLocalizations.of(context);
   return showDialog<void>(
     context: context,
     builder: (contesto) => AlertDialog(
       title: Text(
-        'Categorie nascoste',
+        l.categorieNascoste,
         style: stile(dimensione: 20, peso: 700, titolo: true),
       ),
       content: SizedBox(
@@ -386,7 +377,7 @@ Future<void> mostraCategorieNascoste(BuildContext context) {
         child: Osserva<List<(GruppoCategorie, Categoria)>>(
           carica: (db) => db.categorieNascoste(),
           builder: (c, nascoste) => nascoste.isEmpty
-              ? const Text('Nessuna categoria nascosta.')
+              ? Text(l.nessunaCategoriaNascosta)
               : SingleChildScrollView(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -400,7 +391,7 @@ Future<void> mostraCategorieNascoste(BuildContext context) {
                             onPressed: () =>
                                 StatoApp.leggi(c).db
                                     .impostaNascosta(cat.id, false),
-                            child: const Text('Ripristina'),
+                            child: Text(l.ripristina),
                           ),
                         ),
                     ],
@@ -411,7 +402,7 @@ Future<void> mostraCategorieNascoste(BuildContext context) {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(contesto).pop(),
-          child: const Text('Chiudi'),
+          child: Text(l.chiudi),
         ),
       ],
     ),
@@ -430,17 +421,20 @@ class MenuGruppo extends StatelessWidget {
   final Color colore;
 
   @override
-  Widget build(BuildContext context) => PopupMenuButton<String>(
-    tooltip: 'Gruppo ${gruppo.nome}',
-    icon: Icon(Icons.more_vert, color: colore, size: 20),
-    itemBuilder: (_) => const [
-      PopupMenuItem(value: 'rinomina', child: Text('Rinomina gruppo')),
-      PopupMenuItem(value: 'elimina', child: Text('Elimina gruppo')),
-    ],
-    onSelected: (v) => v == 'rinomina'
-        ? mostraRinominaGruppo(context, gruppo)
-        : mostraEliminaGruppo(context, gruppo),
-  );
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return PopupMenuButton<String>(
+      tooltip: l.gruppoTooltip(gruppo.nome),
+      icon: Icon(Icons.more_vert, color: colore, size: 20),
+      itemBuilder: (_) => [
+        PopupMenuItem(value: 'rinomina', child: Text(l.rinominaGruppo)),
+        PopupMenuItem(value: 'elimina', child: Text(l.eliminaGruppo)),
+      ],
+      onSelected: (v) => v == 'rinomina'
+          ? mostraRinominaGruppo(context, gruppo)
+          : mostraEliminaGruppo(context, gruppo),
+    );
+  }
 }
 
 Future<void> mostraRinominaGruppo(
@@ -448,16 +442,17 @@ Future<void> mostraRinominaGruppo(
   GruppoCategorie gruppo,
 ) {
   final db = StatoApp.leggi(context).db;
+  final l = AppLocalizations.of(context);
   final nome = TextEditingController(text: gruppo.nome);
   return _dialogo(
     context,
-    titolo: 'Rinomina gruppo',
-    azione: 'Salva',
+    titolo: l.rinominaGruppo,
+    azione: l.salva,
     contenuto: (context, aggiorna) => TextFormField(
       controller: nome,
       autofocus: true,
-      decoration: const InputDecoration(labelText: 'Nome'),
-      validator: (t) => (t ?? '').trim().isEmpty ? 'Scrivi un nome' : null,
+      decoration: InputDecoration(labelText: l.nome),
+      validator: (t) => (t ?? '').trim().isEmpty ? l.scriviNome : null,
     ),
     conferma: () async {
       final nuovo = nome.text.trim();
@@ -477,38 +472,31 @@ Future<void> mostraEliminaGruppo(
       if (g.id != gruppo.id) (g, c),
   ];
   if (!context.mounted) return;
+  final l = AppLocalizations.of(context);
   if (movimenti > 0 && altre.isEmpty) {
-    _avviso(
-      context,
-      'Non c\'è un\'altra categoria dove spostare i movimenti di ${gruppo.nome}.',
-    );
+    _avviso(context, l.nessunaAltraCategoria(gruppo.nome));
     return;
   }
   String? destinazione = altre.firstOrNull?.$2.id;
   await _dialogo(
     context,
-    titolo: 'Elimina gruppo',
-    azione: 'Elimina',
+    titolo: l.eliminaGruppo,
+    azione: l.elimina,
     contenuto: (context, aggiorna) => Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
           movimenti == 0
-              ? 'Il gruppo ${gruppo.nome} e le sue categorie vengono eliminati. '
-                    'Non hanno movimenti.'
-              : 'Il gruppo ${gruppo.nome} e le sue categorie vengono eliminati. '
-                    'Transazioni, importi assegnati e ricorrenze delle sue '
-                    'categorie passano alla categoria che scegli qui sotto.',
+              ? l.eliminaGruppoSenzaMovimenti(gruppo.nome)
+              : l.eliminaGruppoConMovimenti(gruppo.nome),
         ),
         if (movimenti > 0) ...[
           _spazio,
           DropdownButtonFormField<String>(
             initialValue: destinazione,
             isExpanded: true,
-            decoration: const InputDecoration(
-              labelText: 'Sposta i movimenti in',
-            ),
+            decoration: InputDecoration(labelText: l.spostaMovimentiIn),
             items: [
               for (final (g, c) in altre)
                 DropdownMenuItem(

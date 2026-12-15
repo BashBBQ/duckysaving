@@ -1,16 +1,11 @@
 part of '../dialoghi.dart';
 
-String nomeTipoConto(TipoConto t) => switch (t) {
-  TipoConto.corrente => 'Conto corrente',
-  TipoConto.deposito => 'Conto deposito',
-  TipoConto.contanti => 'Contanti',
-  TipoConto.cartaDiCredito => 'Carta di credito',
+String nomeTipoConto(AppLocalizations l, TipoConto t) => switch (t) {
+  TipoConto.corrente => l.tipoContoCorrente,
+  TipoConto.deposito => l.tipoContoDeposito,
+  TipoConto.contanti => l.tipoContoContanti,
+  TipoConto.cartaDiCredito => l.tipoContoCarta,
 };
-
-const _spiegazioneSaldoIniziale =
-    'Il saldo iniziale va in "Da assegnare" del mese della data. '
-    'Per una carta di credito con debito scrivilo col meno: riduce '
-    '"Da assegnare".';
 
 /// Campi comuni a "Nuovo conto" e "Modifica conto".
 List<Widget> _campiConto({
@@ -23,21 +18,22 @@ List<Widget> _campiConto({
   required DateTime data,
   required ValueChanged<DateTime> cambiaData,
 }) {
+  final l = AppLocalizations.of(context);
   return [
     TextFormField(
       key: const Key('nome-conto'),
       controller: nome,
       autofocus: true,
-      decoration: const InputDecoration(labelText: 'Nome'),
-      validator: (t) => (t ?? '').trim().isEmpty ? 'Scrivi un nome' : null,
+      decoration: InputDecoration(labelText: l.nome),
+      validator: (t) => (t ?? '').trim().isEmpty ? l.scriviNome : null,
     ),
     _spazio,
     DropdownButtonFormField<TipoConto>(
       initialValue: tipo,
-      decoration: const InputDecoration(labelText: 'Tipo'),
+      decoration: InputDecoration(labelText: l.tipo),
       items: [
         for (final t in TipoConto.values)
-          DropdownMenuItem(value: t, child: Text(nomeTipoConto(t))),
+          DropdownMenuItem(value: t, child: Text(nomeTipoConto(l, t))),
       ],
       onChanged: (v) => cambiaTipo(v!),
     ),
@@ -52,11 +48,11 @@ List<Widget> _campiConto({
               key: const Key('saldo-iniziale'),
               controller: saldo,
               keyboardType: tastiera,
-              decoration: const InputDecoration(
-                labelText: 'Saldo iniziale',
+              decoration: InputDecoration(
+                labelText: l.saldoIniziale,
                 suffixText: '€',
               ),
-              validator: validaImporto,
+              validator: (t) => validaImporto(context, t),
             ),
           ),
         ),
@@ -73,7 +69,7 @@ List<Widget> _campiConto({
               if (scelta != null) aggiorna(() => cambiaData(scelta));
             },
             child: InputDecorator(
-              decoration: const InputDecoration(labelText: 'Alla data'),
+              decoration: InputDecoration(labelText: l.allaData),
               child: Text(dataCompleta(data)),
             ),
           ),
@@ -82,7 +78,7 @@ List<Widget> _campiConto({
     ),
     const SizedBox(height: 8),
     Text(
-      _spiegazioneSaldoIniziale,
+      l.saldoInizialeSpiega,
       style: stile(dimensione: 12, colore: Colori.testoTenue),
     ),
   ];
@@ -90,6 +86,7 @@ List<Widget> _campiConto({
 
 /// Nuovo conto con il suo saldo iniziale, che va in "Da assegnare".
 Future<void> mostraNuovoConto(BuildContext context) {
+  final l = AppLocalizations.of(context);
   final db = StatoApp.leggi(context).db;
   final nome = TextEditingController();
   final saldo = TextEditingController(text: '0,00');
@@ -98,8 +95,8 @@ Future<void> mostraNuovoConto(BuildContext context) {
   var data = DateTime.now();
   return _dialogo(
     context,
-    titolo: 'Nuovo conto',
-    azione: 'Crea',
+    titolo: l.nuovoConto,
+    azione: l.crea,
     contenuto: (context, aggiorna) => Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -115,6 +112,7 @@ Future<void> mostraNuovoConto(BuildContext context) {
           cambiaData: (d) => data = d,
         ),
         _interruttoreFuoriBudget(
+          l,
           fuoriBudget,
           (v) => aggiorna(() => fuoriBudget = v),
         ),
@@ -140,6 +138,7 @@ Future<void> mostraModificaConto(BuildContext context, Conto conto) async {
   final db = StatoApp.leggi(context).db;
   final iniziale = await db.saldoInizialeConto(conto.id);
   if (!context.mounted) return;
+  final l = AppLocalizations.of(context);
   final nome = TextEditingController(text: conto.nome);
   final saldo = TextEditingController(
     text: formattaImporto(iniziale?.importo ?? 0),
@@ -149,8 +148,8 @@ Future<void> mostraModificaConto(BuildContext context, Conto conto) async {
   var data = iniziale?.data ?? DateTime.now();
   return _dialogo(
     context,
-    titolo: 'Modifica conto',
-    azione: 'Salva',
+    titolo: l.modificaConto,
+    azione: l.salva,
     altraAzione: TextButton(
       key: const Key('chiudi-conto'),
       onPressed: () async {
@@ -163,7 +162,7 @@ Future<void> mostraModificaConto(BuildContext context, Conto conto) async {
           if (context.mounted) await mostraChiudiConto(context, conto);
         }
       },
-      child: Text(conto.chiuso ? 'Riapri conto' : 'Chiudi conto'),
+      child: Text(conto.chiuso ? l.riapriConto : l.chiudiConto),
     ),
     contenuto: (context, aggiorna) => Column(
       mainAxisSize: MainAxisSize.min,
@@ -180,6 +179,7 @@ Future<void> mostraModificaConto(BuildContext context, Conto conto) async {
           cambiaData: (d) => data = d,
         ),
         _interruttoreFuoriBudget(
+          l,
           fuoriBudget,
           (v) => aggiorna(() => fuoriBudget = v),
         ),
@@ -209,38 +209,33 @@ Future<void> mostraChiudiConto(BuildContext context, Conto conto) async {
       if (s.conto.id != conto.id) s.conto,
   ];
   if (!context.mounted) return;
+  final l = AppLocalizations.of(context);
   String? destinazione = altri.isEmpty ? null : altri.first.id;
   var chiuso = false;
   await _dialogo(
     context,
-    titolo: 'Chiudi ${conto.nome}',
-    azione: 'Chiudi conto',
+    titolo: l.chiudiNome(conto.nome),
+    azione: l.chiudiConto,
     contenuto: (context, aggiorna) => Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
           saldo == 0
-              ? 'Il conto sparisce dalla barra e dalle scelte; lo storico '
-                    'resta visibile e puoi riaprirlo quando vuoi.'
-              : 'Il saldo è ${formattaImporto(saldo, conValuta: true)}: '
-                    'va trasferito a un altro conto prima di chiudere. Il '
-                    'conto sparisce dalla barra e dalle scelte; lo storico '
-                    'resta visibile e puoi riaprirlo quando vuoi.',
+              ? l.chiudiContoSaldoZero
+              : l.chiudiContoConSaldo(formattaImporto(saldo, conValuta: true)),
         ),
         if (saldo != 0) ...[
           _spazio,
           if (altri.isEmpty)
-            const Text('Non c\'è un altro conto aperto che possa riceverlo.')
+            Text(l.nessunAltroContoAperto)
           else
             DropdownButtonFormField<String>(
               key: const Key('conto-destinazione'),
               initialValue: destinazione,
               isExpanded: true,
               decoration: InputDecoration(
-                labelText: saldo > 0
-                    ? 'Trasferisci il saldo a'
-                    : 'Copri il saldo con',
+                labelText: saldo > 0 ? l.trasferisciSaldoA : l.copriSaldoCon,
               ),
               items: [
                 for (final c in altri)
@@ -258,11 +253,11 @@ Future<void> mostraChiudiConto(BuildContext context, Conto conto) async {
         showDialog<void>(
           context: context,
           barrierDismissible: false,
-          builder: (_) => const PopScope(
+          builder: (_) => PopScope(
             canPop: false,
             child: Center(
               child: CircularProgressIndicator(
-                semanticsLabel: 'Caricamento in corso',
+                semanticsLabel: l.caricamentoInCorso,
               ),
             ),
           ),
@@ -289,11 +284,12 @@ Future<void> mostraChiudiConto(BuildContext context, Conto conto) async {
 /// Conti chiusi: se ne apre lo storico o si riaprono.
 Future<void> mostraContiChiusi(BuildContext context) {
   final stato = StatoApp.leggi(context);
+  final l = AppLocalizations.of(context);
   return showDialog<void>(
     context: context,
     builder: (contesto) => AlertDialog(
       title: Text(
-        'Conti chiusi',
+        l.contiChiusi,
         style: stile(dimensione: 20, peso: 700, titolo: true),
       ),
       content: SizedBox(
@@ -301,7 +297,7 @@ Future<void> mostraContiChiusi(BuildContext context) {
         child: Osserva<List<SaldoConto>>(
           carica: (db) => db.saldiConti(chiusi: true),
           builder: (c, chiusi) => chiusi.isEmpty
-              ? const Text('Nessun conto chiuso.')
+              ? Text(l.nessunContoChiuso)
               : SingleChildScrollView(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -327,7 +323,7 @@ Future<void> mostraContiChiusi(BuildContext context) {
                           },
                           trailing: TextButton(
                             onPressed: () => stato.db.riapriConto(s.conto.id),
-                            child: const Text('Riapri'),
+                            child: Text(l.riapri),
                           ),
                         ),
                     ],
@@ -338,7 +334,7 @@ Future<void> mostraContiChiusi(BuildContext context) {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(contesto).pop(),
-          child: const Text('Chiudi'),
+          child: Text(l.chiudi),
         ),
       ],
     ),
@@ -346,31 +342,31 @@ Future<void> mostraContiChiusi(BuildContext context) {
 }
 
 /// Interruttore "Fuori budget" dei moduli dei conti.
-Widget _interruttoreFuoriBudget(bool valore, ValueChanged<bool> cambia) =>
-    SwitchListTile(
-      contentPadding: EdgeInsets.zero,
-      value: valore,
-      onChanged: cambia,
-      title: const Text('Fuori budget'),
-      subtitle: Text(
-        'Per investimenti, prestiti e crediti: il saldo si segue, ma i '
-        'movimenti non toccano categorie e "Da assegnare".',
-        style: stile(dimensione: 12, colore: Colori.testoTenue),
-      ),
-    );
+Widget _interruttoreFuoriBudget(
+  AppLocalizations l,
+  bool valore,
+  ValueChanged<bool> cambia,
+) => SwitchListTile(
+  contentPadding: EdgeInsets.zero,
+  value: valore,
+  onChanged: cambia,
+  title: Text(l.fuoriBudget),
+  subtitle: Text(
+    l.fuoriBudgetSpiega,
+    style: stile(dimensione: 12, colore: Colori.testoTenue),
+  ),
+);
 
 /// Chiede conferma del saldo e segna come riconciliate tutte le transazioni.
 Future<void> mostraRiconcilia(BuildContext context, SaldoConto saldo) {
   final db = StatoApp.leggi(context).db;
+  final l = AppLocalizations.of(context);
   return _dialogo(
     context,
-    titolo: 'Riconcilia ${saldo.conto.nome}',
-    azione: 'Sì, riconcilia',
+    titolo: l.riconciliaNome(saldo.conto.nome),
+    azione: l.riconciliaSi,
     contenuto: (context, aggiorna) => Text(
-      'Il saldo indicato dalla banca è '
-      '${formattaImporto(saldo.saldo, conValuta: true)}?\n\n'
-      'Se sì, tutte le transazioni del conto vengono segnate come '
-      'riconciliate. Se no, controlla prima le transazioni da riconciliare.',
+      l.riconciliaDomanda(formattaImporto(saldo.saldo, conValuta: true)),
     ),
     conferma: () => db.riconciliaConto(saldo.conto.id),
   );

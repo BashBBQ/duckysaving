@@ -11,6 +11,7 @@ import '../core/importo.dart';
 import '../core/mese.dart';
 import '../dati/database.dart';
 import 'barra_operatori.dart';
+import '../l10n/app_localizations.dart';
 import 'budget/spese_categoria.dart';
 import 'formati.dart';
 import 'guscio.dart';
@@ -27,19 +28,22 @@ part 'dialoghi/conti.dart';
 /// Validatore per i campi importo. Accetta anche calcoli ("200+50",
 /// "12,50*3"); con [base] un operatore iniziale parte dal valore attuale.
 String? validaImporto(
+  BuildContext context,
   String? testo, {
   bool ammettiZero = true,
   bool facoltativo = false,
   int? base,
 }) {
   if (testo == null || testo.trim().isEmpty) {
-    return facoltativo ? null : 'Scrivi un importo';
+    return facoltativo ? null : AppLocalizations.of(context).scriviImporto;
   }
   try {
     final c = calcolaImporto(testo, base: base);
-    if (!ammettiZero && c == 0) return "L'importo non può essere zero";
+    if (!ammettiZero && c == 0) {
+      return AppLocalizations.of(context).importoNonZero;
+    }
   } on ImportoNonValido {
-    return 'Importo non valido';
+    return AppLocalizations.of(context).importoNonValido;
   }
   return null;
 }
@@ -98,7 +102,7 @@ Future<void> _dialogo(
               ?altraAzione,
               TextButton(
                 onPressed: () => Navigator.of(contesto).pop(),
-                child: const Text('Annulla'),
+                child: Text(AppLocalizations.of(contesto).annulla),
               ),
               FilledButton(onPressed: salva, child: Text(azione)),
             ],

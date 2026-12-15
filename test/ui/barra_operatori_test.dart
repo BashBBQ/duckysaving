@@ -1,9 +1,13 @@
 import 'package:flutter/foundation.dart';
+import 'package:duckysaving/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:duckysaving/ui/barra_operatori.dart';
 
 Widget _app(TextEditingController c, {bool sempre = true}) => MaterialApp(
+  locale: Locale('it'),
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  supportedLocales: AppLocalizations.supportedLocales,
   home: Scaffold(
     body: CampoConOperatori(
       sempre: sempre,

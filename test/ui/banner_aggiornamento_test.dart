@@ -1,11 +1,15 @@
 import 'package:duckysaving/aggiornamento/aggiornamento.dart';
 import 'package:duckysaving/ui/banner_aggiornamento.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:duckysaving/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 Widget _app(ControlloAggiornamento? c, {Future<void> Function()? piuTardi}) =>
     MaterialApp(
+      locale: Locale('it'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: BannerAggiornamento(
           controllo: c,
@@ -77,7 +81,12 @@ void main() {
   testWidgets('l\'interruttore salva la scelta', (t) async {
     ImpostazioniAggiornamento.provaImposta(const PreferenzeAggiornamento());
     await t.pumpWidget(
-      const MaterialApp(home: Scaffold(body: InterruttoreAggiornamenti())),
+      const MaterialApp(
+        locale: Locale('it'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: InterruttoreAggiornamenti()),
+      ),
     );
     await t.pump();
     expect(find.text('Controlla aggiornamenti'), findsOneWidget);
@@ -94,7 +103,14 @@ void main() {
       buildNumber: '4',
       buildSignature: '',
     );
-    await t.pumpWidget(const MaterialApp(home: Scaffold(body: VersioneApp())));
+    await t.pumpWidget(
+      const MaterialApp(
+        locale: Locale('it'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: VersioneApp()),
+      ),
+    );
     await t.pump();
     expect(find.text('Versione 1.2.3 (build 4)'), findsOneWidget);
   });

@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/importo.dart';
 import '../../core/mese.dart';
 import '../../dati/database.dart';
+import '../../l10n/app_localizations.dart';
+import '../../l10n/contesto.dart';
 import '../formati.dart';
 import '../ricorrenti/schermata_ricorrenti.dart';
 import '../stato_app.dart';
@@ -19,18 +21,19 @@ const _fondoAvviso = Color(0xFFEAF1FC);
 const _bordoAvviso = Color(0xFFC9DAF6);
 
 /// "1 ricorrente da confermare", "3 ricorrenti da confermare".
-String testoAvvisoRicorrenti(int quante) => quante == 1
-    ? '1 ricorrente da confermare'
-    : '$quante ricorrenti da confermare';
+String testoAvvisoRicorrenti(AppLocalizations l, int quante) =>
+    l.avvisoRicorrentiTitolo(quante);
 
 /// Seconda riga dell'avviso: da quando sono in attesa e perché contano.
-String dettaglioAvvisoRicorrenti(List<RigaDaConfermare> righe) {
+String dettaglioAvvisoRicorrenti(
+  AppLocalizations l,
+  List<RigaDaConfermare> righe,
+) {
   final prima = righe.first.scadenza.data;
   final dal = righe.length == 1
-      ? 'Scadenza del ${dataCompleta(prima)}'
-      : 'In attesa dal ${dataCompleta(prima)}';
-  return '$dal · non conta${righe.length == 1 ? '' : 'no'} nel Budget '
-      'finché non ${righe.length == 1 ? 'la' : 'le'} confermi';
+      ? l.avvisoRicorrentiScadenza(dataCompleta(prima))
+      : l.avvisoRicorrentiAttesa(dataCompleta(prima));
+  return l.avvisoRicorrentiDettaglio(dal, righe.length);
 }
 
 /// "Previste fino a fine mese 150,00 €": le uscite ricorrenti che devono
@@ -60,17 +63,13 @@ class SpesePreviste extends StatelessWidget {
           TextSpan(
             style: stileTenue,
             children: [
-              const TextSpan(text: 'Previste fino a fine mese '),
+              TextSpan(text: '${context.l.previsteFinoAFineMese} '),
               TextSpan(
                 text: formattaImporto(previste.totale, conValuta: true),
                 style: stile(dimensione: 13, peso: 600),
               ),
               if (variabili > 0)
-                TextSpan(
-                  text: variabili == 1
-                      ? ' + 1 a importo variabile'
-                      : ' + $variabili a importo variabile',
-                ),
+                TextSpan(text: context.l.previsteVariabili(variabili)),
             ],
           ),
         );
@@ -132,11 +131,11 @@ class _Avviso extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          testoAvvisoRicorrenti(righe.length),
+          testoAvvisoRicorrenti(context.l, righe.length),
           style: stile(peso: 600, colore: Colori.accentoScuro),
         ),
         Text(
-          dettaglioAvvisoRicorrenti(righe),
+          dettaglioAvvisoRicorrenti(context.l, righe),
           style: stile(dimensione: 12, colore: Colori.testoTenue),
         ),
       ],
@@ -168,7 +167,7 @@ class _Avviso extends StatelessWidget {
               else
                 TextButton(
                   onPressed: () => _apri(context),
-                  child: const Text('Vedi e conferma'),
+                  child: Text(context.l.vediEConferma),
                 ),
             ],
           ),

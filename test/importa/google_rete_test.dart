@@ -104,7 +104,7 @@ void main() {
       scaricaFoglioGoogle(
         _link,
         scarica: (_) async =>
-            throw FoglioNonValido('Il foglio è troppo grande (oltre 50 MB)'),
+            throw FoglioNonValido((l) => l.impErrGoogleTroppoGrande),
       ),
       _errore('troppo grande'),
     );

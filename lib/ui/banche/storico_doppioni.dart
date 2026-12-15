@@ -16,30 +16,34 @@ class _Storico extends StatelessWidget {
       },
       builder: (context, conta) {
         final totale = conta.values.fold(0, (a, b) => a + b);
+        final l = context.l;
         int n(EsitoBanca e) => conta[e] ?? 0;
         final parti = [
           if (n(EsitoBanca.abbinataManuale) > 0)
-            'abbinati a mano: ${n(EsitoBanca.abbinataManuale)}',
+            l.bnParteManuali(n(EsitoBanca.abbinataManuale)),
           if (n(EsitoBanca.abbinataRicorrente) > 0)
-            'a ricorrenti: ${n(EsitoBanca.abbinataRicorrente)}',
-          if (n(EsitoBanca.nuova) > 0) 'nuovi: ${n(EsitoBanca.nuova)}',
+            l.bnParteRicorrenti(n(EsitoBanca.abbinataRicorrente)),
+          if (n(EsitoBanca.nuova) > 0) l.bnParteNuovi(n(EsitoBanca.nuova)),
           if (n(EsitoBanca.daAbbinare) > 0)
-            'da abbinare: ${n(EsitoBanca.daAbbinare)}',
-          if (n(EsitoBanca.ignorato) > 0) 'ignorati: ${n(EsitoBanca.ignorato)}',
+            l.bnParteDaAbbinare(n(EsitoBanca.daAbbinare)),
+          if (n(EsitoBanca.ignorato) > 0)
+            l.bnParteIgnorati(n(EsitoBanca.ignorato)),
         ];
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Movimenti scaricati',
+              l.bnMovimentiScaricati,
               style: stile(dimensione: 18, peso: 700, titolo: true),
             ),
             const SizedBox(height: 4),
             Text(
               totale == 0
-                  ? 'Qui vedrai ogni movimento arrivato dalle banche e dove è '
-                        'finito.'
-                  : '$totale movimenti${parti.isEmpty ? '' : ' (${parti.join(', ')})'}.',
+                  ? l.bnStoricoVuoto
+                  : l.bnStoricoTotale(
+                      totale,
+                      parti.isEmpty ? '' : ' (${parti.join(', ')})',
+                    ),
               style: stile(dimensione: 13, colore: Colori.testoTenue),
             ),
             const SizedBox(height: 8),
@@ -51,7 +55,7 @@ class _Storico extends StatelessWidget {
                 ),
               ),
               icon: const Icon(Icons.receipt_long, size: 18),
-              label: const Text('Vedi i movimenti scaricati'),
+              label: Text(l.bnVediMovimenti),
             ),
           ],
         );
@@ -70,15 +74,12 @@ class _Doppioni extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Doppioni già importati',
+          context.l.bnDoppioniTitolo,
           style: stile(dimensione: 18, peso: 700, titolo: true),
         ),
         const SizedBox(height: 4),
         Text(
-          'Cerca i movimenti della banca che hanno già una spesa scritta a '
-          'mano (stesso conto e importo, al massimo $giorniAbbinamento '
-          'giorni di distanza) e unisce le coppie che scegli. Resta la spesa '
-          'scritta a mano, con categoria e note.',
+          context.l.bnDoppioniSpiega(giorniAbbinamento),
           style: stile(dimensione: 13, colore: Colori.testoTenue),
         ),
         const SizedBox(height: 8),
@@ -86,7 +87,7 @@ class _Doppioni extends StatelessWidget {
           alignment: Alignment.centerLeft,
           child: OutlinedButton(
             onPressed: () => _mostraDoppioni(context),
-            child: const Text('Cerca doppioni'),
+            child: Text(context.l.bnCercaDoppioni),
           ),
         ),
       ],
@@ -101,9 +102,7 @@ Future<void> _mostraDoppioni(BuildContext context) async {
   if (!context.mounted) return;
   final messaggi = ScaffoldMessenger.maybeOf(context);
   if (coppie.isEmpty) {
-    messaggi?.showSnackBar(
-      const SnackBar(content: Text('Nessun doppione trovato.')),
-    );
+    messaggi?.showSnackBar(SnackBar(content: Text(context.l.bnNessunDoppione)));
     return;
   }
   final scelte = {for (final c in coppie) c.banca.id};
@@ -111,7 +110,7 @@ Future<void> _mostraDoppioni(BuildContext context) async {
     context: context,
     builder: (context) => StatefulBuilder(
       builder: (context, aggiorna) => AlertDialog(
-        title: Text('Doppioni trovati: ${coppie.length}'),
+        title: Text(context.l.bnDoppioniTrovati(coppie.length)),
         content: SizedBox(
           width: 560,
           child: Column(
@@ -119,19 +118,16 @@ Future<void> _mostraDoppioni(BuildContext context) async {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Per ogni coppia scelta resta la spesa scritta a mano, '
-                'confermata dalla banca; la copia arrivata dalla banca si '
-                'elimina. Subito dopo puoi annullare con «Annulla modifica» '
-                'o Ctrl+Z.',
+                context.l.bnDoppioniDialogoSpiega,
                 style: stile(dimensione: 13, colore: Colori.testoTenue),
               ),
               if (coppie.length > DatabaseDuckySaving.maxCoppieUnite)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
                   child: Text(
-                    'Si uniscono al massimo '
-                    '${DatabaseDuckySaving.maxCoppieUnite} coppie per volta: '
-                    'ripeti la ricerca per le altre.',
+                    context.l.bnDoppioniMassimo(
+                      DatabaseDuckySaving.maxCoppieUnite,
+                    ),
                     style: stile(dimensione: 13),
                   ),
                 ),
@@ -156,10 +152,12 @@ Future<void> _mostraDoppioni(BuildContext context) async {
                           style: stile(cifre: true, peso: 600),
                         ),
                         subtitle: Text(
-                          'A mano: ${dataCompleta(c.manuale.data)} · '
-                          '${c.manuale.beneficiario ?? '—'}\n'
-                          'Banca: ${dataCompleta(c.banca.data)} · '
-                          '${c.banca.beneficiario ?? c.banca.nota ?? '—'}',
+                          context.l.bnDoppioneRiga(
+                            dataCompleta(c.manuale.data),
+                            c.manuale.beneficiario ?? '—',
+                            dataCompleta(c.banca.data),
+                            c.banca.beneficiario ?? c.banca.nota ?? '—',
+                          ),
                         ),
                       ),
                   ],
@@ -171,13 +169,13 @@ Future<void> _mostraDoppioni(BuildContext context) async {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Annulla'),
+            child: Text(context.l.annulla),
           ),
           FilledButton(
             onPressed: scelte.isEmpty
                 ? null
                 : () => Navigator.pop(context, true),
-            child: Text('Unisci ${scelte.length}'),
+            child: Text(context.l.bnUnisci(scelte.length)),
           ),
         ],
       ),
@@ -204,7 +202,7 @@ Future<({DateTime? data})?> scegliDataInizio(
     context: context,
     builder: (context) => StatefulBuilder(
       builder: (context, aggiorna) => AlertDialog(
-        title: const Text('Da quando importare?'),
+        title: Text(context.l.bnDaQuandoImportare),
         content: SizedBox(
           width: 460,
           child: Column(
@@ -212,9 +210,7 @@ Future<({DateTime? data})?> scegliDataInizio(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '${c.banca} · ${c.descrizione}. Scegli una data se il '
-                'periodo prima è già registrato a mano: quei movimenti non '
-                'entrano.',
+                context.l.bnDaQuandoSpiega(c.banca, c.descrizione),
                 style: stile(dimensione: 13, colore: Colori.testoTenue),
               ),
               const SizedBox(height: 8),
@@ -223,19 +219,18 @@ Future<({DateTime? data})?> scegliDataInizio(
                 onChanged: (v) => aggiorna(() => tutto = v ?? false),
                 child: Column(
                   children: [
-                    const RadioListTile<bool>(
+                    RadioListTile<bool>(
                       contentPadding: EdgeInsets.zero,
                       value: true,
-                      title: Text('Tutto'),
+                      title: Text(context.l.bnTutto),
                       subtitle: Text(
-                        'Quello che dà la banca: la prima volta gli ultimi '
-                        '$giorniPrimoScarico giorni',
+                        context.l.bnTuttoSpiega(giorniPrimoScarico),
                       ),
                     ),
                     RadioListTile<bool>(
                       contentPadding: EdgeInsets.zero,
                       value: false,
-                      title: Text('Dal ${dataCompleta(data)}'),
+                      title: Text(context.l.bnDalData(dataCompleta(data))),
                       secondary: TextButton(
                         key: const Key('scegli-data-inizio'),
                         onPressed: () async {
@@ -252,7 +247,7 @@ Future<({DateTime? data})?> scegliDataInizio(
                             });
                           }
                         },
-                        child: const Text('Cambia data'),
+                        child: Text(context.l.bnCambiaData),
                       ),
                     ),
                   ],
@@ -264,12 +259,12 @@ Future<({DateTime? data})?> scegliDataInizio(
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Annulla'),
+            child: Text(context.l.annulla),
           ),
           FilledButton(
             onPressed: () =>
                 Navigator.pop(context, (data: tutto ? null : data)),
-            child: const Text('Conferma'),
+            child: Text(context.l.bnConferma),
           ),
         ],
       ),

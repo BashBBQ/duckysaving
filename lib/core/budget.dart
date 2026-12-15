@@ -27,6 +27,7 @@
 /// Tutti gli importi sono in centesimi interi.
 library;
 
+import 'lingua.dart';
 import 'mese.dart';
 
 /// Cosa succede a fine mese al disponibile negativo di una categoria.
@@ -627,5 +628,5 @@ int mediaSpesa(Map<Mese, int> spesa, Mese mese, int mesi) {
 String? quotaAssegnato(int parte, int totale) {
   if (totale <= 0 || parte < 0) return null;
   final millesimi = (parte * 1000 + totale ~/ 2) ~/ totale;
-  return '${millesimi ~/ 10},${millesimi % 10}%';
+  return '${millesimi ~/ 10}${Lingua.inglese ? '.' : ','}${millesimi % 10}%';
 }

@@ -5,6 +5,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../core/mese.dart';
+import '../l10n/app_localizations.dart';
 import 'tema.dart';
 
 /// Valore della voce "Da assegnare: mese prossimo" nel menu della categoria.
@@ -13,14 +14,11 @@ import 'tema.dart';
 const daAssegnareMeseProssimo = '\u0000da-assegnare-mese-prossimo';
 
 /// Le due voci "Da assegnare" in cima al menu della categoria di un'entrata.
-const vociDaAssegnare = [
-  DropdownMenuItem<String?>(
-    value: null,
-    child: Text('Da assegnare: questo mese'),
-  ),
+List<DropdownMenuItem<String?>> vociDaAssegnare(AppLocalizations l) => [
+  DropdownMenuItem<String?>(value: null, child: Text(l.daAssegnareQuestoMese)),
   DropdownMenuItem<String?>(
     value: daAssegnareMeseProssimo,
-    child: Text('Da assegnare: mese prossimo'),
+    child: Text(l.daAssegnareMeseProssimo),
   ),
 ];
 
@@ -36,16 +34,20 @@ String? valoreCategoria(String? categoriaId, bool meseSuccessivo) =>
     : (categoriaId: valore, meseSuccessivo: false);
 
 /// Nome mostrato nel registro e negli elenchi per un'entrata senza categoria.
-String nomeDaAssegnare(bool meseSuccessivo) =>
-    meseSuccessivo ? 'Da assegnare: mese prossimo' : 'Da assegnare';
+String nomeDaAssegnare(AppLocalizations l, bool meseSuccessivo) =>
+    meseSuccessivo ? l.daAssegnareMeseProssimo : l.daAssegnare;
 
 /// Riga sotto il menu: in quale mese del Budget conta l'entrata.
-Widget avvisoMeseBudget(DateTime data, bool meseSuccessivo) {
+Widget avvisoMeseBudget(
+  AppLocalizations l,
+  DateTime data,
+  bool meseSuccessivo,
+) {
   final mese = meseSuccessivo ? Mese.di(data).successivo : Mese.di(data);
   return Padding(
     padding: const EdgeInsets.only(top: 6),
     child: Text(
-      'Conta nel Budget di ${mese.nome}',
+      l.contaNelBudgetDi(mese.nome),
       key: const Key('mese-budget-entrata'),
       style: stile(dimensione: 13, peso: 500, colore: Colori.testoTenue),
     ),

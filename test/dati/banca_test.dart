@@ -8,6 +8,8 @@ import 'package:duckysaving/core/mese.dart';
 import 'package:duckysaving/core/movimenti_banca.dart';
 import 'package:duckysaving/core/ricorrenza.dart';
 import 'package:duckysaving/dati/database.dart';
+import 'package:duckysaving/l10n/app_localizations_it.dart';
+import 'package:duckysaving/ui/banche/movimenti_scaricati.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 MovimentoBanca mov(String id, DateTime d, int importo, String? b) =>
@@ -861,6 +863,89 @@ void main() {
       oggi: DateTime(2026, 12, 7, 15),
     );
     expect([for (final m in attesa) (m.nome, m.importo)], [('Telefono', -599)]);
+  });
+
+  group('trasferimenti: etichetta e suggerimento', () {
+    late String hype;
+    setUp(() async {
+      hype = await db.creaConto('HYPE', TipoConto.corrente);
+      for (final (uid, c) in [('h-ing', conto), ('h-hy', hype)]) {
+        await db.salvaCollegamentoBanca(
+          uid: uid,
+          contoId: c,
+          banca: uid,
+          descrizione: uid,
+          scadenzaConsenso: DateTime(2027, 5, 1),
+        );
+      }
+    });
+
+    test('un giroconto unito non dice «Entrata, va in Da assegnare»', () async {
+      final a = await db.importaMovimentiBanca(conto, [
+        mov('i1', DateTime(2026, 12, 14), -40000, 'Giroconto'),
+      ], uid: 'h-ing');
+      final b = await db.importaMovimentiBanca(hype, [
+        mov('y1', DateTime(2026, 12, 15), 40000, 'REGALI NATALE'),
+      ], uid: 'h-hy');
+      expect(
+        await db.unisciTrasferimentiBanca([...a.idNuove, ...b.idNuove]),
+        1,
+      );
+      final l = AppLocalizationsIt();
+      final testi = [
+        for (final r in await db.storicoMovimentiBanca()) testoEsito(l, r),
+      ];
+      expect(testi.any((t) => t.contains('Da assegnare')), isFalse);
+      expect(testi, everyElement(contains('Trasferimento')));
+    });
+
+    test('entrata senza altra metà: dice che va in Da assegnare', () async {
+      await db.importaMovimentiBanca(hype, [
+        mov('y1', DateTime(2026, 12, 15), 40000, 'Regalo'),
+      ], uid: 'h-hy');
+      final r = (await db.storicoMovimentiBanca()).single;
+      expect(
+        testoEsito(AppLocalizationsIt(), r),
+        contains('Entrata, va in Da assegnare'),
+      );
+    });
+
+    test('suggerisce l\'altra metà e la conferma', () async {
+      // Metà scritta a mano sul conto ING (non collegata, senza id).
+      final manuale = await db.aggiungiTransazione(
+        contoId: conto,
+        data: DateTime(2026, 12, 10),
+        importo: -40000,
+        categoriaId: spesa,
+      );
+      final b = await db.importaMovimentiBanca(hype, [
+        mov('y1', DateTime(2026, 12, 15), 40000, 'REGALI NATALE'),
+      ], uid: 'h-hy');
+      // Cinque giorni: oltre il limite, niente suggerimento.
+      expect(await db.suggerimentiTrasferimento(b.idNuove), isEmpty);
+      await (db.update(db.transazioni)..where((t) => t.id.equals(manuale)))
+          .write(TransazioniCompanion(data: Value(DateTime(2026, 12, 13))));
+      final sugg = await db.suggerimentiTrasferimento(b.idNuove);
+      expect(sugg[b.idNuove.single]?.id, manuale);
+      expect(
+        await db.confermaTrasferimentoSuggerito(b.idNuove.single, manuale),
+        isTrue,
+      );
+      final righe = await db.select(db.transazioni).get();
+      final coppia = [
+        for (final t in righe)
+          if (t.importo.abs() == 40000) t,
+      ];
+      expect(coppia[0].trasferimentoId, isNotNull);
+      expect(coppia[0].trasferimentoId, coppia[1].trasferimentoId);
+      expect(coppia.every((t) => t.categoriaId == null), isTrue);
+      // Ormai è un trasferimento: nessun altro suggerimento e niente bis.
+      expect(await db.suggerimentiTrasferimento(b.idNuove), isEmpty);
+      expect(
+        await db.confermaTrasferimentoSuggerito(b.idNuove.single, manuale),
+        isFalse,
+      );
+    });
   });
 }
 

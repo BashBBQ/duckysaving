@@ -4,6 +4,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../dati/sincronizzazione.dart';
+import '../../l10n/contesto.dart';
 import '../stato_app.dart';
 import '../tema.dart';
 
@@ -19,19 +20,18 @@ class AvvisoBudgetEliminato extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          'Questo budget è stato eliminato dalla cartella condivisa da un '
-          'altro dispositivo.',
+          context.l.sncEliminatoDaAltro,
           textAlign: TextAlign.center,
           style: stile(dimensione: 13, colore: Colori.errore),
         ),
         TextButton(
           onPressed: () => _condividi(context),
-          child: const Text('Condividi di nuovo'),
+          child: Text(context.l.sncCondividiDiNuovo),
         ),
         if (stato.budgetMultipli)
           TextButton(
             onPressed: () => _chiedi(context),
-            child: const Text('Elimina da questo dispositivo'),
+            child: Text(context.l.sncEliminaDaQuesto),
           ),
       ],
     );
@@ -42,21 +42,16 @@ class AvvisoBudgetEliminato extends StatelessWidget {
     final conferma = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('Condividere di nuovo?'),
-        content: const Text(
-          'I dati di questo dispositivo tornano nella cartella come un budget '
-          'condiviso nuovo. Sugli altri dispositivi va aperto da "Apri un '
-          'budget condiviso": fallo da un dispositivo solo, per non creare '
-          'doppioni.',
-        ),
+        title: Text(c.l.sncCondividereTitolo),
+        content: Text(c.l.sncCondividereTesto),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c, false),
-            child: const Text('Annulla'),
+            child: Text(c.l.annulla),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(c, true),
-            child: const Text('Condividi'),
+            child: Text(c.l.sncCondividi),
           ),
         ],
       ),
@@ -72,20 +67,17 @@ class AvvisoBudgetEliminato extends StatelessWidget {
     final conferma = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text('Eliminare "${stato.budget!.nome}"?'),
-        content: const Text(
-          'La copia del budget su questo dispositivo viene cancellata, con i '
-          'suoi backup. Non si può annullare.',
-        ),
+        title: Text(c.l.sncEliminareBudgetTitolo(stato.budget!.nome)),
+        content: Text(c.l.sncEliminareBudgetTesto),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c, false),
-            child: const Text('Annulla'),
+            child: Text(c.l.annulla),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Colori.errore),
             onPressed: () => Navigator.pop(c, true),
-            child: const Text('Elimina'),
+            child: Text(c.l.elimina),
           ),
         ],
       ),

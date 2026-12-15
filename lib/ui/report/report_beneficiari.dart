@@ -40,7 +40,7 @@ class _ReportBeneficiariState extends State<ReportBeneficiari> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _titolo('A chi vanno i soldi', widget.telefono),
+            _titolo(context.l.rpAChiVanno, widget.telefono),
             const SizedBox(height: 12),
             Wrap(
               spacing: 40,
@@ -48,12 +48,12 @@ class _ReportBeneficiariState extends State<ReportBeneficiari> {
               children: [
                 NumeroReport(
                   importo: euro(totale),
-                  etichetta: 'spesi in $periodo',
+                  etichetta: context.l.rpSpesiIn(periodo),
                   telefono: widget.telefono,
                 ),
                 NumeroReport(
                   importo: '${voci.length}',
-                  etichetta: voci.length == 1 ? 'beneficiario' : 'beneficiari',
+                  etichetta: context.l.rpNumBeneficiari(voci.length),
                   telefono: widget.telefono,
                 ),
                 if (voci.length > 5)
@@ -64,18 +64,18 @@ class _ReportBeneficiariState extends State<ReportBeneficiari> {
                         totale,
                       ),
                     ),
-                    etichetta: 'della spesa va ai primi cinque',
+                    etichetta: context.l.rpPrimiCinque,
                     telefono: widget.telefono,
                   ),
               ],
             ),
             SizedBox(height: widget.telefono ? 16 : 24),
             SezioneReport(
-              titolo: 'Spesa per beneficiario',
-              spiegazione: 'Dal beneficiario a cui va di più. Conta la spesa meno i rimborsi; i trasferimenti verso i conti fuori budget compaiono come "Trasferimento a …". Tocca un beneficiario per vederne le transazioni.',
+              titolo: context.l.rpSpesaPerBeneficiario,
+              spiegazione: context.l.rpSpBeneficiari,
               telefono: widget.telefono,
               child: voci.isEmpty
-                  ? _vuoto()
+                  ? _vuoto(context)
                   : Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -101,8 +101,8 @@ class _ReportBeneficiariState extends State<ReportBeneficiari> {
                               onPressed: () => setState(() => _tutti = !_tutti),
                               child: Text(
                                 _tutti
-                                    ? 'Mostra solo i primi $_primiBeneficiari'
-                                    : 'Mostra tutti i ${voci.length} beneficiari',
+                                    ? context.l.rpMostraPrimi(_primiBeneficiari)
+                                    : context.l.rpMostraTutti(voci.length),
                               ),
                             ),
                           ),
@@ -296,12 +296,12 @@ Future<void> _mostraTransazioni(
                   children: [
                     Expanded(
                       child: Text(
-                        '${righe.length == 1 ? '1 transazione' : '${righe.length} transazioni'} in $periodo',
+                        contesto.l.rpTransazioniIn(righe.length, periodo),
                         style: stile(colore: Colori.testoTenue),
                       ),
                     ),
                     Text(
-                      'Speso ${euro(voce.uscite)}',
+                      contesto.l.rpSpesoImporto(euro(voce.uscite)),
                       style: stile(peso: 600, cifre: true),
                     ),
                   ],
@@ -313,7 +313,7 @@ Future<void> _mostraTransazioni(
         actions: [
           TextButton(
             onPressed: () => Navigator.of(contesto).pop(),
-            child: const Text('Chiudi'),
+            child: Text(contesto.l.chiudi),
           ),
         ],
       ),

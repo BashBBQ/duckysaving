@@ -4,6 +4,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/filtro_report.dart';
+import '../../l10n/contesto.dart';
 import '../stato_app.dart';
 import '../tema.dart';
 
@@ -17,6 +18,7 @@ class BarraFiltri extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l;
     final stato = StatoApp.di(context);
     final filtro = stato.filtroReport;
 
@@ -65,10 +67,10 @@ class BarraFiltri extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         pulsante(
-          testo('Conti', filtro.conti, 'tutti'),
+          testo(l.schedaConti, filtro.conti, l.tutti),
           filtro.conti != null,
           () => scegli(
-            titolo: 'Conti',
+            titolo: l.schedaConti,
             scelti: filtro.conti,
             voci: () async => [
               for (final s in await db.saldiConti())
@@ -78,10 +80,10 @@ class BarraFiltri extends StatelessWidget {
           ),
         ),
         pulsante(
-          testo('Categorie', filtro.categorie, 'tutte'),
+          testo(l.rpCategorie, filtro.categorie, l.rpTutte),
           filtro.categorie != null,
           () => scegli(
-            titolo: 'Categorie',
+            titolo: l.rpCategorie,
             scelti: filtro.categorie,
             ricerca: true,
             voci: () async => [
@@ -92,10 +94,10 @@ class BarraFiltri extends StatelessWidget {
           ),
         ),
         pulsante(
-          testo('Beneficiari', filtro.beneficiari, 'tutti'),
+          testo(l.rpBeneficiari, filtro.beneficiari, l.tutti),
           filtro.beneficiari != null,
           () => scegli(
-            titolo: 'Beneficiari',
+            titolo: l.rpBeneficiari,
             scelti: filtro.beneficiari,
             ricerca: true,
             voci: () async => [
@@ -110,7 +112,7 @@ class BarraFiltri extends StatelessWidget {
             onPressed: () =>
                 StatoApp.leggi(context).filtroReport = const FiltroReport(),
             icon: const Icon(Icons.close, size: 18),
-            label: const Text('Azzera filtri'),
+            label: Text(l.rpAzzeraFiltri),
           ),
       ],
     );
@@ -125,15 +127,12 @@ class NotaFiltri extends StatelessWidget {
   Widget build(BuildContext context) {
     final filtro = StatoApp.di(context).filtroReport;
     if (filtro.vuoto) return const SizedBox.shrink();
+    final l = context.l;
     final parti = [
-      'Contano solo le transazioni che passano i filtri.',
-      if (filtro.categorie != null)
-        'Con il filtro sulle categorie restano fuori le entrate da assegnare '
-            'e le uscite senza categoria; l\'assegnato è solo quello delle '
-            'categorie scelte.',
-      if (filtro.conti != null || filtro.beneficiari != null)
-        'L\'assegnato non dipende da conti e beneficiari.',
-      'Il patrimonio dipende solo dai conti.',
+      l.rpNotaFiltri1,
+      if (filtro.categorie != null) l.rpNotaFiltri2,
+      if (filtro.conti != null || filtro.beneficiari != null) l.rpNotaFiltri3,
+      l.rpNotaFiltri4,
     ];
     return Padding(
       padding: const EdgeInsets.only(top: 8),
@@ -233,9 +232,9 @@ Future<(Set<String>?,)?> mostraSceltaFiltro(
                   TextField(
                     key: const Key('cerca-filtro'),
                     autofocus: true,
-                    decoration: const InputDecoration(
-                      hintText: 'Cerca',
-                      prefixIcon: Icon(Icons.search),
+                    decoration: InputDecoration(
+                      hintText: contesto.l.rpCerca,
+                      prefixIcon: const Icon(Icons.search),
                     ),
                     onChanged: (t) =>
                         aggiorna(() => cerca = t.trim().toLowerCase()),
@@ -246,15 +245,15 @@ Future<(Set<String>?,)?> mostraSceltaFiltro(
                   children: [
                     TextButton(
                       onPressed: () => aggiorna(() => selezione.addAll(tutti)),
-                      child: const Text('Tutti'),
+                      child: Text(contesto.l.rpTuttiMaiusc),
                     ),
                     TextButton(
                       onPressed: () => aggiorna(selezione.clear),
-                      child: const Text('Nessuno'),
+                      child: Text(contesto.l.rpNessuno),
                     ),
                     const Spacer(),
                     Text(
-                      '${selezione.length} di ${tutti.length}',
+                      contesto.l.rpNDiTot(selezione.length, tutti.length),
                       style: stile(colore: Colori.testoTenue, cifre: true),
                     ),
                   ],
@@ -267,7 +266,7 @@ Future<(Set<String>?,)?> mostraSceltaFiltro(
           actions: [
             TextButton(
               onPressed: () => Navigator.of(contesto).pop(),
-              child: const Text('Annulla'),
+              child: Text(contesto.l.annulla),
             ),
             FilledButton(
               // Senza nessuna voce il Report sarebbe vuoto.
@@ -280,7 +279,7 @@ Future<(Set<String>?,)?> mostraSceltaFiltro(
                                 ? null
                                 : {...selezione},
                           )),
-              child: const Text('Applica'),
+              child: Text(contesto.l.riempiApplica),
             ),
           ],
         );

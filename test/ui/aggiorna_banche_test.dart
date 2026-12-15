@@ -5,22 +5,24 @@ import 'package:duckysaving/ui/banche/aggiorna_banche.dart';
 import 'package:duckysaving/ui/banche/schermata_banche.dart';
 import 'package:duckysaving/ui/stato_app.dart';
 import 'package:flutter/foundation.dart';
+import 'package:duckysaving/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  final l = lookupAppLocalizations(const Locale('it'));
   test('testo dell\'aggiornamento', () {
     final alle940 = DateTime(2026, 12, 2, 9, 40);
     expect(
-      testoAggiornato(alle940, 3),
+      testoAggiornato(l, alle940, 3),
       'Aggiornato alle 9:40, 3 nuovi movimenti',
     );
     expect(
-      testoAggiornato(alle940, 1),
+      testoAggiornato(l, alle940, 1),
       'Aggiornato alle 9:40, 1 nuovo movimento',
     );
     expect(
-      testoAggiornato(DateTime(2026, 12, 2, 18, 5), 0),
+      testoAggiornato(l, DateTime(2026, 12, 2, 18, 5), 0),
       'Aggiornato alle 18:05, nessun nuovo movimento',
     );
   });
@@ -55,6 +57,9 @@ void main() {
         AmbitoStato(
           stato: stato,
           child: const MaterialApp(
+            locale: Locale('it'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(body: PulsanteAggiornaBanche()),
           ),
         ),
@@ -102,6 +107,9 @@ void main() {
           AmbitoStato(
             stato: stato,
             child: MaterialApp(
+              locale: Locale('it'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
               home: Builder(
                 builder: (context) => TextButton(
                   onPressed: () => apriBanche(context),

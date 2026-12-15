@@ -1,3 +1,5 @@
+import '../l10n/contesto.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -168,7 +170,9 @@ class _CampoConOperatoriState extends State<CampoConOperatori> {
             ExcludeFocus(
               child: IconButton(
                 key: const Key('tasto-tastierino'),
-                tooltip: _aperto ? 'Chiudi il tastierino' : 'Tastierino',
+                tooltip: _aperto
+                    ? context.l.chiudiTastierino
+                    : context.l.tastierino,
                 isSelected: _aperto,
                 icon: const Icon(Icons.calculate_outlined),
                 selectedIcon: const Icon(Icons.calculate),

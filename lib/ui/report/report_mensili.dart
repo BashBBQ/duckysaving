@@ -13,6 +13,7 @@ import '../../core/andamento.dart';
 import '../../core/importo.dart';
 import '../../core/mese.dart';
 import '../../dati/database.dart';
+import '../../l10n/contesto.dart';
 import '../budget/spese_categoria.dart' show RigaSpesa, rigaAggiornata;
 import '../dialoghi.dart' show apriNuovaTransazione;
 import '../formati.dart';
@@ -130,10 +131,8 @@ Widget _titolo(String testo, bool telefono) => Text(
   style: stile(dimensione: telefono ? 22 : 30, peso: 700, titolo: true),
 );
 
-Widget _vuoto() => Text(
-  'Nessun importo nel periodo.',
-  style: stile(colore: Colori.testoTenue),
-);
+Widget _vuoto(BuildContext context) =>
+    Text(context.l.rpNessunImporto, style: stile(colore: Colori.testoTenue));
 
 Color? _coloreSegno(int v) => v > 0
     ? Colori.accentoScuro

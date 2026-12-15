@@ -478,4 +478,59 @@ void main() {
     expect(notaConDicitura('caffè', null), 'caffè');
     expect(notaConDicitura(null, 'Bar', beneficiario: 'bar'), isNull);
   });
+
+  group('suggerimenti di trasferimento', () {
+    TransazioneRegistro t(String id, String conto, int giorno, int importo) => (
+      id: id,
+      contoId: conto,
+      data: DateTime(2026, 12, giorno),
+      importo: importo,
+      idEsterno: null,
+    );
+
+    test(
+      'una sola altra metà uguale e opposta, conto diverso, entro 3 giorni',
+      () {
+        final n = t('e', 'hype', 15, 40000);
+        expect(
+          trovaSuggerimentiTrasferimento(
+            nuove: [n],
+            altre: [
+              t('u', 'ing', 13, -40000),
+              t('stesso', 'hype', 15, -40000), // stesso conto
+              t('lontana', 'ing', 10, -40000), // 5 giorni
+              t('altro', 'ing', 15, -999),
+            ],
+          ),
+          {'e': 'u'},
+        );
+      },
+    );
+
+    test('a pari distanza o se l\'altra metà è contesa non suggerisce', () {
+      expect(
+        trovaSuggerimentiTrasferimento(
+          nuove: [t('e', 'hype', 15, 100)],
+          altre: [t('u1', 'ing', 14, -100), t('u2', 'n26', 16, -100)],
+        ),
+        isEmpty,
+      );
+      // Più vicina vince.
+      expect(
+        trovaSuggerimentiTrasferimento(
+          nuove: [t('e', 'hype', 15, 100)],
+          altre: [t('u1', 'ing', 15, -100), t('u2', 'n26', 16, -100)],
+        ),
+        {'e': 'u1'},
+      );
+      // Due entrate per la stessa uscita: ambiguo.
+      expect(
+        trovaSuggerimentiTrasferimento(
+          nuove: [t('e1', 'hype', 15, 100), t('e2', 'n26', 15, 100)],
+          altre: [t('u', 'ing', 15, -100)],
+        ),
+        isEmpty,
+      );
+    });
+  });
 }

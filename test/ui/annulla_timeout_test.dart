@@ -1,6 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:duckysaving/dati/database.dart';
 import 'package:duckysaving/ui/annulla.dart';
+import 'package:duckysaving/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,6 +13,9 @@ void main() {
     addTearDown(() => tester.runAsync(db.close));
     await tester.pumpWidget(
       MaterialApp(
+        locale: Locale('it'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: GestoreAnnulla(db: db, child: const SizedBox()),
         ),

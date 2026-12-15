@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/contesto.dart';
 import '../sincronizzazione/avviso_eliminato.dart';
 import '../stato_app.dart';
 import '../tema.dart';
@@ -32,7 +33,7 @@ class BudgetInArrivo extends StatelessWidget {
             const LinearProgressIndicator(),
             const SizedBox(height: 12),
             Text(
-              'Aggiornamento dei dati in corso…',
+              context.l.aggiornamentoDatiPuntini,
               style: stile(colore: Colori.testoTenue),
             ),
             const SizedBox(height: 24),
@@ -68,16 +69,12 @@ class ConStatoAggiornamento extends StatelessWidget {
         if (eliminato) {
           testo = null;
         } else if (stato.aperturaInRitardo) {
-          testo =
-              'Sto ancora scaricando le modifiche degli altri dispositivi: '
-              'gli importi possono cambiare.';
+          testo = context.l.scaricandoModifiche;
         } else if (!stato.aggiornamentoInCorso &&
             sinc != null &&
             sinc.stato.errore != null &&
             sinc.stato.ultima == null) {
-          testo =
-              'Non è stato possibile controllare gli altri dispositivi: '
-              'questi sono i dati salvati qui.';
+          testo = context.l.nonControllatiAltriDispositivi;
         } else {
           testo = null;
         }
@@ -126,14 +123,14 @@ class ConStatoAggiornamento extends StatelessWidget {
             ),
             // Sopra il contenuto, per non spostarlo.
             if (stato.aggiornamentoInCorso)
-              const Positioned(
+              Positioned(
                 top: 0,
                 left: 0,
                 right: 0,
                 child: SafeArea(
                   bottom: false,
                   child: LinearProgressIndicator(
-                    semanticsLabel: 'Aggiornamento dei dati in corso',
+                    semanticsLabel: context.l.aggiornamentoDati,
                   ),
                 ),
               ),

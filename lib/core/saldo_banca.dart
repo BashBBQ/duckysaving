@@ -7,6 +7,7 @@ library;
 
 import 'dart:convert';
 
+import '../l10n/app_localizations.dart';
 import 'importo.dart';
 import 'movimenti_banca.dart' show centesimiBanca;
 
@@ -242,6 +243,7 @@ List<MovimentoInAttesa> spiegaDifferenza(
 
 /// Le righe da mostrare sotto un conto collegato.
 List<String> testoConfrontoSaldo(
+  AppLocalizations l,
   SaldiBanca? saldi,
   int saldoApp, {
   List<MovimentoInAttesa> inAttesa = const [],
@@ -249,21 +251,21 @@ List<String> testoConfrontoSaldo(
 }) {
   if (saldi == null) return const [];
   final conAccantonati = accantonati.fold(saldoApp, (s, a) => s + a.saldo);
-  if (saldi.vuoto) return const ['La banca non fornisce il saldo del conto.'];
+  if (saldi.vuoto) return [l.bnSaldoNonFornito];
   final c = confrontaSaldo(saldi, conAccantonati);
   if (c == null) {
-    return [
-      'Saldo della banca in ${saldi.valuta}: non confrontabile con '
-          'DuckySaving.',
-    ];
+    return [l.bnSaldoNonConfrontabile(saldi.valuta ?? "?")];
   }
   final tipo = switch (c.tipo) {
-    TipoSaldoBanca.contabile => 'contabile',
-    TipoSaldoBanca.disponibile => 'disponibile',
+    TipoSaldoBanca.contabile => l.bnSaldoContabile,
+    TipoSaldoBanca.disponibile => l.bnSaldoDisponibile,
   };
-  final l = saldi.letti;
-  final letto =
-      '${l.day}/${l.month} alle ${l.hour}:${l.minute.toString().padLeft(2, '0')}';
+  final quando = saldi.letti;
+  final letto = l.bnLettoIl(
+    '${quando.day}',
+    '${quando.month}',
+    '${quando.hour}:${quando.minute.toString().padLeft(2, '0')}',
+  );
   final attesa = spiegaDifferenza(c.differenza, inAttesa);
   final nomiAccantonati = accantonati
       .map((a) => '${a.nome} ${formattaImporto(a.saldo, conValuta: true)}')
@@ -271,25 +273,32 @@ List<String> testoConfrontoSaldo(
   final spiegata = attesa.fold(0, (s, m) => s + m.importo);
   final resto = c.differenza - spiegata;
   final righe = [
-    'Saldo della banca ($tipo, letto il $letto): '
-        '${formattaImporto(c.saldoBanca, conValuta: true)}'
-        ' · DuckySaving: ${formattaImporto(c.saldoApp, conValuta: true)}',
-    if (accantonati.isNotEmpty)
-      'Compresi gli accantonamenti: $nomiAccantonati.',
-    if (c.coincide) 'I saldi coincidono.',
+    l.bnSaldoBanca(
+      tipo,
+      letto,
+      formattaImporto(c.saldoBanca, conValuta: true),
+      formattaImporto(c.saldoApp, conValuta: true),
+    ),
+    if (accantonati.isNotEmpty) l.bnCompresiAccantonamenti(nomiAccantonati),
+    if (c.coincide) l.bnSaldiCoincidono,
     if (attesa.isNotEmpty)
-      'In attesa di ${spiegata < 0 ? 'addebito' : 'accredito'}: '
-          '${formattaImporto(spiegata.abs(), conValuta: true)} '
-          '(${attesa.map((m) => m.nome).join(', ')}).',
+      l.bnInAttesaRiga(
+        spiegata < 0 ? l.bnInAttesaAddebito : l.bnInAttesaAccredito,
+        formattaImporto(spiegata.abs(), conValuta: true),
+        attesa.map((m) => m.nome).join(', '),
+      ),
     if (resto != 0)
-      'Differenza: ${formattaImporto(resto.abs(), conValuta: true)} '
-          '${resto > 0 ? 'in più in DuckySaving' : 'in meno in DuckySaving'}.',
+      l.bnDifferenzaRiga(
+        l.bnEtichettaDifferenza,
+        formattaImporto(resto.abs(), conValuta: true),
+        resto > 0 ? l.bnInPiuApp : l.bnInMenoApp,
+      ),
     if (c.preferitoAlContabile)
-      'Il saldo contabile è ${formattaImporto(saldi.contabile!.centesimi, conValuta: true)}: '
-          'può includere risparmi impegnati o accantonamenti.'
+      l.bnSaldoContabileNota(
+        formattaImporto(saldi.contabile!.centesimi, conValuta: true),
+      )
     else if (c.tipo == TipoSaldoBanca.disponibile)
-      'La banca dà solo il saldo disponibile: può includere fido e '
-          'movimenti in sospeso.',
+      l.bnSoloDisponibile,
   ];
   return righe;
 }

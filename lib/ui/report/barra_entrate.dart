@@ -16,24 +16,22 @@ class BarraEntrate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l;
     final d = distribuzione;
     final scala = math.max(d.disponibili, d.totale);
     final conGia = d.giaDisponibili != 0;
     if (scala <= 0) {
-      return Text(
-        'Nessun importo nel periodo.',
-        style: stile(colore: Colori.testoTenue),
-      );
+      return Text(l.rpNessunImporto, style: stile(colore: Colori.testoTenue));
     }
     // Il segno tratteggiato separa ciò che sta nelle entrate da ciò che
     // avanza (o che le supera).
     final confine = d.resto >= 0 ? d.totale : d.disponibili;
     final etichettaConfine = d.resto >= 0
-        ? '${misura.etichetta.toLowerCase()} ${euro(d.totale)}'
-        : '${conGia ? 'disponibili' : 'entrate'} ${euro(d.disponibili)}';
+        ? '${misura.etichetta(l).toLowerCase()} ${euro(d.totale)}'
+        : '${conGia ? l.rpDisponibili.toLowerCase() : l.rpEntrate.toLowerCase()} ${euro(d.disponibili)}';
 
     String quota(int importo) => d.disponibili > 0
-        ? ' (${percentuale(Distribuzione.millesimi(importo, d.disponibili))} ${conGia ? 'dei soldi disponibili' : 'delle entrate'})'
+        ? ' (${percentuale(Distribuzione.millesimi(importo, d.disponibili))} ${conGia ? l.rpDeiSoldiDisponibili : l.rpDelleEntrate})'
         : '';
 
     final blocchi = <Widget>[
@@ -42,14 +40,14 @@ class BarraEntrate extends StatelessWidget {
           flex: g.totale,
           colore: coloreGruppo(d, g),
           descrizione:
-              '${dati.nomeGruppo(g.gruppoId)}: ${euro(g.totale)}${quota(g.totale)}',
+              '${dati.nomeGruppo(g.gruppoId, l.senzaCategoria)}: ${euro(g.totale)}${quota(g.totale)}',
         ),
       if (d.resto > 0)
         _Blocco(
           flex: d.resto,
           righe: true,
           descrizione:
-              '${nomeResto(misura, d)}: ${euro(d.resto)}${quota(d.resto)}',
+              '${nomeResto(l, misura, d)}: ${euro(d.resto)}${quota(d.resto)}',
         ),
     ];
 
@@ -59,11 +57,11 @@ class BarraEntrate extends StatelessWidget {
       for (final g in d.gruppi)
         (
           coloreGruppo(d, g),
-          dati.nomeGruppo(g.gruppoId),
+          dati.nomeGruppo(g.gruppoId, l.senzaCategoria),
           g.totale,
           Distribuzione.millesimi(g.totale, d.totale),
         ),
-      if (d.resto != 0) (null, nomeResto(misura, d), d.resto, null),
+      if (d.resto != 0) (null, nomeResto(l, misura, d), d.resto, null),
     ];
 
     return Column(

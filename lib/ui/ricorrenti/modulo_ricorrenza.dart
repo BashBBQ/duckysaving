@@ -1,6 +1,9 @@
 /// Modulo per creare o modificare una transazione ricorrente.
 library;
 
+import '../../l10n/app_localizations.dart';
+import '../../l10n/contesto.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/importo.dart';
@@ -15,20 +18,20 @@ import '../guscio.dart';
 import '../stato_app.dart';
 import '../tema.dart';
 
-String nomeFrequenza(Frequenza f) => switch (f) {
-  Frequenza.unaVolta => 'Una volta sola',
-  Frequenza.giornaliera => 'Ogni giorno',
-  Frequenza.settimanale => 'Ogni settimana',
-  Frequenza.ogniDueSettimane => 'Ogni 2 settimane',
-  Frequenza.dueVolteAlMese => 'Due volte al mese',
-  Frequenza.ogniQuattroSettimane => 'Ogni 4 settimane',
-  Frequenza.mensile => 'Ogni mese',
-  Frequenza.ogniDueMesi => 'Ogni 2 mesi',
-  Frequenza.trimestrale => 'Ogni 3 mesi',
-  Frequenza.ogniQuattroMesi => 'Ogni 4 mesi',
-  Frequenza.semestrale => 'Ogni 6 mesi',
-  Frequenza.annuale => 'Ogni anno',
-  Frequenza.ogniDueAnni => 'Ogni 2 anni',
+String nomeFrequenza(AppLocalizations l, Frequenza f) => switch (f) {
+  Frequenza.unaVolta => l.freqUnaVolta,
+  Frequenza.giornaliera => l.freqGiornaliera,
+  Frequenza.settimanale => l.freqSettimanale,
+  Frequenza.ogniDueSettimane => l.freqDueSettimane,
+  Frequenza.dueVolteAlMese => l.freqDueVolteMese,
+  Frequenza.ogniQuattroSettimane => l.freqQuattroSettimane,
+  Frequenza.mensile => l.freqMensile,
+  Frequenza.ogniDueMesi => l.freqDueMesi,
+  Frequenza.trimestrale => l.freqTrimestrale,
+  Frequenza.ogniQuattroMesi => l.freqQuattroMesi,
+  Frequenza.semestrale => l.freqSemestrale,
+  Frequenza.annuale => l.freqAnnuale,
+  Frequenza.ogniDueAnni => l.freqDueAnni,
 };
 
 /// Interruttore "Inserisci da sola", comune al modulo delle ricorrenti e a
@@ -49,11 +52,9 @@ class InterruttoreAutomatica extends StatelessWidget {
     contentPadding: EdgeInsets.zero,
     value: valore,
     onChanged: onChanged,
-    title: Text('Inserisci da sola', style: stile(peso: 500)),
+    title: Text(context.l.ricInserisciDaSola, style: stile(peso: 500)),
     subtitle: Text(
-      valore
-          ? 'Entra nel registro alla scadenza'
-          : 'Va confermata prima di entrare nel registro',
+      valore ? context.l.ricEntraAllaScadenza : context.l.ricVaConfermata,
       style: stile(dimensione: 12, colore: Colori.testoTenue),
     ),
   );
@@ -191,12 +192,12 @@ class _ModuloRicorrenzaState extends State<ModuloRicorrenza> {
         leading: TextButton(
           style: TextButton.styleFrom(foregroundColor: Colori.bianco),
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Annulla'),
+          child: Text(context.l.annulla),
         ),
         leadingWidth: 88,
         centerTitle: true,
         title: Text(
-          _r == null ? 'Nuova ricorrente' : 'Modifica ricorrente',
+          _r == null ? context.l.ricNuova : context.l.ricModificaTitolo,
           style: stile(
             dimensione: 18,
             peso: 700,
@@ -214,12 +215,12 @@ class _ModuloRicorrenzaState extends State<ModuloRicorrenza> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text('Crea prima un conto.'),
+                  Text(context.l.ricCreaPrimaConto),
                   const SizedBox(height: 12),
                   FilledButton(
                     key: const Key('crea-conto'),
                     onPressed: () => mostraNuovoConto(context),
-                    child: const Text('Crea nuovo conto'),
+                    child: Text(context.l.ricCreaNuovoConto),
                   ),
                 ],
               ),
@@ -257,12 +258,18 @@ class _ModuloRicorrenzaState extends State<ModuloRicorrenza> {
     return [
       SegmentedButton<TipoMovimento>(
         showSelectedIcon: false,
-        segments: const [
-          ButtonSegment(value: TipoMovimento.uscita, label: Text('Uscita')),
-          ButtonSegment(value: TipoMovimento.entrata, label: Text('Entrata')),
+        segments: [
+          ButtonSegment(
+            value: TipoMovimento.uscita,
+            label: Text(context.l.tipoUscita),
+          ),
+          ButtonSegment(
+            value: TipoMovimento.entrata,
+            label: Text(context.l.tipoEntrata),
+          ),
           ButtonSegment(
             value: TipoMovimento.trasferimento,
-            label: Text('Trasferimento'),
+            label: Text(context.l.tipoTrasferimento),
           ),
         ],
         selected: {_tipo},
@@ -282,8 +289,8 @@ class _ModuloRicorrenzaState extends State<ModuloRicorrenza> {
           textAlign: TextAlign.center,
           keyboardType: tastiera,
           style: stile(dimensione: 40, peso: 700, titolo: true, cifre: true),
-          decoration: const InputDecoration(
-            labelText: 'Importo in euro',
+          decoration: InputDecoration(
+            labelText: context.l.importoInEuro,
             hintText: '0,00',
             filled: false,
             border: InputBorder.none,
@@ -292,7 +299,7 @@ class _ModuloRicorrenzaState extends State<ModuloRicorrenza> {
           ),
           enabled: !_variabile,
           validator: (t) =>
-              _variabile ? null : validaImporto(t, ammettiZero: false),
+              _variabile ? null : validaImporto(context, t, ammettiZero: false),
         ),
       ),
       SwitchListTile(
@@ -307,10 +314,9 @@ class _ModuloRicorrenzaState extends State<ModuloRicorrenza> {
           // automatica entra da sola come promemoria senza importo.
           _automatica = !v;
         }),
-        title: Text('Importo variabile', style: stile(peso: 500)),
+        title: Text(context.l.ricImportoVariabile, style: stile(peso: 500)),
         subtitle: Text(
-          'Cambia ogni volta, come lo stipendio o le bollette: lo scrivi '
-          'quando confermi.',
+          context.l.ricImportoVariabileSpiega,
           style: stile(dimensione: 12, colore: Colori.testoTenue),
         ),
       ),
@@ -319,21 +325,21 @@ class _ModuloRicorrenzaState extends State<ModuloRicorrenza> {
         TextFormField(
           key: const Key('beneficiario-ricorrenza'),
           controller: _beneficiario,
-          decoration: const InputDecoration(labelText: 'Beneficiario'),
+          decoration: InputDecoration(labelText: context.l.beneficiario),
         ),
         spazio,
         DropdownButtonFormField<String?>(
           key: ValueKey('categoria-ricorrenza-$_tipo'),
           initialValue: valoreCategoria(_categoriaId, _meseSuccessivo),
           isExpanded: true,
-          decoration: const InputDecoration(labelText: 'Categoria'),
+          decoration: InputDecoration(labelText: context.l.categoria),
           items: [
-            if (_tipo == TipoMovimento.entrata) ...vociDaAssegnare,
+            if (_tipo == TipoMovimento.entrata) ...vociDaAssegnare(context.l),
             for (final c in categorie)
               DropdownMenuItem(value: c.id, child: Text(c.nome)),
           ],
           validator: (v) => _tipo == TipoMovimento.uscita && v == null
-              ? 'Scegli una categoria'
+              ? context.l.sceltaCategoria
               : null,
           onChanged: (v) => setState(() {
             final scelta = daValoreCategoria(v);
@@ -347,7 +353,7 @@ class _ModuloRicorrenzaState extends State<ModuloRicorrenza> {
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text(
-              'Ogni volta conta nel Budget del mese dopo la sua data.',
+              context.l.ricOgniVoltaMeseDopo,
               style: stile(
                 dimensione: 13,
                 peso: 500,
@@ -361,7 +367,7 @@ class _ModuloRicorrenzaState extends State<ModuloRicorrenza> {
         initialValue: _contoId,
         isExpanded: true,
         decoration: InputDecoration(
-          labelText: trasferimento ? 'Dal conto' : 'Conto',
+          labelText: trasferimento ? context.l.dalConto : context.l.conto,
         ),
         items: [
           for (final s in dati.conti)
@@ -375,13 +381,13 @@ class _ModuloRicorrenzaState extends State<ModuloRicorrenza> {
           key: ValueKey('verso-ricorrenza-$_contoId'),
           initialValue: _versoContoId,
           isExpanded: true,
-          decoration: const InputDecoration(labelText: 'Verso il conto'),
+          decoration: InputDecoration(labelText: context.l.versoIlConto),
           items: [
             for (final s in dati.conti)
               if (s.conto.id != _contoId)
                 DropdownMenuItem(value: s.conto.id, child: Text(s.conto.nome)),
           ],
-          validator: (v) => v == null ? 'Scegli il conto di arrivo' : null,
+          validator: (v) => v == null ? context.l.scegliContoArrivo : null,
           onChanged: (v) => setState(() => _versoContoId = v),
         ),
       ],
@@ -390,10 +396,13 @@ class _ModuloRicorrenzaState extends State<ModuloRicorrenza> {
         key: const Key('frequenza'),
         initialValue: _frequenza,
         isExpanded: true,
-        decoration: const InputDecoration(labelText: 'Si ripete'),
+        decoration: InputDecoration(labelText: context.l.ricSiRipete),
         items: [
           for (final f in Frequenza.values)
-            DropdownMenuItem(value: f, child: Text(nomeFrequenza(f))),
+            DropdownMenuItem(
+              value: f,
+              child: Text(nomeFrequenza(context.l, f)),
+            ),
         ],
         onChanged: (v) => setState(() => _frequenza = v!),
       ),
@@ -409,7 +418,9 @@ class _ModuloRicorrenzaState extends State<ModuloRicorrenza> {
               },
               child: InputDecorator(
                 decoration: InputDecoration(
-                  labelText: _r == null ? 'Prima volta' : 'Prossima volta',
+                  labelText: _r == null
+                      ? context.l.ricPrimaVolta
+                      : context.l.ricProssimaVolta,
                 ),
                 child: Text(dataCompleta(_prossima)),
               ),
@@ -419,7 +430,7 @@ class _ModuloRicorrenzaState extends State<ModuloRicorrenza> {
           Expanded(
             child: FormField<DateTime?>(
               validator: (_) => _fine != null && _fine!.isBefore(_prossima)
-                  ? 'Prima della prossima volta'
+                  ? context.l.ricPrimaDellaProssima
                   : null,
               builder: (campo) => InkWell(
                 onTap: () async {
@@ -428,18 +439,20 @@ class _ModuloRicorrenzaState extends State<ModuloRicorrenza> {
                 },
                 child: InputDecorator(
                   decoration: InputDecoration(
-                    labelText: 'Fino al',
+                    labelText: context.l.ricFinoAlCampo,
                     errorText: campo.errorText,
                     suffixIcon: _fine == null
                         ? null
                         : IconButton(
-                            tooltip: 'Senza fine',
+                            tooltip: context.l.ricSenzaFine,
                             icon: const Icon(Icons.close, size: 18),
                             onPressed: () => setState(() => _fine = null),
                           ),
                   ),
                   child: Text(
-                    _fine == null ? 'Senza fine' : dataCompleta(_fine!),
+                    _fine == null
+                        ? context.l.ricSenzaFine
+                        : dataCompleta(_fine!),
                   ),
                 ),
               ),
@@ -459,11 +472,9 @@ class _ModuloRicorrenzaState extends State<ModuloRicorrenza> {
             if (v) _automaticaPrima = _automatica;
             _automatica = v ? true : _automaticaPrima;
           }),
-          title: Text('Importo = quello della banca', style: stile(peso: 500)),
+          title: Text(context.l.ricImportoComeBanca, style: stile(peso: 500)),
           subtitle: Text(
-            'Quando la banca porta il movimento dello stesso conto, entro '
-            '$giorniAbbinamento giorni dalla scadenza, la transazione prende '
-            'il suo importo reale. Se non arriva, resta da confermare.',
+            context.l.ricImportoComeBancaSpiega(giorniAbbinamento),
             style: stile(dimensione: 12, colore: Colori.testoTenue),
           ),
         ),
@@ -475,34 +486,25 @@ class _ModuloRicorrenzaState extends State<ModuloRicorrenza> {
       const SizedBox(height: 6),
       Text(
         _daBanca && _variabile
-            ? 'Alla data prevista non entra nulla finché la banca non porta '
-                  'il movimento: se non arriva, la volta compare tra quelle da '
-                  'confermare.'
+            ? context.l.ricEsitoDaBanca
             : _automatica && _variabile
-            ? 'Alla data prevista entra da sola nel registro senza importo, '
-                  'come promemoria. Se l\'app resta chiusa per qualche giorno, '
-                  'all\'apertura inserisce anche le volte arretrate.'
+            ? context.l.ricEsitoAutomaticaVariabile
             : _automatica
-            ? 'Alla data prevista la transazione entra da sola nel registro. '
-                  'Se l\'app resta chiusa per qualche giorno, all\'apertura '
-                  'inserisce anche le volte arretrate, ognuna con la sua data.'
-            : 'Alla data prevista la transazione compare tra quelle da '
-                  'confermare; entra nel registro quando la confermi. Se '
-                  'l\'app resta chiusa per qualche giorno, all\'apertura '
-                  'propone anche le volte arretrate, ognuna con la sua data.',
+            ? context.l.ricEsitoAutomatica
+            : context.l.ricEsitoDaConfermare,
         style: stile(dimensione: 12, colore: Colori.testoTenue),
       ),
       spazio,
       TextFormField(
         controller: _nota,
-        decoration: const InputDecoration(labelText: 'Nota (facoltativa)'),
+        decoration: InputDecoration(labelText: context.l.notaFacoltativa),
       ),
       const SizedBox(height: 24),
       SizedBox(
         height: 52,
         child: FilledButton(
           onPressed: _salvataggio ? null : () => _salva(db),
-          child: const Text('Salva ricorrente'),
+          child: Text(context.l.ricSalva),
         ),
       ),
     ];

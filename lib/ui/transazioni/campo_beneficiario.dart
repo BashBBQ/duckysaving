@@ -47,7 +47,7 @@ extension _CampoBeneficiario on _ModuloTransazioneState {
         key: const Key('beneficiario'),
         controller: controller,
         focusNode: fuoco,
-        decoration: const InputDecoration(labelText: 'Beneficiario'),
+        decoration: InputDecoration(labelText: context.l.beneficiario),
         onEditingComplete: () {},
         // Primo Invio: sceglie il suggerimento evidenziato, se c'è, oppure
         // conferma il nome; solo il secondo Invio salva.

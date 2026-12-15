@@ -12,6 +12,7 @@ import '../../core/mese.dart';
 import '../../core/ricorrenza.dart';
 import '../../dati/database.dart';
 import '../../importa/tabella.dart';
+import '../../l10n/app_localizations.dart';
 import '../dialoghi.dart' show nomeTipoConto;
 import '../formati.dart';
 import '../ricorrenti/modulo_ricorrenza.dart' show nomeFrequenza;
@@ -25,13 +26,16 @@ String dataIso(DateTime d) =>
 /// Sostituisce i beneficiari con «Beneficiario 1», «Beneficiario 2»…,
 /// sempre lo stesso numero per lo stesso nome (maiuscole a parte).
 class _Anonimi {
+  _Anonimi(this.l);
+
+  final AppLocalizations l;
   final _codici = <String, String>{};
 
   String beneficiario(String nome) {
     if (nome.trim().isEmpty) return '';
     return _codici.putIfAbsent(
       nome.trim().toLowerCase(),
-      () => 'Beneficiario ${_codici.length + 1}',
+      () => l.xlBeneficiarioN(_codici.length + 1),
     );
   }
 }
@@ -41,7 +45,8 @@ class _Anonimi {
 /// Con [anonimo] i beneficiari diventano «Beneficiario N» e le note si
 /// tolgono; conti e categorie restano.
 Future<Uint8List> esportaTuttoInExcel(
-  DatabaseDuckySaving db, {
+  DatabaseDuckySaving db,
+  AppLocalizations l, {
   required String nomeBudget,
   DateTime? da,
   DateTime? a,
@@ -49,7 +54,7 @@ Future<Uint8List> esportaTuttoInExcel(
   DateTime? adesso,
 }) async {
   final ora = adesso ?? DateTime.now();
-  final anonimi = _Anonimi();
+  final anonimi = _Anonimi(l);
   String beneficiario(String nome) =>
       anonimo ? anonimi.beneficiario(nome) : nome;
   String nota(String? n) => anonimo ? '' : (n ?? '');
@@ -76,20 +81,20 @@ Future<Uint8List> esportaTuttoInExcel(
   ]..sort((x, y) => x.transazione.data.compareTo(y.transazione.data));
   final transazioni = <List<Object>>[
     [
-      'Data',
-      'Conto',
-      'Beneficiario',
-      'Categoria',
-      'Gruppo',
-      'Nota',
-      'Entrata',
-      'Uscita',
-      'Stato',
+      l.data,
+      l.conto,
+      l.beneficiario,
+      l.categoria,
+      l.gruppo,
+      l.nota,
+      l.tipoEntrata,
+      l.tipoUscita,
+      l.stato,
     ],
     for (final r in registro.expand((r) => r.perCategoria()))
       () {
         final t = r.transazione;
-        final testi = testiRiga(r);
+        final testi = testiRiga(l, r);
         return <Object>[
           DataCella(t.data.toLocal(), iso: true),
           r.conto,
@@ -101,7 +106,7 @@ Future<Uint8List> esportaTuttoInExcel(
           nota(t.nota),
           if (t.importo > 0) ImportoCella(t.importo) else '',
           if (t.importo < 0) ImportoCella(-t.importo) else '',
-          t.riconciliata ? 'Riconciliata' : 'Da riconciliare',
+          t.riconciliata ? l.riconciliata : l.daRiconciliare,
         ];
       }(),
   ];
@@ -127,7 +132,14 @@ Future<Uint8List> esportaTuttoInExcel(
   primoMese ??= ultimoMese;
   final ordinate = await db.categorieOrdinate();
   final budget = <List<Object>>[
-    ['Mese', 'Gruppo', 'Categoria', 'Assegnato', 'Speso', 'Disponibile'],
+    [
+      l.xlMese,
+      l.gruppo,
+      l.categoria,
+      l.colAssegnato,
+      l.colSpeso,
+      l.colDisponibile,
+    ],
   ];
   for (var m = primoMese; m <= ultimoMese; m = m.successivo) {
     final riepilogo = await db.budgetDelMese(m);
@@ -147,7 +159,7 @@ Future<Uint8List> esportaTuttoInExcel(
     budget.add([
       nome,
       '',
-      'Da assegnare',
+      l.daAssegnare,
       '',
       '',
       ImportoCella(riepilogo.daAssegnare),
@@ -156,7 +168,7 @@ Future<Uint8List> esportaTuttoInExcel(
 
   // Conti: aperti nell'ordine scelto, poi i chiusi.
   final conti = <List<Object>>[
-    ['Conto', 'Tipo', 'Budget', 'Stato', 'Saldo'],
+    [l.conto, l.tipo, l.sezioneBudget, l.stato, l.saldo],
     for (final (chiuso, elenco) in [
       (false, await db.saldiConti()),
       (true, await db.saldiConti(chiusi: true)),
@@ -164,9 +176,9 @@ Future<Uint8List> esportaTuttoInExcel(
       for (final s in elenco)
         [
           s.conto.nome,
-          nomeTipoConto(s.conto.tipo),
-          s.conto.fuoriBudget ? 'Fuori budget' : 'Nel budget',
-          chiuso ? 'Chiuso' : 'Aperto',
+          nomeTipoConto(l, s.conto.tipo),
+          s.conto.fuoriBudget ? l.fuoriBudget : l.xlNelBudget,
+          chiuso ? l.xlChiuso : l.xlAperto,
           ImportoCella(s.saldo),
         ],
   ];
@@ -176,13 +188,13 @@ Future<Uint8List> esportaTuttoInExcel(
     ..sort((x, y) => x.ordine.compareTo(y.ordine));
   final categorie = <List<Object>>[
     [
-      'Gruppo',
-      'Categoria',
-      'Obiettivo',
-      'Scadenza obiettivo',
-      'Sforamento',
-      'Spesa fissa',
-      'Nascosta',
+      l.gruppo,
+      l.categoria,
+      l.xlObiettivo,
+      l.xlScadenzaObiettivo,
+      l.xlSforamento,
+      l.spesaFissa,
+      l.xlNascosta,
     ],
     for (final g in ordineGruppi)
       for (final c
@@ -197,41 +209,41 @@ Future<Uint8List> esportaTuttoInExcel(
           else
             '',
           c.sforamento == GestioneSforamento.categoria
-              ? 'Sulla categoria del mese dopo'
-              : 'Su Da assegnare del mese dopo',
-          c.spesaFissa ? 'Sì' : 'No',
-          c.nascosta ? 'Sì' : 'No',
+              ? l.xlSforaCategoria
+              : l.xlSforaDaAssegnare,
+          c.spesaFissa ? l.xlSi : l.xlNo,
+          c.nascosta ? l.xlSi : l.xlNo,
         ],
   ];
 
   // Ricorrenti.
   final ricorrenti = <List<Object>>[
     [
-      'Tipo',
-      'Beneficiario',
-      'Conto',
-      'Verso conto',
-      'Categoria',
-      'Frequenza',
-      'Importo',
-      'Inizio',
-      'Fine',
-      'Prossima',
-      'Inserisci da sola',
-      'Nota',
+      l.tipo,
+      l.beneficiario,
+      l.conto,
+      l.xlVersoConto,
+      l.categoria,
+      l.xlFrequenza,
+      l.importo,
+      l.xlInizio,
+      l.xlFine,
+      l.xlProssima,
+      l.xlInserisciDaSola,
+      l.nota,
     ],
     for (final r in await db.elencoRicorrenze())
       [
         switch (r.ricorrenza.tipo) {
-          TipoMovimento.uscita => 'Uscita',
-          TipoMovimento.entrata => 'Entrata',
-          TipoMovimento.trasferimento => 'Trasferimento',
+          TipoMovimento.uscita => l.tipoUscita,
+          TipoMovimento.entrata => l.tipoEntrata,
+          TipoMovimento.trasferimento => l.tipoTrasferimento,
         },
         beneficiario(r.ricorrenza.beneficiario ?? ''),
         r.conto,
         r.versoConto ?? '',
         r.categoria ?? '',
-        nomeFrequenza(r.ricorrenza.frequenza),
+        nomeFrequenza(l, r.ricorrenza.frequenza),
         ImportoCella(r.ricorrenza.importo),
         DataCella(r.ricorrenza.inizio.toLocal(), iso: true),
         if (r.ricorrenza.fine case final f?)
@@ -239,65 +251,57 @@ Future<Uint8List> esportaTuttoInExcel(
         else
           '',
         if (r.prossima case final p?) DataCella(p.toLocal(), iso: true) else '',
-        r.ricorrenza.automatica ? 'Sì' : 'No',
+        r.ricorrenza.automatica ? l.xlSi : l.xlNo,
         nota(r.ricorrenza.nota),
       ],
   ];
 
   final info = <List<Object>>[
-    ['Voce', 'Valore'],
-    ['Budget', nomeBudget],
+    [l.xlVoce, l.xlValore],
+    [l.sezioneBudget, nomeBudget],
     [
-      'Esportato il',
+      l.xlEsportatoIl,
       '${dataIso(ora)} ${dueCifre(ora.hour)}:${dueCifre(ora.minute)}',
     ],
     [
-      'Periodo',
+      l.xlPeriodo,
       da == null && a == null
-          ? 'Tutto'
-          : '${da == null ? 'dall\'inizio' : dataIso(da)} – '
+          ? l.xlTutto
+          : '${da == null ? l.xlDallInizio : dataIso(da)} – '
                 '${a == null ? dataIso(ora) : dataIso(a)}',
     ],
-    ['Beneficiari e note anonimizzati', anonimo ? 'Sì' : 'No'],
-    [
-      'Importi',
-      'In euro con due decimali; entrate e uscite in colonne separate, '
-          'sempre positive. Date nel formato aaaa-mm-gg.',
-    ],
-    [
-      'Budget per mese',
-      'Una riga per categoria e mese (aaaa-mm), più «Da assegnare» del mese.',
-    ],
-    ['Transazioni', '${registro.length}'],
+    [l.xlAnonimizzati, anonimo ? l.xlSi : l.xlNo],
+    [l.xlImporti, l.xlImportiNota],
+    [l.xlFoglioBudgetPerMese, l.xlBudgetPerMeseNota],
+    [l.sezioneTransazioni, '${registro.length}'],
   ];
 
   return scriviXlsx([
     (
-      nome: 'Transazioni',
+      nome: l.sezioneTransazioni,
       righe: transazioni,
       larghezze: const [12, 20, 28, 26, 22, 30, 12, 12, 16],
     ),
     (
-      nome: 'Budget per mese',
+      nome: l.xlFoglioBudgetPerMese,
       righe: budget,
       larghezze: const [10, 22, 26, 14, 14, 14],
     ),
-    (nome: 'Conti', righe: conti, larghezze: const [24, 18, 14, 10, 14]),
+    (nome: l.schedaConti, righe: conti, larghezze: const [24, 18, 14, 10, 14]),
     (
-      nome: 'Categorie',
+      nome: l.xlFoglioCategorie,
       righe: categorie,
       larghezze: const [22, 26, 12, 18, 30, 12, 10],
     ),
     (
-      nome: 'Ricorrenti',
+      nome: l.sezioneRicorrenti,
       righe: ricorrenti,
       larghezze: const [14, 26, 20, 20, 24, 22, 12, 12, 12, 12, 16, 30],
     ),
-    (nome: 'Info', righe: info, larghezze: const [32, 70]),
+    (nome: l.xlFoglioInfo, righe: info, larghezze: const [32, 70]),
   ]);
 }
 
 /// Nome proposto per il file.
-String nomeFileTutto(String? budget, DateTime oggi) =>
-    'DuckySaving${budget == null ? '' : ' - $budget'} - tutto - '
-    '${dataIso(oggi)}.xlsx';
+String nomeFileTutto(AppLocalizations l, String? budget, DateTime oggi) =>
+    l.xlFileTutto(budget == null ? '' : ' - $budget', dataIso(oggi));

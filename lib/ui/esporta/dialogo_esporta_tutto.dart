@@ -6,6 +6,7 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/contesto.dart';
 import '../formati.dart';
 import '../stato_app.dart';
 import '../tema.dart';
@@ -15,7 +16,7 @@ import 'esporta_tutto.dart';
 /// Apre la finestra. [salva] si sostituisce nei test.
 Future<void> mostraEsportaTutto(
   BuildContext context, {
-  Future<bool> Function(Uint8List byte, String nome) salva = salvaEsportazione,
+  Future<bool> Function(Uint8List byte, String nome)? salva,
 }) => showDialog<void>(
   context: context,
   builder: (_) => _EsportaTutto(salva: salva),
@@ -24,7 +25,7 @@ Future<void> mostraEsportaTutto(
 class _EsportaTutto extends StatefulWidget {
   const _EsportaTutto({required this.salva});
 
-  final Future<bool> Function(Uint8List byte, String nome) salva;
+  final Future<bool> Function(Uint8List byte, String nome)? salva;
 
   @override
   State<_EsportaTutto> createState() => _EsportaTuttoState();
@@ -70,6 +71,7 @@ class _EsportaTuttoState extends State<_EsportaTutto> {
     final stato = StatoApp.leggi(context);
     final messaggi = ScaffoldMessenger.of(context);
     final navigatore = Navigator.of(context);
+    final l = context.l;
     setState(() {
       _inCorso = true;
       _errore = null;
@@ -77,28 +79,28 @@ class _EsportaTuttoState extends State<_EsportaTutto> {
     try {
       final byte = await esportaTuttoInExcel(
         stato.db,
+        l,
         nomeBudget: stato.budget?.nome ?? 'DuckySaving',
         da: _tutto ? null : _da,
         a: _tutto ? null : _a,
         anonimo: _anonimo,
       );
-      final salvato = await widget.salva(
-        byte,
-        nomeFileTutto(stato.budget?.nome, DateTime.now()),
-      );
+      final salvato =
+          await (widget.salva ?? (b, n) => salvaEsportazione(l, b, n))(
+            byte,
+            nomeFileTutto(l, stato.budget?.nome, DateTime.now()),
+          );
       if (!salvato) {
         if (mounted) setState(() => _inCorso = false);
         return;
       }
       navigatore.pop();
-      messaggi.showSnackBar(
-        const SnackBar(content: Text('Budget esportato in Excel.')),
-      );
+      messaggi.showSnackBar(SnackBar(content: Text(l.xlBudgetEsportato)));
     } catch (e) {
       if (mounted) {
         setState(() {
           _inCorso = false;
-          _errore = 'Esportazione non riuscita: $e';
+          _errore = l.xlNonRiuscita('$e');
         });
       }
     }
@@ -118,7 +120,7 @@ class _EsportaTuttoState extends State<_EsportaTutto> {
   Widget build(BuildContext context) {
     return AlertDialog(
       title: Text(
-        'Esporta in Excel',
+        context.l.esportaExcel,
         style: stile(dimensione: 20, peso: 700, titolo: true),
       ),
       content: SizedBox(
@@ -128,27 +130,24 @@ class _EsportaTuttoState extends State<_EsportaTutto> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Tutto il budget in un file .xlsx: transazioni, budget per '
-              'mese, conti, categorie, ricorrenti e informazioni. Importi in '
-              'euro con due decimali, date aaaa-mm-gg. Il file resta sul '
-              'dispositivo, nella cartella che scegli.',
+              context.l.xlSpiegazione,
               style: stile(dimensione: 13, colore: Colori.testoTenue),
             ),
             const SizedBox(height: 16),
-            Text('Periodo', style: stile(peso: 600)),
+            Text(context.l.xlPeriodo, style: stile(peso: 600)),
             RadioGroup<bool>(
               groupValue: _tutto,
               onChanged: (v) => setState(() => _tutto = v!),
-              child: const Column(
+              child: Column(
                 children: [
                   RadioListTile(
                     value: true,
-                    title: Text('Tutto'),
+                    title: Text(context.l.xlTutto),
                     contentPadding: EdgeInsets.zero,
                   ),
                   RadioListTile(
                     value: false,
-                    title: Text('Da una data a un\'altra'),
+                    title: Text(context.l.xlDaUnaData),
                     contentPadding: EdgeInsets.zero,
                   ),
                 ],
@@ -156,9 +155,9 @@ class _EsportaTuttoState extends State<_EsportaTutto> {
             ),
             Row(
               children: [
-                _data('Dal', _da, true),
+                _data(context.l.xlDal, _da, true),
                 const SizedBox(width: 12),
-                _data('Al', _a, false),
+                _data(context.l.xlAl, _a, false),
               ],
             ),
             const SizedBox(height: 8),
@@ -168,11 +167,8 @@ class _EsportaTuttoState extends State<_EsportaTutto> {
               onChanged: (v) => setState(() => _anonimo = v!),
               contentPadding: EdgeInsets.zero,
               controlAffinity: ListTileControlAffinity.leading,
-              title: const Text('Anonimizza beneficiari e note'),
-              subtitle: const Text(
-                'I beneficiari diventano «Beneficiario 1», «Beneficiario 2»…; '
-                'le note si tolgono. Conti e categorie restano.',
-              ),
+              title: Text(context.l.xlAnonimizza),
+              subtitle: Text(context.l.xlAnonimizzaNota),
             ),
             if (_errore != null)
               Text(_errore!, style: stile(colore: coloriDisponibile(-1).testo)),
@@ -182,11 +178,11 @@ class _EsportaTuttoState extends State<_EsportaTutto> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Annulla'),
+          child: Text(context.l.annulla),
         ),
         FilledButton(
           onPressed: _inCorso ? null : _esporta,
-          child: Text(_inCorso ? 'Esporto…' : 'Esporta'),
+          child: Text(_inCorso ? context.l.xlEsporto : context.l.xlEsporta),
         ),
       ],
     );

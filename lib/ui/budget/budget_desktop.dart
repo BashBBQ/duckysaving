@@ -27,10 +27,10 @@ class _RigaTotaliMese extends StatelessWidget {
       runSpacing: 8,
       children: [
         if (conNomeMese) Text(titoloMese(r.mese), style: stile(peso: 600)),
-        voce('Assegnato nel mese', r.totaleAssegnato),
-        voce('Speso nel mese', r.totaleSpeso),
+        voce(context.l.totaleAssegnatoMese, r.totaleAssegnato),
+        voce(context.l.totaleSpesoMese, r.totaleSpeso),
         SpesePreviste(mese: r.mese),
-        voce('Disponibile nelle categorie', r.totaleDisponibile),
+        voce(context.l.totaleDisponibileCategorie, r.totaleDisponibile),
       ],
     );
   }
@@ -174,7 +174,7 @@ class _BudgetDesktopState extends State<_BudgetDesktop> {
                         onPressed: () =>
                             mostraNuovaCategoria(context, dati.gruppi),
                         icon: const Icon(Icons.add, size: 18),
-                        label: const Text('Nuova categoria'),
+                        label: Text(context.l.nuovaCategoria),
                       ),
                       if (dati.nascoste.isNotEmpty)
                         TextButton.icon(
@@ -188,8 +188,13 @@ class _BudgetDesktopState extends State<_BudgetDesktop> {
                             size: 18,
                           ),
                           label: Text(
-                            '${nascosteAperte ? 'Nascondi' : 'Mostra'} categorie '
-                            'nascoste (${dati.nascoste.length})',
+                            nascosteAperte
+                                ? context.l.nascondiCategorieNascoste(
+                                    dati.nascoste.length,
+                                  )
+                                : context.l.mostraCategorieNascoste(
+                                    dati.nascoste.length,
+                                  ),
                           ),
                         ),
                     ],
@@ -245,13 +250,16 @@ class _TotaleTelefono extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: Row(
         children: [
-          Text('TOTALE', style: stile(dimensione: 13, peso: 700)),
+          Text(
+            context.l.totale.toUpperCase(),
+            style: stile(dimensione: 13, peso: 700),
+          ),
           const SizedBox(width: 8),
-          colonna('Assegnato', _campiTotale[0]),
+          colonna(context.l.colAssegnato, _campiTotale[0]),
           const SizedBox(width: 8),
-          colonna('Speso', _campiTotale[1]),
+          colonna(context.l.colSpeso, _campiTotale[1]),
           const SizedBox(width: 8),
-          colonna('Disponibile', _campiTotale[2]),
+          colonna(context.l.colDisponibile, _campiTotale[2]),
         ],
       ),
     );
@@ -337,10 +345,13 @@ class _SceltaMesi extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('Mesi', style: stile(peso: 600, colore: Colori.testoTenue)),
+        Text(
+          context.l.mesiEtichetta,
+          style: stile(peso: 600, colore: Colori.testoTenue),
+        ),
         const SizedBox(width: 8),
         Tooltip(
-          message: 'Mesi affiancati',
+          message: context.l.mesiAffiancati,
           child: SegmentedButton<int>(
             showSelectedIcon: false,
             style: SegmentedButton.styleFrom(
@@ -390,7 +401,9 @@ class _RiquadroDaAssegnare extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  daAssegnare < 0 ? 'Assegnato in eccesso' : 'Da assegnare',
+                  daAssegnare < 0
+                      ? context.l.assegnatoInEccesso
+                      : context.l.daAssegnare,
                   style: stile(
                     dimensione: 12,
                     peso: 500,
@@ -423,7 +436,7 @@ class _RiquadroDaAssegnare extends StatelessWidget {
             onPressed: dati.tutte.isEmpty
                 ? null
                 : () => mostraAssegna(context, dati.riepilogo, dati.tutte),
-            child: const Text('Assegna'),
+            child: Text(context.l.assegnaTitolo),
           ),
           if (dati.tutte.isNotEmpty)
             MenuRiempi(

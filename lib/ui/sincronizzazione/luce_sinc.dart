@@ -4,17 +4,24 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../dati/sincronizzazione.dart';
+import '../../l10n/app_localizations.dart';
+import '../../l10n/contesto.dart';
 import '../stato_app.dart';
 import 'schermata_sincronizzazione.dart';
 
 enum LuceSinc {
-  aggiornato(Color(0xFF2E9E5B), 'aggiornato'),
-  inAttesa(Color(0xFFE5A100), 'in attesa di caricare o scaricare'),
-  errore(Color(0xFFD64525), 'errore');
+  aggiornato(Color(0xFF2E9E5B)),
+  inAttesa(Color(0xFFE5A100)),
+  errore(Color(0xFFD64525));
 
-  const LuceSinc(this.colore, this.descrizione);
+  const LuceSinc(this.colore);
   final Color colore;
-  final String descrizione;
+
+  String descrizione(AppLocalizations l) => switch (this) {
+    aggiornato => l.sncLuceAggiornato,
+    inAttesa => l.sncLuceInAttesa,
+    errore => l.sncLuceErrore,
+  };
 }
 
 /// Rossa se l'ultimo giro è fallito; gialla finché non è finito il primo
@@ -39,7 +46,7 @@ class LuceSincronizzazione extends StatelessWidget {
       builder: (context, _) {
         final luce = luceDi(sinc.stato);
         return Tooltip(
-          message: 'Sincronizzazione: ${luce.descrizione}',
+          message: context.l.sncTooltipLuce(luce.descrizione(context.l)),
           child: InkWell(
             customBorder: const CircleBorder(),
             onTap: () => _apri(context),

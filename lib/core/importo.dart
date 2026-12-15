@@ -5,12 +5,16 @@
 /// le entrate positive.
 library;
 
+import 'lingua.dart';
+
 /// Segno meno tipografico usato nei mockup (U+2212).
 const String segnoMeno = '−';
 
-/// Formatta [centesimi] all'italiana: punto per le migliaia, virgola per i
-/// decimali, segno meno tipografico per i negativi. Esempio: -31240 diventa
-/// "−312,40".
+/// Formatta [centesimi] nella lingua corrente. In italiano punto per le
+/// migliaia, virgola per i decimali e «€» dopo la cifra; in inglese virgola
+/// per le migliaia, punto per i decimali e «€» prima. Il segno meno è
+/// tipografico per i negativi. Esempio: -31240 diventa "−312,40" (in inglese
+/// "−312.40").
 String formattaImporto(int centesimi, {bool conValuta = false}) {
   final negativo = centesimi < 0;
   // Si lavora sul valore assoluto come stringa per non andare in overflow con
@@ -19,21 +23,27 @@ String formattaImporto(int centesimi, {bool conValuta = false}) {
   final interi = cifre.substring(0, cifre.length - 2);
   final decimali = cifre.substring(cifre.length - 2);
 
+  final inglese = Lingua.inglese;
   final buffer = StringBuffer();
   for (var i = 0; i < interi.length; i++) {
-    if (i > 0 && (interi.length - i) % 3 == 0) buffer.write('.');
+    if (i > 0 && (interi.length - i) % 3 == 0) {
+      buffer.write(inglese ? ',' : '.');
+    }
     buffer.write(interi[i]);
   }
 
-  final testo = '${negativo ? segnoMeno : ''}$buffer,$decimali';
-  return conValuta ? '$testo €' : testo;
+  final segno = negativo ? segnoMeno : '';
+  final numero = '$buffer${inglese ? '.' : ','}$decimali';
+  if (!conValuta) return '$segno$numero';
+  return inglese ? '$segno€$numero' : '$segno$numero €';
 }
 
 /// Come [formattaImporto], ma senza i decimali quando sono zero: "6.200",
 /// "1.350,50". Serve nei testi brevi, come gli obiettivi.
 String formattaImportoBreve(int centesimi) {
   final testo = formattaImporto(centesimi);
-  return testo.endsWith(',00') ? testo.substring(0, testo.length - 3) : testo;
+  final zeri = Lingua.inglese ? '.00' : ',00';
+  return testo.endsWith(zeri) ? testo.substring(0, testo.length - 3) : testo;
 }
 
 /// Euro interi arrotondati (a metà lontano da zero), per gli spazi stretti:
@@ -53,12 +63,16 @@ class ImportoNonValido implements Exception {
   String toString() => 'Importo non valido: "$testo"';
 }
 
-/// Legge un importo scritto all'italiana e restituisce i centesimi.
+/// Legge un importo scritto all'italiana o all'inglese e restituisce i
+/// centesimi.
 ///
-/// Accetta "2.806,37", "2806,37", "−312,40", "-312.40 €", "85", "0,5".
-/// Se compare un solo separatore seguito da una o due cifre viene preso come
-/// separatore decimale, sia esso punto o virgola; altrimenti i punti sono
-/// separatori delle migliaia. Non passa mai per un `double`.
+/// Accetta "2.806,37", "2806,37", "2,806.37", "−312,40", "-312.40 €",
+/// "€12.50", "85", "0,5". Se compaiono sia punti sia virgole, l'ultimo
+/// separatore è quello dei decimali. Se compare un solo separatore seguito da
+/// una o due cifre viene preso come separatore decimale, sia esso punto o
+/// virgola; altrimenti i punti sono separatori delle migliaia (e, scrivendo in
+/// inglese, anche una sola virgola seguita da tre cifre). Non passa mai per un
+/// `double`.
 int analizzaImporto(String testo) {
   var t = testo
       .replaceAll('€', '')
@@ -78,7 +92,23 @@ int analizzaImporto(String testo) {
   String interi;
   var decimali = '';
   final virgola = t.lastIndexOf(',');
-  if (virgola >= 0) {
+  final puntoUltimo = t.lastIndexOf('.');
+  final migliaia = RegExp(r'^\d{1,3}(,\d{3})+$');
+  if (virgola >= 0 && puntoUltimo > virgola) {
+    // "2,806.37": virgole per le migliaia, punto per i decimali.
+    interi = t.substring(0, puntoUltimo);
+    if (!RegExp(r'^\d{1,3}(,\d{3})+$').hasMatch(interi)) {
+      throw ImportoNonValido(testo);
+    }
+    interi = interi.replaceAll(',', '');
+    decimali = t.substring(puntoUltimo + 1);
+  } else if (virgola >= 0 &&
+      migliaia.hasMatch(t) &&
+      (t.indexOf(',') != virgola || Lingua.inglese)) {
+    // "1,234,567", oppure in inglese una sola virgola seguita da tre cifre
+    // ("1,234"): sono le migliaia.
+    interi = t.replaceAll(',', '');
+  } else if (virgola >= 0) {
     interi = t.substring(0, virgola).replaceAll('.', '');
     decimali = t.substring(virgola + 1);
   } else {

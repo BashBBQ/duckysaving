@@ -2,6 +2,7 @@
 library;
 
 import 'database.dart';
+import 'nomi_esempio.dart';
 
 const strutturaIniziale = {
   'Spese fisse': ['Affitto', 'Bollette', 'Internet e telefono', 'Abbonamenti'],
@@ -20,11 +21,14 @@ Future<void> creaStrutturaIniziale(DatabaseDuckySaving db) {
     var ordineCategoria = 0;
     for (final MapEntry(key: gruppo, value: categorie)
         in strutturaIniziale.entries) {
-      final gruppoId = await db.creaGruppo(gruppo, ordine: ordineGruppo++);
+      final gruppoId = await db.creaGruppo(
+        nomeEsempio(gruppo),
+        ordine: ordineGruppo++,
+      );
       for (final nome in categorie) {
         await db.creaCategoria(
           gruppoId,
-          nome,
+          nomeEsempio(nome),
           ordine: ordineCategoria++,
           spesaFissa: gruppo == 'Spese fisse',
         );

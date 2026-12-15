@@ -11,16 +11,17 @@ class _DaCategorizzare extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Da categorizzare',
+            context.l.bnDaCategorizzare,
             style: stile(dimensione: 18, peso: 700, titolo: true),
           ),
           const SizedBox(height: 8),
-          if (righe.isEmpty)
-            const Text('Nessuna uscita dalla banca senza categoria.'),
+          if (righe.isEmpty) Text(context.l.bnNessunaUscitaSenza),
           for (final t in righe.take(50))
             ListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text(t.beneficiario ?? t.nota ?? 'Senza beneficiario'),
+              title: Text(
+                t.beneficiario ?? t.nota ?? context.l.bnSenzaBeneficiario,
+              ),
               subtitle: Text(
                 '${dataCompleta(t.data)}${t.nota != null && t.beneficiario != null ? ' · ${t.nota}' : ''}',
                 maxLines: 1,
@@ -49,7 +50,7 @@ Future<void> _mostraCategorizza(BuildContext context, Transazione t) async {
     context: context,
     builder: (context) => StatefulBuilder(
       builder: (context, aggiorna) => AlertDialog(
-        title: Text(t.beneficiario ?? 'Categoria'),
+        title: Text(t.beneficiario ?? context.l.categoria),
         content: SizedBox(
           width: 480,
           child: Column(
@@ -58,7 +59,7 @@ Future<void> _mostraCategorizza(BuildContext context, Transazione t) async {
               DropdownButtonFormField<String>(
                 initialValue: scelta,
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Categoria'),
+                decoration: InputDecoration(labelText: context.l.categoria),
                 items: [
                   for (final (g, c) in categorie)
                     DropdownMenuItem(
@@ -73,7 +74,7 @@ Future<void> _mostraCategorizza(BuildContext context, Transazione t) async {
                 contentPadding: EdgeInsets.zero,
                 value: conRegola,
                 onChanged: (v) => aggiorna(() => conRegola = v ?? false),
-                title: const Text('Usala sempre quando il testo contiene:'),
+                title: Text(context.l.bnUsalaSempre),
               ),
               TextField(controller: regola, enabled: conRegola),
             ],
@@ -82,13 +83,13 @@ Future<void> _mostraCategorizza(BuildContext context, Transazione t) async {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Annulla'),
+            child: Text(context.l.annulla),
           ),
           FilledButton(
             onPressed: scelta == null
                 ? null
                 : () => Navigator.pop(context, true),
-            child: const Text('Salva'),
+            child: Text(context.l.salva),
           ),
         ],
       ),
@@ -122,23 +123,22 @@ class _Regole extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Regole beneficiario → categoria',
+              context.l.bnRegoleTitolo,
               style: stile(dimensione: 18, peso: 700, titolo: true),
             ),
             const SizedBox(height: 4),
             Text(
-              'Senza regola si usa l\'ultima categoria data allo stesso '
-              'beneficiario.',
+              context.l.bnRegoleSpiega,
               style: stile(dimensione: 13, colore: Colori.testoTenue),
             ),
             const SizedBox(height: 8),
-            if (regole.isEmpty) const Text('Nessuna regola.'),
+            if (regole.isEmpty) Text(context.l.bnNessunaRegola),
             for (final r in regole)
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text('«${r.testo}» → ${nomi[r.categoriaId] ?? '?'}'),
                 trailing: IconButton(
-                  tooltip: 'Elimina la regola',
+                  tooltip: context.l.bnEliminaRegola,
                   icon: const Icon(Icons.delete_outline),
                   onPressed: () =>
                       StatoApp.leggi(context).db

@@ -21,6 +21,7 @@ import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
 import 'package:path_provider/path_provider.dart';
 
 import '../banche/portachiavi.dart';
+import '../l10n/contesto.dart';
 import 'cartelle_budget.dart';
 import 'sincronizzazione.dart';
 
@@ -115,13 +116,13 @@ Future<RispostaHttp> inviaHttpReale(
     );
     return RispostaHttp(risposta.statusCode, byte, testata);
   } on SocketException {
-    throw ErroreDropbox('Dropbox non è raggiungibile: controlla la rete.');
+    throw ErroreDropbox(lCorrente.errDbxNonRaggiungibile);
   } on TimeoutException {
-    throw ErroreDropbox('Dropbox non risponde: riprova tra poco.');
+    throw ErroreDropbox(lCorrente.errDbxNonRisponde);
   } on HttpException {
-    throw ErroreDropbox('Connessione a Dropbox interrotta: riprova.');
+    throw ErroreDropbox(lCorrente.errDbxInterrotta);
   } on HandshakeException {
-    throw ErroreDropbox('Connessione a Dropbox non sicura: riprova.');
+    throw ErroreDropbox(lCorrente.errDbxNonSicura);
   } finally {
     client.close(force: true);
   }
@@ -174,14 +175,12 @@ class ConnessioneDropbox {
       ),
     );
     if (r.stato == 400 || r.stato == 401) {
-      throw ErroreDropbox(
-        'L\'accesso a Dropbox non è più valido: collega di nuovo Dropbox.',
-      );
+      throw ErroreDropbox(lCorrente.errDbxAccessoNonValido);
     }
     final j = _json(r);
     final token = j['access_token'];
     if (token is! String) {
-      throw ErroreDropbox('Risposta di Dropbox non valida.');
+      throw ErroreDropbox(lCorrente.errDbxRispostaNonValida);
     }
     _accesso = token;
     final secondi = (j['expires_in'] as int?) ?? 14400;
@@ -197,7 +196,7 @@ class ConnessioneDropbox {
     } catch (e) {
       debugPrint('Dropbox: risposta non in JSON (${r.stato}): $e');
     }
-    throw ErroreDropbox('Risposta di Dropbox non valida (${r.stato}).');
+    throw ErroreDropbox(lCorrente.errDbxRispostaNonValidaStato(r.stato));
   }
 
   /// Argomenti in un'intestazione HTTP: Dropbox vuole JSON in ASCII.
@@ -261,20 +260,15 @@ class ConnessioneDropbox {
 
   static ErroreDropbox _errore(RispostaHttp r) {
     if (r.stato == 401) {
-      return ErroreDropbox(
-        'L\'accesso a Dropbox non è più valido: collega di nuovo Dropbox.',
-      );
+      return ErroreDropbox(lCorrente.errDbxAccessoNonValido);
     }
     if (r.testo.contains('insufficient_space')) {
-      return ErroreDropbox('Lo spazio su Dropbox è finito.');
+      return ErroreDropbox(lCorrente.errDbxSpazio);
     }
     if (r.testo.contains('missing_scope')) {
-      return ErroreDropbox(
-        'All\'app Dropbox mancano dei permessi: attivali nella scheda '
-        '"Permissions" e collega di nuovo Dropbox.',
-      );
+      return ErroreDropbox(lCorrente.errDbxPermessi);
     }
-    return ErroreDropbox('Dropbox ha risposto con un errore (${r.stato}).');
+    return ErroreDropbox(lCorrente.errDbxErroreStato(r.stato));
   }
 
   /// Metadati di un file: `rev` e `size`; `null` se non c'è.
@@ -424,17 +418,11 @@ class ConnessioneDropbox {
       ),
     );
     if (r.stato != 200) {
-      throw ErroreDropbox(
-        'Dropbox non ha accettato il codice: controlla di averlo copiato '
-        'tutto e riprova (vale pochi minuti).',
-      );
+      throw ErroreDropbox(lCorrente.errDbxCodiceNonAccettato);
     }
     final token = _json(r)['refresh_token'];
     if (token is! String) {
-      throw ErroreDropbox(
-        'Dropbox non ha dato il permesso di restare collegati: nella scheda '
-        '"Permissions" dell\'app attiva i permessi e riprova.',
-      );
+      throw ErroreDropbox(lCorrente.errDbxNoRefresh);
     }
     return ConnessioneDropbox(
       chiaveApp: chiaveApp,
@@ -743,10 +731,7 @@ class DropboxSalvato {
 
   /// Come [corrente], ma con un errore comprensibile se non c'è.
   static Future<ConnessioneDropbox> richiedi() async =>
-      await corrente() ??
-      (throw ErroreDropbox(
-        'Dropbox non è collegato: aprilo da Sincronizzazione e collegalo.',
-      ));
+      await corrente() ?? (throw ErroreDropbox(lCorrente.errDbxNonCollegato));
 
   static Future<void> imposta(ConnessioneDropbox c) async {
     await (await _archivio()).salva(c);

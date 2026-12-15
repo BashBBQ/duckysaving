@@ -1,4 +1,7 @@
+import 'dart:ui' show Locale;
+
 import 'package:duckysaving/core/movimenti_banca.dart';
+import 'package:duckysaving/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Map<String, Object?> riga(
@@ -14,6 +17,7 @@ Map<String, Object?> riga(
 };
 
 void main() {
+  final l = lookupAppLocalizations(const Locale('it'));
   test('in sospeso: PDNG e HOLD, anche senza data come li manda HYPE', () {
     final s = inSospesoDaJson([
       riga('PDNG'),
@@ -36,7 +40,7 @@ void main() {
 
   test('righe da mostrare, una per movimento', () {
     expect(
-      testoInSospeso(const [
+      testoInSospeso(l, const [
         MovimentoSospeso(importo: -199, nome: 'Bar Sport'),
         MovimentoSospeso(importo: 500, nome: 'Rimborso'),
       ]),
@@ -45,6 +49,6 @@ void main() {
         'In sospeso in banca: 5,00 € · Rimborso',
       ],
     );
-    expect(testoInSospeso(const []), isEmpty);
+    expect(testoInSospeso(l, const []), isEmpty);
   });
 }

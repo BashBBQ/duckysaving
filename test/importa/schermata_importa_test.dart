@@ -10,6 +10,7 @@ import 'package:duckysaving/main.dart';
 import 'package:duckysaving/ui/importa/schermata_importa.dart';
 import 'package:duckysaving/ui/stato_app.dart';
 import 'package:duckysaving/ui/tema.dart';
+import 'package:duckysaving/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -48,6 +49,40 @@ void main() {
     expect(find.text('Da YNAB 4 (YNAB classic)'), findsOneWidget);
   });
 
+  testWidgets('la schermata e il riepilogo parlano inglese', (tester) async {
+    finestra(tester);
+    await tester.runAsync(() => caricaDatiEsempio(db));
+    final stato = StatoApp(db);
+    addTearDown(stato.dispose);
+    await tester.pumpWidget(
+      AmbitoStato(
+        stato: stato,
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: temaDuckySaving(),
+          home: SchermataImporta(
+            scegliFile: () async => [
+              (nome: 'Budget.csv', testo: budgetFinto),
+              (nome: 'Register.csv', testo: registroFinto),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(find.text('From a spreadsheet'), findsOneWidget);
+    await tester.tap(find.text('Choose the files…'));
+    await attendi(tester);
+    expect(find.text('What will be imported'), findsOneWidget);
+    expect(
+      find.text('• 2 accounts in the budget and 1 off budget (Risparmio)'),
+      findsOneWidget,
+    );
+    expect(find.text('• 1 empty account, imported as closed'), findsOneWidget);
+    expect(find.text('Import this data'), findsOneWidget);
+  });
+
   testWidgets('si scelgono i file, si vede il riepilogo e si importa', (
     tester,
   ) async {
@@ -59,6 +94,9 @@ void main() {
       AmbitoStato(
         stato: stato,
         child: MaterialApp(
+          locale: Locale('it'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: temaDuckySaving(),
           home: SchermataImporta(
             scegliFile: () async => [
@@ -78,7 +116,7 @@ void main() {
       find.text('• 2 conti nel budget e 1 fuori budget (Risparmio)'),
       findsOneWidget,
     );
-    expect(find.text('• 1 conti vuoti, importati come chiusi'), findsOneWidget);
+    expect(find.text('• 1 conto vuoto, importato come chiuso'), findsOneWidget);
     expect(find.text('• 5 assegnazioni in 3 mesi'), findsOneWidget);
     expect(find.text('Budget.yfull'), findsOneWidget);
     expect(
@@ -112,6 +150,9 @@ void main() {
       AmbitoStato(
         stato: stato,
         child: MaterialApp(
+          locale: Locale('it'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: SchermataImporta(
             scegliFile: () async => [(nome: 'spese.csv', testo: 'a,b\n1,2\n')],
           ),
@@ -145,11 +186,15 @@ void main() {
         AmbitoStato(
           stato: stato,
           child: MaterialApp(
+            locale: Locale('it'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             theme: temaDuckySaving(),
             home: SchermataImporta(
               scegliFoglio: scegliFoglio ?? () async => null,
               scaricaGoogle:
-                  scaricaGoogle ?? (_) async => throw FoglioNonValido('no'),
+                  scaricaGoogle ??
+                  (_) async => throw FoglioNonValido((_) => 'no'),
               salvaModello: salvaModello ?? (_) async => true,
             ),
           ),
@@ -258,7 +303,7 @@ void main() {
         tester,
         scaricaGoogle: (link) async {
           chiesto = link;
-          throw FoglioNonValido('Google non ha dato il foglio');
+          throw FoglioNonValido((l) => l.impErrGoogleNonDato);
         },
       );
       await tester.enterText(
@@ -268,7 +313,10 @@ void main() {
       await tocca(tester, find.text('Apri'));
       await attendi(tester);
       expect(chiesto, 'https://docs.google.com/spreadsheets/d/abc/edit');
-      expect(find.text('Google non ha dato il foglio'), findsOneWidget);
+      expect(
+        find.textContaining('Google non ha dato il foglio'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('si scarica il modello da compilare', (tester) async {

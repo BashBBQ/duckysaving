@@ -10,6 +10,7 @@ import '../../core/filtro_report.dart';
 import '../../core/mese.dart';
 import '../../dati/database.dart';
 import '../../importa/tabella.dart';
+import '../../l10n/app_localizations.dart';
 import '../formati.dart';
 import '../transazioni/schermata_transazioni.dart' show testiRiga;
 
@@ -20,7 +21,8 @@ import '../transazioni/schermata_transazioni.dart' show testiRiga;
 /// Gli importi sono numeri con due decimali e le date sono date, così in
 /// Excel si sommano e si ordinano.
 Future<Uint8List> esportaInExcel(
-  DatabaseDuckySaving db, {
+  DatabaseDuckySaving db,
+  AppLocalizations l, {
   required Mese mese,
   required Mese inizio,
   FiltroReport filtro = const FiltroReport(),
@@ -28,19 +30,19 @@ Future<Uint8List> esportaInExcel(
   final registro = await db.registroConto(null);
   final transazioni = <List<Object>>[
     [
-      'Data',
-      'Conto',
-      'Beneficiario',
-      'Categoria',
-      'Nota',
-      'Uscita',
-      'Entrata',
-      'Riconciliata',
+      l.data,
+      l.conto,
+      l.beneficiario,
+      l.categoria,
+      l.nota,
+      l.tipoUscita,
+      l.tipoEntrata,
+      l.riconciliata,
     ],
     for (final r in registro.expand((r) => r.perCategoria()))
       () {
         final t = r.transazione;
-        final testi = testiRiga(r);
+        final testi = testiRiga(l, r);
         return <Object>[
           DataCella(t.data),
           r.conto,
@@ -49,7 +51,7 @@ Future<Uint8List> esportaInExcel(
           t.nota ?? '',
           if (t.importo < 0) ImportoCella(-t.importo) else '',
           if (t.importo > 0) ImportoCella(t.importo) else '',
-          t.riconciliata ? 'Sì' : 'No',
+          t.riconciliata ? l.xlSi : l.xlNo,
         ];
       }(),
   ];
@@ -60,7 +62,14 @@ Future<Uint8List> esportaInExcel(
   // Il Budget di ogni mese del periodo, uno sotto l'altro.
   final categorie = await db.categorieOrdinate();
   final righeBudget = <List<Object>>[
-    ['Mese', 'Gruppo', 'Categoria', 'Assegnato', 'Speso', 'Disponibile'],
+    [
+      l.xlMese,
+      l.gruppo,
+      l.categoria,
+      l.colAssegnato,
+      l.colSpeso,
+      l.colDisponibile,
+    ],
   ];
   for (final m in tabella.mesi) {
     final budget = await db.budgetDelMese(m);
@@ -79,20 +88,20 @@ Future<Uint8List> esportaInExcel(
       [
         nome,
         '',
-        'Totale',
+        l.totale,
         ImportoCella(budget.totaleAssegnato),
         ImportoCella(budget.totaleSpeso),
         ImportoCella(budget.totaleDisponibile),
       ],
-      [nome, '', 'Da assegnare', ImportoCella(budget.daAssegnare)],
+      [nome, '', l.daAssegnare, ImportoCella(budget.daAssegnare)],
       [],
     ]);
   }
   righeBudget.removeLast();
   final primo = tabella.mesi.first;
   final nomeBudget = primo == mese
-      ? 'Budget ${meseBreve(mese)}'
-      : 'Budget ${meseBreve(primo)} - ${meseBreve(mese)}';
+      ? l.xlFoglioBudget(meseBreve(mese))
+      : l.xlFoglioBudgetPeriodo(meseBreve(primo), meseBreve(mese));
 
   List<Object> riga(String nome, List<int> valori, int media, int totale) => [
     nome,
@@ -101,31 +110,36 @@ Future<Uint8List> esportaInExcel(
     ImportoCella(totale),
   ];
   final entrateUscite = <List<Object>>[
-    ['Voce', for (final m in tabella.mesi) meseBreve(m), 'Media', 'Totale'],
+    [l.xlVoce, for (final m in tabella.mesi) meseBreve(m), l.xlMedia, l.totale],
     riga(
-      'Totale entrate',
+      l.xlTotaleEntrate,
       tabella.entrate.valori,
       tabella.entrate.media,
       tabella.entrate.totale,
     ),
     for (final g in tabella.gruppi) ...[
-      riga(andamento.nomeGruppo(g.id), g.valori, g.media, g.totale),
+      riga(
+        andamento.nomeGruppo(g.id, l.senzaCategoria),
+        g.valori,
+        g.media,
+        g.totale,
+      ),
       for (final c in g.figlie)
         riga(
-          '    ${andamento.nomeCategoria(c.id)}',
+          '    ${andamento.nomeCategoria(c.id, l.senzaCategoria)}',
           c.valori,
           c.media,
           c.totale,
         ),
     ],
     riga(
-      'Totale uscite',
+      l.xlTotaleUscite,
       tabella.uscite.valori,
       tabella.uscite.media,
       tabella.uscite.totale,
     ),
     riga(
-      'Netto',
+      l.xlNetto,
       tabella.netto.valori,
       tabella.netto.media,
       tabella.netto.totale,
@@ -134,7 +148,7 @@ Future<Uint8List> esportaInExcel(
 
   return scriviXlsx([
     (
-      nome: 'Transazioni',
+      nome: l.sezioneTransazioni,
       righe: transazioni,
       larghezze: const [12, 20, 28, 28, 30, 12, 12, 12],
     ),
@@ -144,7 +158,7 @@ Future<Uint8List> esportaInExcel(
       larghezze: const [12, 24, 28, 14, 14, 14],
     ),
     (
-      nome: 'Entrate e uscite',
+      nome: l.xlFoglioEntrateUscite,
       righe: entrateUscite,
       larghezze: [32, for (final _ in tabella.mesi) 12, 12, 14],
     ),
@@ -152,14 +166,20 @@ Future<Uint8List> esportaInExcel(
 }
 
 /// Nome proposto per il file esportato.
-String nomeFileEsportato(String? budget, Mese mese) =>
-    'DuckySaving${budget == null ? '' : ' - $budget'} - '
-    '${mese.anno}-${dueCifre(mese.numero)}.xlsx';
+String nomeFileEsportato(AppLocalizations l, String? budget, Mese mese) =>
+    l.xlFileMese(
+      budget == null ? '' : ' - $budget',
+      '${mese.anno}-${dueCifre(mese.numero)}',
+    );
 
 /// Salva il file esportato dove sceglie l'utente; vero se salvato.
-Future<bool> salvaEsportazione(Uint8List byte, String nome) async {
+Future<bool> salvaEsportazione(
+  AppLocalizations l,
+  Uint8List byte,
+  String nome,
+) async {
   final dove = await FilePicker.saveFile(
-    dialogTitle: 'Salva l\'esportazione in Excel',
+    dialogTitle: l.xlSalvaTitolo,
     fileName: nome,
     bytes: byte,
     mimeType:

@@ -1,5 +1,7 @@
 # DuckySaving
 
+[English](README.en.md)
+
 App di budget personale a base zero (metodo delle buste): ogni euro disponibile viene assegnato a una categoria prima di essere speso.
 
 - **Piattaforme:** Windows, Linux, Android, da un'unica base di codice.

@@ -6,8 +6,8 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 
-const _messaggioRete =
-    'Non riesco a collegarmi: controlla la connessione a internet e riprova.';
+import '../../l10n/app_localizations.dart';
+import '../../l10n/contesto.dart';
 
 /// Vero se [errore] indica che la rete manca o non risponde.
 bool erroreDiRete(Object errore) =>
@@ -18,9 +18,9 @@ bool erroreDiRete(Object errore) =>
 
 /// Frase chiara per un errore di lettura della cartella condivisa: dice
 /// quando manca la rete, altrimenti riporta l'errore.
-String messaggioErroreScarico(Object errore) {
-  if (erroreDiRete(errore)) return _messaggioRete;
-  return 'Non riesco a scaricare il budget: $errore';
+String messaggioErroreScarico(AppLocalizations l, Object errore) {
+  if (erroreDiRete(errore)) return l.sncMessaggioRete;
+  return l.sncNonRiescoScaricare('$errore');
 }
 
 /// Esegue [scarica] mostrando una finestra con l'indicatore di caricamento e
@@ -87,26 +87,26 @@ class _DialogoScaricoState extends State<_DialogoScarico> {
       content: Row(
         children: [
           if (_inCorso)
-            const SizedBox(
+            SizedBox(
               width: 28,
               height: 28,
               child: CircularProgressIndicator(
                 strokeWidth: 3,
-                semanticsLabel: 'Caricamento in corso',
+                semanticsLabel: context.l.caricamentoInCorso,
               ),
             )
           else
-            const Icon(
+            Icon(
               Icons.error_outline,
-              color: Color(0xFFB3261E),
-              semanticLabel: 'Errore',
+              color: const Color(0xFFB3261E),
+              semanticLabel: context.l.sncErrore,
             ),
           const SizedBox(width: 20),
           Flexible(
             child: Text(
               errore == null
-                  ? 'Scarico il budget «${widget.nome}»…'
-                  : messaggioErroreScarico(errore),
+                  ? context.l.sncScaricoBudget(widget.nome)
+                  : messaggioErroreScarico(context.l, errore),
             ),
           ),
         ],
@@ -115,9 +115,9 @@ class _DialogoScaricoState extends State<_DialogoScarico> {
         if (!_inCorso) ...[
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Chiudi'),
+            child: Text(context.l.chiudi),
           ),
-          FilledButton(onPressed: _avvia, child: const Text('Riprova')),
+          FilledButton(onPressed: _avvia, child: Text(context.l.sncRiprova)),
         ],
       ],
     );

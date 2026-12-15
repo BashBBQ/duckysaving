@@ -11,11 +11,11 @@ class _Elenco {
     return Builder(
       builder: (context) {
         final t = r.transazione;
-        final testi = testiRiga(r);
+        final testi = testiRiga(context.l, r);
         final sottotitolo = [
           dataBreve(t.data),
           if (conConto) r.conto,
-          r.divisa ? 'Divisa' : testi.categoria,
+          r.divisa ? context.l.divisaBreve : testi.categoria,
           if ((t.nota ?? '').isNotEmpty) t.nota!,
         ].join(' · ');
         return Container(
@@ -37,10 +37,13 @@ class _Elenco {
               banca: t.idEsterno != null,
             ),
             subtitle: !r.divisa
-                ? _sottotitolo(r, sottotitolo)
+                ? _sottotitolo(context, r, sottotitolo)
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [_sottotitolo(r, sottotitolo), _PartiRiga(r)],
+                    children: [
+                      _sottotitolo(context, r, sottotitolo),
+                      _PartiRiga(r),
+                    ],
                   ),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
@@ -65,10 +68,14 @@ class _Elenco {
     );
   }
 
-  Widget _sottotitolo(RigaRegistro r, String sottotitolo) {
+  Widget _sottotitolo(
+    BuildContext context,
+    RigaRegistro r,
+    String sottotitolo,
+  ) {
     return eUscitaSenzaCategoria(r)
         ? Semantics(
-            label: 'Uscita senza categoria. $sottotitolo',
+            label: context.l.uscitaSenzaCategoriaSottotitolo(sottotitolo),
             excludeSemantics: true,
             child: Text.rich(
               TextSpan(

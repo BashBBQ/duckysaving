@@ -9,10 +9,12 @@ import 'package:duckysaving/dati/database.dart';
 import 'package:duckysaving/ui/budget/promemoria_fine_mese.dart';
 import 'package:duckysaving/ui/stato_app.dart';
 import 'package:duckysaving/ui/tema.dart';
+import 'package:duckysaving/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 const novembre = Mese(2026, 11);
+final l = lookupAppLocalizations(const Locale('it'));
 
 void main() {
   late DatabaseDuckySaving db;
@@ -32,18 +34,18 @@ void main() {
   });
 
   test('il testo, secondo cosa c\'è da sistemare', () {
-    expect(testoPromemoria(daAssegnare: 0, inNegativo: 0), isNull);
-    expect(testoPromemoria(daAssegnare: -500, inNegativo: 0), isNull);
+    expect(testoPromemoria(l, daAssegnare: 0, inNegativo: 0), isNull);
+    expect(testoPromemoria(l, daAssegnare: -500, inNegativo: 0), isNull);
     expect(
-      testoPromemoria(daAssegnare: 1250, inNegativo: 0),
+      testoPromemoria(l, daAssegnare: 1250, inNegativo: 0),
       'Fine mese: ti restano 12,50 € da assegnare',
     );
     expect(
-      testoPromemoria(daAssegnare: 0, inNegativo: 1),
+      testoPromemoria(l, daAssegnare: 0, inNegativo: 1),
       'Fine mese: 1 categoria in negativo',
     );
     expect(
-      testoPromemoria(daAssegnare: 100, inNegativo: 3),
+      testoPromemoria(l, daAssegnare: 100, inNegativo: 3),
       'Fine mese: ti restano 1,00 € da assegnare e 3 categorie in negativo',
     );
   });
@@ -73,6 +75,9 @@ void main() {
       AmbitoStato(
         stato: stato,
         child: MaterialApp(
+          locale: Locale('it'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: temaDuckySaving(),
           home: Scaffold(
             body: PromemoriaFineMese(

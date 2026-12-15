@@ -22,6 +22,7 @@ class _ReportAndamentoState extends State<ReportAndamento> {
     final t = widget.dati.tabella;
     final n = t.mesi.length;
     final scelto = (_scelto ?? n - 1).clamp(0, n - 1);
+    final l = context.l;
     final uscite = t.uscite;
     final media = uscite.media;
     var piuCaro = 0;
@@ -35,7 +36,7 @@ class _ReportAndamentoState extends State<ReportAndamento> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _titolo('Come cambia la spesa', widget.telefono),
+        _titolo(l.rpComeCambiaSpesa, widget.telefono),
         const SizedBox(height: 12),
         Wrap(
           spacing: 40,
@@ -43,29 +44,29 @@ class _ReportAndamentoState extends State<ReportAndamento> {
           children: [
             NumeroReport(
               importo: euro(media),
-              etichetta: 'spesa media al mese',
+              etichetta: l.rpSpesaMedia,
               telefono: widget.telefono,
             ),
             NumeroReport(
               importo: euro(uscite.totale),
-              etichetta: 'spesa di $periodo',
+              etichetta: l.rpSpesaDi(periodo),
               telefono: widget.telefono,
             ),
             if (uscite.totale > 0)
               NumeroReport(
                 importo: euro(uscite.valori[piuCaro]),
-                etichetta: 'il mese più caro, ${t.mesi[piuCaro].nome}',
+                etichetta: l.rpMesePiuCaro(t.mesi[piuCaro].nome),
                 telefono: widget.telefono,
               ),
           ],
         ),
         SizedBox(height: widget.telefono ? 16 : 24),
         SezioneReport(
-          titolo: 'La spesa mese per mese',
-          spiegazione: 'Ogni colonna è la spesa di un mese, divisa per gruppi con gli stessi colori delle altre schede; la linea tratteggiata è la media. Tocca una colonna per vederne il dettaglio.',
+          titolo: l.rpSpesaMeseXMese,
+          spiegazione: l.rpSpAndamento,
           telefono: widget.telefono,
           child: uscite.totale == 0
-              ? _vuoto()
+              ? _vuoto(context)
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -73,11 +74,12 @@ class _ReportAndamentoState extends State<ReportAndamento> {
                       mesi: t.mesi,
                       scelto: scelto,
                       onScelto: (i) => setState(() => _scelto = i),
-                      descrizione: 'Spesa mese per mese',
+                      descrizione: l.rpSpesaMeseXMese,
                       pittore: (area) => _PittoreAndamento(
                         tabella: t,
                         scelto: scelto,
                         area: area,
+                        etichettaMedia: l.rpMediaImporto,
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -92,8 +94,8 @@ class _ReportAndamentoState extends State<ReportAndamento> {
                         ),
                         Text(
                           rispettoMedia == 0
-                              ? 'come la media'
-                              : '${conSegno(rispettoMedia)} rispetto alla media',
+                              ? l.rpComeLaMedia
+                              : l.rpRispettoMedia(conSegno(rispettoMedia)),
                           style: stile(
                             colore: rispettoMedia > 0
                                 ? arancioneTesto
@@ -113,7 +115,12 @@ class _ReportAndamentoState extends State<ReportAndamento> {
                               _Campione(coloreRiga(g)),
                               const SizedBox(width: 8),
                               Expanded(
-                                child: Text(widget.dati.nomeGruppo(g.id)),
+                                child: Text(
+                                  widget.dati.nomeGruppo(
+                                    g.id,
+                                    l.senzaCategoria,
+                                  ),
+                                ),
                               ),
                               Text(
                                 euro(g.valori[scelto]),
@@ -122,7 +129,7 @@ class _ReportAndamentoState extends State<ReportAndamento> {
                               SizedBox(
                                 width: 110,
                                 child: Text(
-                                  'media ${euro(g.media)}',
+                                  l.rpMediaImporto(euro(g.media)),
                                   textAlign: TextAlign.right,
                                   style: stile(
                                     dimensione: 12,
@@ -139,8 +146,8 @@ class _ReportAndamentoState extends State<ReportAndamento> {
         ),
         SizedBox(height: widget.telefono ? 16 : 24),
         SezioneReport(
-          titolo: 'Mese per mese',
-          spiegazione: 'La freccia confronta ogni mese con il precedente: verso l\'alto si è speso di più.',
+          titolo: l.rpMeseXMese,
+          spiegazione: l.rpSpFreccia,
           telefono: widget.telefono,
           child: Column(
             children: [
@@ -153,7 +160,7 @@ class _ReportAndamentoState extends State<ReportAndamento> {
                       : uscite.valori[i] - uscite.valori[i - 1],
                   piuEPeggio: true,
                 ),
-              _RigaTotale(etichetta: 'Totale', importo: uscite.totale),
+              _RigaTotale(etichetta: l.totale, importo: uscite.totale),
             ],
           ),
         ),
@@ -167,11 +174,13 @@ class _PittoreAndamento extends CustomPainter {
     required this.tabella,
     required this.scelto,
     required this.area,
+    required this.etichettaMedia,
   });
 
   final TabellaMensile tabella;
   final int scelto;
   final Rect Function(Size) area;
+  final String Function(String importo) etichettaMedia;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -233,7 +242,7 @@ class _PittoreAndamento extends CustomPainter {
       }
       final testo = TextPainter(
         text: TextSpan(
-          text: 'media ${euro(media)}',
+          text: etichettaMedia(euro(media)),
           style: stile(dimensione: 11, peso: 600, colore: Colori.testo),
         ),
         textDirection: TextDirection.ltr,
@@ -292,7 +301,9 @@ class _RigaMese extends StatelessWidget {
                     v > 0 ? Icons.arrow_drop_up : Icons.arrow_drop_down,
                     size: 20,
                     color: peggio ? arancioneTesto : Colori.accentoScuro,
-                    semanticLabel: v > 0 ? 'in aumento' : 'in calo',
+                    semanticLabel: v > 0
+                        ? context.l.rpInAumento
+                        : context.l.rpInCalo,
                   ),
           ),
           const SizedBox(width: 6),

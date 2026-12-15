@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/importo.dart';
 import '../../core/mese.dart';
 import '../../dati/database.dart';
+import '../../l10n/contesto.dart';
 import '../dialoghi.dart' show apriNuovaTransazione;
 import '../formati.dart';
 import '../ordine_spese.dart';
@@ -32,11 +33,11 @@ Future<void> mostraSpeseCategoria(
         child: Osserva<List<RigaRegistro>>(
           chiave: (categoria.id, mese),
           carica: (db) => db.movimentiCategoria(categoria.id, mese),
-          caricamento: const SizedBox(
+          caricamento: SizedBox(
             height: 120,
             child: Center(
               child: CircularProgressIndicator(
-                semanticsLabel: 'Caricamento in corso',
+                semanticsLabel: contesto.l.caricamentoInCorso,
               ),
             ),
           ),
@@ -46,7 +47,7 @@ Future<void> mostraSpeseCategoria(
       actions: [
         TextButton(
           onPressed: () => Navigator.of(contesto).pop(),
-          child: const Text('Chiudi'),
+          child: Text(contesto.l.chiudi),
         ),
       ],
     ),
@@ -74,7 +75,7 @@ class _ElencoSpeseState extends State<_ElencoSpese> {
       return Padding(
         padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
         child: Text(
-          'Nessuna spesa in questa categoria a ${mese.nome}.',
+          context.l.nessunaSpesaCategoria(mese.nome),
           style: stile(colore: Colori.testoTenue),
         ),
       );
@@ -123,14 +124,12 @@ class _ElencoSpeseState extends State<_ElencoSpese> {
             children: [
               Expanded(
                 child: Text(
-                  righe.length == 1
-                      ? '1 transazione'
-                      : '${righe.length} transazioni',
+                  context.l.nTransazioni(righe.length),
                   style: stile(colore: Colori.testoTenue),
                 ),
               ),
               Text(
-                'Speso ${formattaImporto(speso, conValuta: true)}',
+                context.l.spesoImporto(formattaImporto(speso, conValuta: true)),
                 style: stile(peso: 600, cifre: true),
               ),
             ],
@@ -140,7 +139,7 @@ class _ElencoSpeseState extends State<_ElencoSpese> {
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 4, 24, 0),
             child: Text(
-              'Le entrate nella categoria, come i rimborsi, riducono lo speso.',
+              context.l.entrateRiducono,
               style: stile(dimensione: 12, colore: Colori.testoTenue),
             ),
           ),
@@ -168,11 +167,11 @@ class RigaSpesa extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = riga.transazione;
-    final testi = testiRiga(riga);
+    final testi = testiRiga(context.l, riga);
     final dettagli = [
       riga.conto,
       if (riga.divisa && riga.quota != null)
-        'parte di ${formattaImporto(t.importo, conValuta: true)}',
+        context.l.parteDiImporto(formattaImporto(t.importo, conValuta: true)),
       if (conCategoria) testi.categoria,
       if (t.nota?.isNotEmpty ?? false) t.nota!,
     ];
@@ -226,7 +225,7 @@ class RigaSpesa extends StatelessWidget {
       type: MaterialType.transparency,
       child: InkWell(
         onTap: tocco,
-        child: Tooltip(message: 'Apri la transazione', child: contenuto),
+        child: Tooltip(message: context.l.apriLaTransazione, child: contenuto),
       ),
     );
   }

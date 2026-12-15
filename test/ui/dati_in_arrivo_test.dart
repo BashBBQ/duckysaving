@@ -7,6 +7,7 @@ import 'package:duckysaving/dati/sincronizzazione.dart';
 import 'package:duckysaving/ui/budget/schermata_budget.dart';
 import 'package:duckysaving/ui/stato_app.dart';
 import 'package:duckysaving/ui/tema.dart';
+import 'package:duckysaving/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -51,6 +52,9 @@ void main() {
       AmbitoStato(
         stato: stato,
         child: MaterialApp(
+          locale: Locale('it'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: temaDuckySaving(),
           home: const Scaffold(body: SchermataBudget()),
         ),

@@ -1,5 +1,7 @@
 # Guida all'uso di DuckySaving
 
+[English version](en/GUIDE.md)
+
 Una guida breve per cominciare. Le immagini usano i dati di esempio (inventati) di novembre 2026; si rigenerano con `flutter test test_schermate/schermate_guida_test.dart`.
 
 ## Novità

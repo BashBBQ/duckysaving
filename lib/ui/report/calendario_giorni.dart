@@ -9,14 +9,13 @@ import '../../core/importo.dart';
 import '../../core/mese.dart';
 import '../../core/semaforo.dart';
 import '../../dati/database.dart';
+import '../../l10n/contesto.dart';
 import '../dialoghi.dart' show apriNuovaTransazione;
 import '../formati.dart';
 import '../selettore_mese.dart';
 import '../stato_app.dart' show Osserva, StatoApp;
 import '../tema.dart';
 import '../transazioni/schermata_transazioni.dart' show testiRiga;
-
-const _giorniSettimana = ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'];
 
 class CalendarioGiorni extends StatefulWidget {
   const CalendarioGiorni({super.key, required this.mese, this.oggi});
@@ -59,19 +58,16 @@ class _CalendarioGiorniState extends State<CalendarioGiorni> {
             const SizedBox(height: 12),
             Text(
               cal.giorniContati == 0
-                  ? 'Mese futuro: i colori compariranno con le spese.'
-                  : 'Media giornaliera della spesa variabile: '
-                        '${formattaImporto(cal.media, conValuta: true)}. '
-                        'Verde fino alla media, giallo fino al doppio, rosso '
-                        'oltre. Le categorie segnate come spesa fissa (si '
-                        'cambia toccando la categoria nel Budget) non contano '
-                        'per i colori.',
+                  ? context.l.rpCalMeseFuturo
+                  : context.l.rpCalSpiega(
+                      formattaImporto(cal.media, conValuta: true),
+                    ),
               style: stile(dimensione: 12, colore: Colori.testoTenue),
             ),
             const SizedBox(height: 12),
             if (_giorno == null)
               Text(
-                'Tocca un giorno per vederne le transazioni.',
+                context.l.rpCalTocca,
                 style: stile(colore: Colori.testoTenue),
               )
             else
@@ -122,7 +118,7 @@ class _Griglia extends StatelessWidget {
         final stretto = vincoli.maxWidth < 500;
         final altezza = stretto ? 52.0 : 64.0;
         final caselle = <Widget>[
-          for (final g in _giorniSettimana)
+          for (final g in context.l.rpGiorniSettimana.split(','))
             Center(
               child: Text(
                 g,
@@ -183,10 +179,12 @@ class _Casella extends StatelessWidget {
     final descrizione = [
       dataCompleta(data),
       if (giorno.variabile > 0)
-        'spesa variabile ${formattaImporto(giorno.variabile, conValuta: true)}',
+        context.l.rpCalVariabile(
+          formattaImporto(giorno.variabile, conValuta: true),
+        ),
       if (giorno.fissa > 0)
-        'spese fisse ${formattaImporto(giorno.fissa, conValuta: true)}',
-      if (spesa == 0) 'nessuna spesa',
+        context.l.rpCalFisse(formattaImporto(giorno.fissa, conValuta: true)),
+      if (spesa == 0) context.l.rpCalNessunaSpesa,
     ].join(', ');
     return Tooltip(
       message: descrizione,
@@ -239,7 +237,9 @@ class _Casella extends StatelessWidget {
                   // Le spese fisse si vedono come segno a parte, senza colore.
                   if (giorno.fissa > 0 && !stretto)
                     Text(
-                      '+ ${formattaEuroInteri(giorno.fissa)} fisse',
+                      context.l.rpCalFisseBreve(
+                        formattaEuroInteri(giorno.fissa),
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: stile(
@@ -250,7 +250,7 @@ class _Casella extends StatelessWidget {
                     )
                   else if (giorno.fissa > 0)
                     Text(
-                      'F',
+                      context.l.rpCalF,
                       style: stile(dimensione: 10, colore: Colori.testoTenue),
                     ),
                 ],
@@ -278,7 +278,7 @@ class _TransazioniGiorno extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
             child: Text(
-              'Transazioni del ${dataCompleta(data)}',
+              context.l.rpCalTransazioniDel(dataCompleta(data)),
               style: stile(peso: 600),
             ),
           ),
@@ -286,7 +286,7 @@ class _TransazioniGiorno extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               child: Text(
-                'Nessuna transazione.',
+                context.l.nessunaTransazione,
                 style: stile(colore: Colori.testoTenue),
               ),
             ),
@@ -312,9 +312,9 @@ class _TransazioniGiorno extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(testiRiga(r).beneficiario),
+                          Text(testiRiga(context.l, r).beneficiario),
                           Text(
-                            '${testiRiga(r).categoria} · ${r.conto}',
+                            '${testiRiga(context.l, r).categoria} · ${r.conto}',
                             style: stile(
                               dimensione: 12,
                               colore: Colori.testoTenue,

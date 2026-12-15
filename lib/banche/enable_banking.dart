@@ -12,6 +12,8 @@ import 'dart:typed_data';
 import 'package:pointycastle/asn1.dart';
 import 'package:pointycastle/export.dart';
 
+import '../l10n/contesto.dart';
+
 const indirizzoApi = 'https://api.enablebanking.com';
 const indirizzoRitorno = 'https://bashbbq.github.io/duckysaving/callback';
 
@@ -45,9 +47,7 @@ RSAPrivateKey leggiChiavePem(String pem) {
     r'-----BEGIN (RSA )?PRIVATE KEY-----([\s\S]*?)-----END (RSA )?PRIVATE KEY-----',
   ).firstMatch(pem);
   if (m == null) {
-    throw const ErroreBanca(
-      'Il file non contiene una chiave privata RSA in formato PEM.',
-    );
+    throw ErroreBanca(lCorrente.errBancaNoChiavePem);
   }
   try {
     var der = base64.decode(m.group(2)!.replaceAll(RegExp(r'\s'), ''));
@@ -60,7 +60,7 @@ RSAPrivateKey leggiChiavePem(String pem) {
     BigInt n(int i) => (s.elements![i] as ASN1Integer).integer!;
     return RSAPrivateKey(n(1), n(3), n(4), n(5));
   } catch (_) {
-    throw const ErroreBanca('La chiave privata non è leggibile.');
+    throw ErroreBanca(lCorrente.errBancaChiaveIllegibile);
   }
 }
 
@@ -108,25 +108,23 @@ String statoCasuale() {
 /// della banca, lancia [ErroreBanca].
 String codiceDaIncollato(String testo, {required String statoAtteso}) {
   final t = testo.trim();
-  if (t.isEmpty) throw const ErroreBanca('Incolla il codice.');
+  if (t.isEmpty) throw ErroreBanca(lCorrente.errBancaIncollaCodice);
   final uri = Uri.tryParse(t);
   if (uri != null && uri.hasQuery && uri.queryParameters.isNotEmpty) {
     final q = uri.queryParameters;
     if (q['error'] case final e?) {
       throw ErroreBanca(
-        'La banca ha rifiutato l\'accesso: ${q['error_description'] ?? e}.',
+        lCorrente.errBancaRifiutato(q['error_description'] ?? e),
       );
     }
     if (q['state'] case final s? when s != statoAtteso) {
-      throw const ErroreBanca(
-        'Il codice viene da un\'altra richiesta: ripeti il collegamento.',
-      );
+      throw ErroreBanca(lCorrente.errBancaCodiceAltraRichiesta);
     }
     if (q['code'] case final c? when c.isNotEmpty) return c;
-    throw const ErroreBanca('Nell\'indirizzo non c\'è il codice.');
+    throw ErroreBanca(lCorrente.errBancaNoCodice);
   }
   if (t.contains(RegExp(r'\s'))) {
-    throw const ErroreBanca('Il codice non deve contenere spazi.');
+    throw ErroreBanca(lCorrente.errBancaCodiceSpazi);
   }
   return t;
 }
@@ -188,15 +186,15 @@ Future<({int stato, String corpo})> trasportoHttp(
     final testo = await risposta.timeout(attesa).transform(utf8.decoder).join();
     return (stato: risposta.statusCode, corpo: testo);
   } on SocketException {
-    throw const ErroreBanca('Nessuna connessione: riprova quando c\'è rete.');
+    throw ErroreBanca(lCorrente.errBancaNessunaConnessione);
   } on TimeoutException {
-    throw const ErroreBanca('La banca non risponde: riprova tra poco.');
+    throw ErroreBanca(lCorrente.errBancaNonRisponde);
   } on TlsException {
-    throw const ErroreBanca('Connessione non sicura: riprova.');
+    throw ErroreBanca(lCorrente.errBancaNonSicura);
   } on HttpException {
-    throw const ErroreBanca('Connessione interrotta: riprova.');
+    throw ErroreBanca(lCorrente.errBancaInterrotta);
   } on FormatException {
-    throw const ErroreBanca('Risposta di Enable Banking non leggibile.');
+    throw ErroreBanca(lCorrente.errBancaRispostaIllegibile);
   } finally {
     client.close(force: true);
   }
@@ -240,24 +238,21 @@ class EnableBanking {
     if (r.stato < 200 || r.stato >= 300) {
       final m = json is Map ? json : const {};
       final codice = m['error'] as String?;
-      final testo = m['message'] as String? ?? 'errore ${r.stato}';
+      final l = lCorrente;
+      final testo = m['message'] as String? ?? l.errBancaErroreStato(r.stato);
       throw ErroreBanca(switch (codice) {
         'EXPIRED_SESSION' ||
         'REVOKED_SESSION' ||
-        'SESSION_DOES_NOT_EXIST' => 'Consenso scaduto: premi «Rinnova».',
-        'ALREADY_AUTHORIZED' || 'EXPIRED_AUTHORIZATION_CODE' =>
-          'Questo codice è già stato usato o è scaduto: vale una volta '
-              'sola. Premi di nuovo «Collega banca», autorizza e incolla il '
-              'codice nuovo.',
-        'ASPSP_RATE_LIMIT_EXCEEDED' =>
-          'La banca limita gli accessi: riprova più tardi.',
-        _ when r.stato == 401 =>
-          'Enable Banking non accetta la chiave o l\'id dell\'app ($testo).',
-        _ => 'Enable Banking: $testo',
+        'SESSION_DOES_NOT_EXIST' => l.errBancaConsensoScaduto,
+        'ALREADY_AUTHORIZED' ||
+        'EXPIRED_AUTHORIZATION_CODE' => l.errBancaCodiceUsato,
+        'ASPSP_RATE_LIMIT_EXCEEDED' => l.errBancaLimite,
+        _ when r.stato == 401 => l.errBancaChiaveRifiutata(testo),
+        _ => l.errBancaGenerico(testo),
       }, codice: codice);
     }
     if (json is! Map<String, Object?>) {
-      throw const ErroreBanca('Risposta di Enable Banking non leggibile.');
+      throw ErroreBanca(lCorrente.errBancaRispostaIllegibile);
     }
     return json;
   }
@@ -294,7 +289,7 @@ class EnableBanking {
         );
       }
     }
-    throw ErroreBanca('$cerca non è nell\'elenco delle banche ($paese).');
+    throw ErroreBanca(lCorrente.errBancaNonInElenco(cerca, paese));
   }
 
   /// Avvia l'autorizzazione e restituisce l'indirizzo da aprire nel browser.
@@ -318,7 +313,7 @@ class EnableBanking {
     );
     final url = r['url'];
     if (url is! String) {
-      throw const ErroreBanca('Manca l\'indirizzo della banca.');
+      throw ErroreBanca(lCorrente.errBancaMancaIndirizzo);
     }
     return Uri.parse(url);
   }
@@ -333,7 +328,7 @@ class EnableBanking {
   Future<SessioneBanca> creaSessione(String codice) async {
     final r = await _chiama('POST', '/sessions', corpo: {'code': codice});
     final id = r['session_id'];
-    if (id is! String) throw const ErroreBanca('Manca la sessione.');
+    if (id is! String) throw ErroreBanca(lCorrente.errBancaMancaSessione);
     final accesso = r['access'];
     final scadenza = accesso is Map
         ? DateTime.tryParse('${accesso['valid_until']}')
@@ -356,12 +351,11 @@ class EnableBanking {
       conti = letta.conti;
       if (conti.isEmpty) {
         throw ErroreBanca(
-          'La banca non ha restituito conti consultabili '
-          '(stato della sessione: ${letta.stato ?? '?'}; conti nella '
-          'risposta: ${dati.length}, senza accesso ai movimenti: '
-          '${dati.where((c) => c['uid'] is! String).length}). Nella pagina '
-          'della banca scegli i conti da condividere e conferma anche '
-          'nell\'app della banca, se lo chiede; poi riprova.',
+          lCorrente.errBancaNessunConto(
+            letta.stato ?? '?',
+            dati.length,
+            dati.where((c) => c['uid'] is! String).length,
+          ),
           codice: 'NESSUN_CONTO',
         );
       }
@@ -407,7 +401,7 @@ class EnableBanking {
             ),
           );
         } on ErroreBanca {
-          descrizione = 'Conto';
+          descrizione = lCorrente.conto;
         }
       }
       conti.add(ContoBanca(uid: uid, hash: hash, descrizione: descrizione));

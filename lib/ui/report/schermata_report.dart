@@ -12,6 +12,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/mese.dart';
 import '../../core/report.dart';
 import '../../dati/database.dart';
+import '../../l10n/app_localizations.dart';
+import '../../l10n/contesto.dart';
 import '../esporta/esporta.dart';
 import '../formati.dart';
 import '../selettore_mese.dart';
@@ -19,6 +21,7 @@ import '../banche/aggiorna_banche.dart';
 import '../stato_app.dart';
 import '../tema.dart';
 import 'calendario_giorni.dart';
+import 'etichette.dart';
 import 'filtri_report.dart';
 import 'grafici_report.dart';
 import 'immagine_flusso.dart';
@@ -33,15 +36,19 @@ String _conSegno(int centesimi) =>
 
 /// Le schede del Report.
 enum SchedaReport {
-  doveVanno('Dove vanno i soldi'),
-  beneficiari('Beneficiari'),
-  andamento('Andamento'),
-  entrateUscite('Entrate e uscite'),
-  patrimonio('Patrimonio');
+  doveVanno,
+  beneficiari,
+  andamento,
+  entrateUscite,
+  patrimonio;
 
-  const SchedaReport(this.etichetta);
-
-  final String etichetta;
+  String etichetta(AppLocalizations l) => switch (this) {
+    doveVanno => l.rpSchedaDoveVanno,
+    beneficiari => l.rpSchedaBeneficiari,
+    andamento => l.rpSchedaAndamento,
+    entrateUscite => l.rpSchedaEntrateUscite,
+    patrimonio => l.rpSchedaPatrimonio,
+  };
 
   /// Le schede che mostrano un mese accanto all'altro, con un periodo
   /// proprio (di norma dodici mesi).
@@ -53,10 +60,10 @@ enum SchedaReport {
 typedef SalvaFile = Future<bool> Function(Uint8List byte, String nome);
 
 class SchermataReport extends StatefulWidget {
-  const SchermataReport({super.key, this.salva = salvaEsportazione});
+  const SchermataReport({super.key, this.salva});
 
   /// Come si salva l'esportazione in Excel; nei test si sostituisce.
-  final SalvaFile salva;
+  final SalvaFile? salva;
 
   @override
   State<SchermataReport> createState() => _SchermataReportState();
@@ -87,13 +94,13 @@ class _SchermataReportState extends State<SchermataReport> {
     final primo = await mostraSceltaMese(
       context,
       iniziale: _inizioScelto ?? stato.mese.indietro(5),
-      didascalia: 'Primo mese del periodo',
+      didascalia: context.l.rpPrimoMese,
     );
     if (primo == null || !mounted) return;
     final ultimo = await mostraSceltaMese(
       context,
       iniziale: primo > stato.mese ? primo : stato.mese,
-      didascalia: 'Ultimo mese del periodo',
+      didascalia: context.l.rpUltimoMese,
     );
     if (ultimo == null || !mounted) return;
     final (da, a) = primo > ultimo ? (ultimo, primo) : (primo, ultimo);
@@ -114,34 +121,33 @@ class _SchermataReportState extends State<SchermataReport> {
     if (_esportazione) return;
     final stato = StatoApp.leggi(context);
     final messaggi = ScaffoldMessenger.of(context);
+    final l = context.l;
     setState(() => _esportazione = true);
     try {
       final byte = await esportaInExcel(
         stato.db,
+        l,
         mese: stato.mese,
         inizio: _inizio(_scheda.mensile ? _periodoMesi : _periodo, stato.mese),
         filtro: stato.filtroReport,
       );
-      final salvato = await widget.salva(
-        byte,
-        nomeFileEsportato(stato.budget?.nome, stato.mese),
-      );
+      final salvato =
+          await (widget.salva ?? (b, n) => salvaEsportazione(l, b, n))(
+            byte,
+            nomeFileEsportato(l, stato.budget?.nome, stato.mese),
+          );
       if (salvato) {
-        messaggi.showSnackBar(
-          const SnackBar(content: Text('Esportazione in Excel salvata.')),
-        );
+        messaggi.showSnackBar(SnackBar(content: Text(l.xlEsportazioneSalvata)));
       }
     } catch (e) {
-      messaggi.showSnackBar(
-        SnackBar(content: Text('Esportazione non riuscita: $e')),
-      );
+      messaggi.showSnackBar(SnackBar(content: Text(l.xlNonRiuscita('$e'))));
     } finally {
       if (mounted) setState(() => _esportazione = false);
     }
   }
 
   Widget get _pulsanteEsporta => IconButton(
-    tooltip: 'Esporta in Excel',
+    tooltip: context.l.esportaExcel,
     icon: const Icon(Icons.file_download_outlined),
     onPressed: _esportazione ? null : _esporta,
   );
@@ -185,7 +191,7 @@ class _SchermataReportState extends State<SchermataReport> {
         if (periodo == PeriodoReport.aScelta)
           IconButton(
             key: const Key('cambia-mesi'),
-            tooltip: 'Cambia i mesi',
+            tooltip: context.l.rpCambiaMesi,
             icon: const Icon(Icons.edit_calendar_outlined),
             onPressed: () => _scegliMesi(mensile),
           ),
@@ -199,7 +205,7 @@ class _SchermataReportState extends State<SchermataReport> {
             ),
             segments: [
               for (final m in MisuraReport.values)
-                ButtonSegment(value: m, label: Text(m.etichetta)),
+                ButtonSegment(value: m, label: Text(m.etichetta(context.l))),
             ],
             selected: {_misura},
             onSelectionChanged: (s) => setState(() => _misura = s.first),
@@ -289,7 +295,7 @@ class _SchermataReportState extends State<SchermataReport> {
         return Scaffold(
           appBar: AppBar(
             title: Text(
-              'Report',
+              context.l.sezioneReport,
               style: stile(dimensione: 20, peso: 700, titolo: true),
             ),
             actions: [const PulsanteAggiornaBanche(), _pulsanteEsporta],
@@ -336,7 +342,7 @@ class _Schede extends StatelessWidget {
                     ),
                   ),
                   child: Text(
-                    s.etichetta,
+                    s.etichetta(context.l),
                     style: stile(
                       peso: s == scelta ? 600 : 500,
                       colore: s == scelta
@@ -372,12 +378,15 @@ class _SelettorePeriodo extends StatelessWidget {
       child: DropdownButtonFormField<PeriodoReport>(
         initialValue: periodo,
         isExpanded: true,
-        decoration: const InputDecoration(labelText: 'Periodo'),
+        decoration: InputDecoration(labelText: context.l.rpPeriodo),
         items: [
           for (final p in scelte)
             DropdownMenuItem(
               value: p,
-              child: Text(p.etichetta, overflow: TextOverflow.ellipsis),
+              child: Text(
+                p.etichetta(context.l),
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
         ],
         onChanged: (p) {
@@ -439,6 +448,7 @@ class _ContenutoReport extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l;
     final r = dati.report;
     // Con il filtro sulle categorie le entrate da assegnare restano fuori:
     // confrontare le uscite con le entrate non avrebbe senso, quindi si
@@ -452,35 +462,30 @@ class _ContenutoReport extends StatelessWidget {
     final assegnato = misura == MisuraReport.assegnato;
     final dimensione = telefono ? 22.0 : 26.0;
     final conGia = d.giaDisponibili != 0;
-    final flusso = conGia
-        ? 'Il flusso dei soldi disponibili'
-        : 'Il flusso delle entrate';
+    final flusso = conGia ? l.rpFlussoDisponibili : l.rpFlussoEntrate;
+    final sulTotale = assegnato ? l.rpSulTotaleAssegnato : l.rpSulTotaleSpeso;
     final numeri = [
       if (!soloUscite)
         _Numero(
           importo: euro(r.entrate),
-          etichetta: 'entrate di $periodo',
+          etichetta: l.rpEntrateDi(periodo),
           dimensione: dimensione,
         ),
       if (!soloUscite && conGia)
         _Numero(
           importo: _conSegno(d.giaDisponibili),
-          etichetta: d.giaDisponibili > 0
-              ? 'già disponibili (avanzo e saldi iniziali)'
-              : 'da coprire dai mesi prima',
+          etichetta: d.giaDisponibili > 0 ? l.rpGiaDisponibili : l.rpDaCoprire,
           dimensione: dimensione,
         ),
       _Numero(
         importo: euro(d.totale),
-        etichetta: assegnato
-            ? 'assegnato alle categorie'
-            : 'speso nelle categorie',
+        etichetta: assegnato ? l.rpAssegnatoCategorie : l.rpSpesoCategorie,
         dimensione: dimensione,
       ),
       if (!soloUscite)
         _Numero(
           importo: assegnato ? euro(d.resto) : _conSegno(d.resto),
-          etichetta: nomeResto(misura, d).toLowerCase(),
+          etichetta: nomeResto(l, misura, d).toLowerCase(),
           colore: d.resto > 0
               ? Colori.accentoScuro
               : d.resto < 0
@@ -494,7 +499,7 @@ class _ContenutoReport extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Dove vanno i soldi',
+          l.rpSchedaDoveVanno,
           style: stile(dimensione: telefono ? 22 : 30, peso: 700, titolo: true),
         ),
         const SizedBox(height: 12),
@@ -502,17 +507,17 @@ class _ContenutoReport extends StatelessWidget {
         spazio,
         SezioneReport(
           titolo: soloUscite
-              ? 'Le categorie scelte divise per gruppi'
+              ? l.rpGruppiScelte
               : conGia
-              ? 'I soldi disponibili divisi per gruppi'
-              : 'Le entrate divise per gruppi',
+              ? l.rpGruppiDisponibili
+              : l.rpGruppiEntrate,
           spiegazione: soloUscite
-              ? 'Ogni blocco è largo quanto la sua quota del totale delle categorie scelte.'
+              ? l.rpSpiegaScelte
               : conGia
-              ? 'Soldi disponibili: le entrate del periodo più quelli che c\'erano già (avanzo dei mesi prima e saldi iniziali). Le righe sono la parte ancora da assegnare, come nel Budget.'
+              ? l.rpSpiegaDisponibili
               : assegnato
-              ? 'Ogni blocco è largo quanto la sua quota delle entrate. Le righe sono la parte delle entrate non ancora assegnata.'
-              : 'Ogni blocco è largo quanto la sua quota delle entrate. Le righe sono la parte delle entrate non spesa.',
+              ? l.rpSpiegaAssegnato
+              : l.rpSpiegaSpeso,
           telefono: telefono,
           child: BarraEntrate(dati: dati, distribuzione: d, misura: misura),
         ),
@@ -525,10 +530,10 @@ class _ContenutoReport extends StatelessWidget {
             // Le percentuali di gruppi e categorie, ovunque nella scheda,
             // sono sul totale assegnato (o speso).
             spiegazione: conGia
-                ? 'I soldi disponibili si dividono nei gruppi e poi nelle categorie; lo spessore è proporzionale agli euro. Le percentuali sono sul totale ${assegnato ? 'assegnato' : 'speso'}.'
+                ? l.rpSpFlussoDisponibili(sulTotale)
                 : telefono
-                ? 'Le entrate si dividono nei gruppi e poi nelle categorie; lo spessore è proporzionale agli euro. Le percentuali sono sul totale ${assegnato ? 'assegnato' : 'speso'}. Per leggerlo meglio aprilo a tutto schermo.'
-                : 'Da sinistra a destra: le entrate si dividono nei gruppi e poi nelle categorie. Lo spessore di ogni flusso è proporzionale agli euro; passa sopra un flusso per vederne l\'importo. Le percentuali sono sul totale ${assegnato ? 'assegnato' : 'speso'}.',
+                ? l.rpSpFlussoEntrateTel(sulTotale)
+                : l.rpSpFlussoEntrateDesk(sulTotale),
             telefono: telefono,
             child: _conSchermoIntero(
               telefono,
@@ -539,28 +544,26 @@ class _ContenutoReport extends StatelessWidget {
         ],
         spazio,
         SezioneReport(
-          titolo: 'Il flusso delle uscite',
-          spiegazione: telefono
-              ? 'Da quali conti escono i soldi e in quali gruppi e categorie vanno; lo spessore è proporzionale agli euro. Per leggerlo meglio aprilo a tutto schermo.'
-              : 'Da sinistra a destra: i conti da cui escono i soldi, poi i gruppi e le categorie in cui vanno. Conta lo speso, qualunque sia la scelta Assegnato/Speso; trasferimenti tra conti e saldi iniziali restano fuori.',
+          titolo: l.rpFlussoUscite,
+          spiegazione: telefono ? l.rpSpUsciteTel : l.rpSpUsciteDesk,
           telefono: telefono,
           child: _conSchermoIntero(
             telefono,
-            'Il flusso delle uscite',
+            l.rpFlussoUscite,
             FlussoUsciteConti(dati: dati),
           ),
         ),
         spazio,
         SezioneReport(
-          titolo: '${titoloMese(r.fine)} giorno per giorno',
-          spiegazione: 'Ogni giorno mostra la spesa variabile e si colora rispetto alla media del mese; toccalo per vederne le transazioni.',
+          titolo: l.rpGiornoPerGiorno(titoloMese(r.fine)),
+          spiegazione: l.rpSpGiorno,
           telefono: telefono,
           child: CalendarioGiorni(mese: r.fine),
         ),
         spazio,
         SezioneReport(
-          titolo: 'Voce per voce',
-          spiegazione: 'Le barrette sono tutte sulla stessa scala: la categoria più grande fa da riferimento.',
+          titolo: l.rpVocePerVoce,
+          spiegazione: l.rpSpVoce,
           riquadro: false,
           child: VocePerVoce(dati: dati, distribuzione: d),
         ),

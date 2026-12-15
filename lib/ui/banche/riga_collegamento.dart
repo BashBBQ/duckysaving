@@ -85,28 +85,29 @@ class _RigaCollegamento extends StatelessWidget {
     final manca = !sessionePresente && !scaduto;
     // La banca ha risposto che il consenso non vale più (ultimo aggiornamento).
     final rifiutato = consensoRifiutato && !scaduto && !manca;
+    final l = context.l;
     final stato = scaduto
-        ? 'Consenso scaduto'
+        ? l.bnStatoScaduto
         : presto
-        ? 'Il consenso scade fra ${restano.inDays} giorni'
-        : 'Consenso fino al ${dataCompleta(c.scadenzaConsenso)}';
+        ? l.bnStatoInScadenza(restano.inDays)
+        : l.bnStatoValido(dataCompleta(c.scadenzaConsenso));
     final ultimo = c.ultimoScarico == null
-        ? 'mai scaricato'
-        : 'ultimo scarico ${dataCompleta(c.ultimoScarico!)}';
+        ? l.bnMaiScaricato
+        : l.bnUltimoScarico(dataCompleta(c.ultimoScarico!));
     final partenza = !c.inizioScelto
         ? ''
         : c.dataInizio == null
-        ? '; importa tutto'
-        : '; importa dal ${dataCompleta(c.dataInizio!)}';
+        ? l.bnImportaTutto
+        : l.bnImportaDal(dataCompleta(c.dataInizio!));
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: ReorderableDragStartListener(
         index: posizione,
-        child: const MouseRegion(
+        child: MouseRegion(
           cursor: SystemMouseCursors.grab,
           child: Tooltip(
-            message: 'Trascina per riordinare',
-            child: Icon(Icons.drag_indicator),
+            message: l.bnTrascinaRiordinare,
+            child: const Icon(Icons.drag_indicator),
           ),
         ),
       ),
@@ -123,39 +124,36 @@ class _RigaCollegamento extends StatelessWidget {
           ),
           if (scaduto)
             Text(
-              'Da rinnovare: il consenso è scaduto il '
-              '${dataCompleta(c.scadenzaConsenso)}',
+              l.bnDaRinnovareScaduto(dataCompleta(c.scadenzaConsenso)),
               style: stile(dimensione: 13, colore: Colori.errore),
             ),
           if (manca)
             Text(
-              'Da rinnovare: manca la sessione su questo dispositivo',
+              l.bnDaRinnovareSessione,
               style: stile(dimensione: 13, colore: Colori.errore),
             ),
           if (rifiutato)
             Text(
-              'Da rinnovare: la banca ha detto che il consenso non è più valido',
+              l.bnDaRinnovareRifiutato,
               style: stile(dimensione: 13, colore: Colori.errore),
             ),
           if (erroreScarico != null && !scaduto && !manca && !rifiutato)
             Text(
-              'Ultimo aggiornamento non riuscito (il consenso è valido): '
-              '$erroreScarico',
+              l.bnUltimoAggiornamentoNonRiuscito(erroreScarico!),
               style: stile(dimensione: 13, colore: Colori.errore),
             ),
           if (nonInEuro > 0)
             Text(
-              nonInEuro == 1
-                  ? '1 movimento non in euro non importato (il conto è '
-                        'aggiornato)'
-                  : '$nonInEuro movimenti non in euro non importati (il conto '
-                        'è aggiornato)',
+              l.bnNonInEuroRiga(nonInEuro),
               style: stile(dimensione: 13, colore: Colori.testoTenue),
             ),
           for (final riga in [...confronto, ...sospesi])
             Text(
               riga,
-              style: stile(dimensione: 13, colore: coloreRigaConfronto(riga)),
+              style: stile(
+                dimensione: 13,
+                colore: coloreRigaConfronto(l, riga),
+              ),
             ),
         ],
       ),
@@ -163,11 +161,11 @@ class _RigaCollegamento extends StatelessWidget {
         spacing: 4,
         children: [
           if (scaduto || presto || manca || rifiutato)
-            TextButton(onPressed: rinnova, child: const Text('Rinnova'))
+            TextButton(onPressed: rinnova, child: Text(l.bnRinnova))
           else
-            TextButton(onPressed: aggiorna, child: const Text('Aggiorna')),
+            TextButton(onPressed: aggiorna, child: Text(l.bnAggiorna)),
           PopupMenuButton<String>(
-            tooltip: 'Altro',
+            tooltip: l.bnAltro,
             onSelected: (v) => switch (v) {
               'rinnova' => rinnova(),
               'inizio' => cambiaInizio(),
@@ -175,21 +173,18 @@ class _RigaCollegamento extends StatelessWidget {
               'accantonati' => cambiaAccantonati(),
               _ => scollega(),
             },
-            itemBuilder: (_) => const [
-              PopupMenuItem(
-                value: 'conto',
-                child: Text('Cambia conto dell\'app…'),
-              ),
+            itemBuilder: (_) => [
+              PopupMenuItem(value: 'conto', child: Text(l.bnCambiaContoApp)),
               PopupMenuItem(
                 value: 'accantonati',
-                child: Text('Conti di accantonamento…'),
+                child: Text(l.bnContiAccantonamentoPuntini),
               ),
-              PopupMenuItem(value: 'inizio', child: Text('Data di partenza…')),
               PopupMenuItem(
-                value: 'rinnova',
-                child: Text('Rinnova il consenso'),
+                value: 'inizio',
+                child: Text(l.bnDataPartenzaPuntini),
               ),
-              PopupMenuItem(value: 'scollega', child: Text('Scollega')),
+              PopupMenuItem(value: 'rinnova', child: Text(l.bnRinnovaConsenso)),
+              PopupMenuItem(value: 'scollega', child: Text(l.bnScollega)),
             ],
           ),
         ],

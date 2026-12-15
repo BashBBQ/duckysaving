@@ -17,7 +17,7 @@ class VocePerVoce extends StatelessWidget {
     final d = distribuzione;
     if (d.gruppi.isEmpty) {
       return Text(
-        'Nessun importo nel periodo.',
+        context.l.rpNessunImporto,
         style: stile(colore: Colori.testoTenue),
       );
     }
@@ -79,7 +79,7 @@ class _SchedaGruppo extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    dati.nomeGruppo(gruppo.gruppoId),
+                    dati.nomeGruppo(gruppo.gruppoId, context.l.senzaCategoria),
                     style: stile(peso: 600),
                   ),
                 ),
@@ -99,7 +99,14 @@ class _SchedaGruppo extends StatelessWidget {
               const SizedBox(height: 10),
               Row(
                 children: [
-                  Expanded(child: Text(dati.nomeCategoria(v.categoriaId))),
+                  Expanded(
+                    child: Text(
+                      dati.nomeCategoria(
+                        v.categoriaId,
+                        context.l.senzaCategoria,
+                      ),
+                    ),
+                  ),
                   const SizedBox(width: 10),
                   Text(
                     percentuale(Distribuzione.millesimi(v.importo, totale)),

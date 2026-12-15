@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../dati/dati_esempio.dart';
 import '../dati/struttura_iniziale.dart';
+import '../l10n/app_localizations.dart';
 import 'i_miei_budget.dart';
 import 'importa/schermata_importa.dart';
 import 'stato_app.dart';
@@ -17,6 +18,7 @@ class Benvenuto extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final stato = StatoApp.leggi(context);
+    final t = AppLocalizations.of(context);
     return Scaffold(
       body: Center(
         child: SingleChildScrollView(
@@ -27,21 +29,19 @@ class Benvenuto extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Benvenuto in DuckySaving',
+                  t.benvenutoTitolo,
                   style: stile(dimensione: 28, peso: 700, titolo: true),
                 ),
                 if (stato.budgetMultipli && stato.budget != null) ...[
                   const SizedBox(height: 4),
                   Text(
-                    'Budget "${stato.budget!.nome}"',
+                    t.benvenutoBudget(stato.budget!.nome),
                     style: stile(dimensione: 15, peso: 600),
                   ),
                 ],
                 const SizedBox(height: 12),
                 Text(
-                  'Ogni euro che hai sui conti riceve un compito: lo assegni a '
-                  'una categoria finché "Da assegnare" arriva a zero. I dati '
-                  'restano su questo dispositivo.',
+                  t.benvenutoSpiegazione,
                   style: stile(dimensione: 15, colore: Colori.testoTenue),
                 ),
                 const SizedBox(height: 28),
@@ -49,11 +49,11 @@ class Benvenuto extends StatelessWidget {
                   onPressed: () async {
                     await creaStrutturaIniziale(stato.db);
                   },
-                  child: const Text('Inizia da zero'),
+                  child: Text(t.benvenutoIniziaDaZero),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Crea gruppi e categorie di base; poi aggiungi i tuoi conti.',
+                  t.benvenutoIniziaDaZeroNota,
                   style: stile(dimensione: 12, colore: Colori.testoTenue),
                 ),
                 const SizedBox(height: 20),
@@ -62,11 +62,11 @@ class Benvenuto extends StatelessWidget {
                     await caricaDatiEsempio(stato.db);
                     stato.mese = meseEsempio;
                   },
-                  child: const Text('Prova con i dati di esempio'),
+                  child: Text(t.benvenutoProvaEsempio),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Conti e spese inventati di novembre 2026, gli stessi dei mockup.',
+                  t.benvenutoProvaEsempioNota,
                   style: stile(dimensione: 12, colore: Colori.testoTenue),
                 ),
                 const SizedBox(height: 20),
@@ -76,12 +76,11 @@ class Benvenuto extends StatelessWidget {
                       builder: (_) => const SchermataImporta(),
                     ),
                   ),
-                  child: const Text('Importa da YNAB 4'),
+                  child: Text(t.benvenutoImportaYnab),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Conti, categorie, transazioni e importi assegnati dai file '
-                  'esportati da YNAB classic.',
+                  t.benvenutoImportaYnabNota,
                   style: stile(dimensione: 12, colore: Colori.testoTenue),
                 ),
                 if (stato.budgetMultipli) ...[
@@ -89,7 +88,7 @@ class Benvenuto extends StatelessWidget {
                   TextButton.icon(
                     icon: const Icon(Icons.unfold_more, size: 18),
                     onPressed: () => mostraIMieiBudget(context),
-                    label: const Text('I miei budget'),
+                    label: Text(t.benvenutoIMieiBudget),
                   ),
                 ],
               ],

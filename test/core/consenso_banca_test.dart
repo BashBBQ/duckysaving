@@ -1,7 +1,11 @@
+import 'dart:ui' show Locale;
+
 import 'package:duckysaving/core/consenso_banca.dart';
+import 'package:duckysaving/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  final l = lookupAppLocalizations(const Locale('it'));
   final adesso = DateTime(2026, 12, 7, 12);
   StatoConsenso tra(Duration d) => statoConsenso(adesso.add(d), adesso);
 
@@ -16,9 +20,9 @@ void main() {
   });
 
   test('nessun avviso senza banche o con consensi validi', () {
-    expect(testoAvvisoConsensi(const [], adesso), isNull);
+    expect(testoAvvisoConsensi(l, const [], adesso), isNull);
     expect(
-      testoAvvisoConsensi([
+      testoAvvisoConsensi(l, [
         (banca: 'ING', scadenza: adesso.add(const Duration(days: 60))),
       ], adesso),
       isNull,
@@ -29,11 +33,11 @@ void main() {
     final scaduto = adesso.subtract(const Duration(days: 1));
     final presto = adesso.add(const Duration(days: 2));
     expect(
-      testoAvvisoConsensi([(banca: 'ING', scadenza: presto)], adesso),
+      testoAvvisoConsensi(l, [(banca: 'ING', scadenza: presto)], adesso),
       'Consenso in scadenza: ING',
     );
     expect(
-      testoAvvisoConsensi([
+      testoAvvisoConsensi(l, [
         (banca: 'Webank', scadenza: presto),
         (banca: 'ING', scadenza: scaduto),
         (banca: 'ING', scadenza: scaduto),

@@ -31,6 +31,7 @@ git -C "$RADICE" archive "$RIF" | tar -x -C "$TMP"
 
 # 2. Toglie i file esclusi.
 while IFS= read -r riga; do
+  riga="$(printf '%s' "$riga" | tr -d '[:cntrl:]')"
   case "$riga" in ''|'#'*) continue;; esac
   rm -rf "${TMP:?}/${riga%/}"
 done < "$RADICE/tool/esclusi_pubblico.txt"

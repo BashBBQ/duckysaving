@@ -7,9 +7,13 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/importo.dart';
+import '../../core/lingua.dart';
 import '../../core/report.dart';
 import '../../dati/database.dart';
+import '../../l10n/app_localizations.dart';
+import '../../l10n/contesto.dart';
 import '../tema.dart';
+import 'etichette.dart';
 
 part 'barra_entrate.dart';
 part 'disegno_flusso.dart';
@@ -40,7 +44,8 @@ Color coloreGruppo(Distribuzione d, GruppoDistribuzione g) {
 String euro(int centesimi) => formattaImporto(centesimi, conValuta: true);
 
 /// "51,9%"
-String percentuale(int millesimi) => '${millesimi ~/ 10},${millesimi % 10}%';
+String percentuale(int millesimi) =>
+    '${millesimi ~/ 10}${Lingua.inglese ? '.' : ','}${millesimi % 10}%';
 
 /// "965,00 € · 45,6%": l'importo con la sua quota di [totale]. Senza un
 /// totale positivo resta il solo importo.
@@ -50,13 +55,15 @@ String euroConQuota(int importo, int? totale) => totale == null || totale <= 0
 
 /// Testo del resto: "Entrate non assegnate", "Risparmiato" o il contrario.
 /// Se contano anche i soldi già disponibili, il resto è il "Da assegnare".
-String nomeResto(MisuraReport misura, Distribuzione d) => switch (misura) {
-  MisuraReport.assegnato when d.giaDisponibili != 0 =>
-    d.resto >= 0 ? 'Da assegnare' : 'Assegnato oltre i soldi disponibili',
-  MisuraReport.assegnato =>
-    d.resto >= 0 ? 'Entrate non assegnate' : 'Assegnato oltre le entrate',
-  MisuraReport.speso => d.resto >= 0 ? 'Risparmiato' : 'Speso oltre le entrate',
-};
+String nomeResto(AppLocalizations l, MisuraReport misura, Distribuzione d) =>
+    switch (misura) {
+      MisuraReport.assegnato when d.giaDisponibili != 0 =>
+        d.resto >= 0 ? l.daAssegnare : l.rpRestoOltreDisponibili,
+      MisuraReport.assegnato =>
+        d.resto >= 0 ? l.rpRestoEntrateNonAssegnate : l.rpRestoOltreEntrate,
+      MisuraReport.speso =>
+        d.resto >= 0 ? l.rpRisparmiato : l.rpSpesoOltreEntrate,
+    };
 
 // ---------------------------------------------------------------------------
 // Barra delle entrate

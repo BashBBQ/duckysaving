@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:duckysaving/ui/sincronizzazione/scarico_budget.dart';
+import 'package:duckysaving/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,6 +13,9 @@ Future<Future<bool>> _apri(
   late BuildContext contesto;
   await tester.pumpWidget(
     MaterialApp(
+      locale: Locale('it'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Builder(
         builder: (c) {
           contesto = c;

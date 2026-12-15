@@ -67,9 +67,13 @@ class _BudgetTelefonoState extends State<_BudgetTelefono>
 
   DatiBudget get dati => widget.dati;
 
-  String _dettaglio(VoceBudget v, Mese mese) {
-    if (v.obiettivo != null) return testoObiettivo(v, mese);
-    return 'Speso ${formattaImporto(v.speso)} di ${formattaImporto(v.assegnato)} €';
+  String _dettaglio(BuildContext context, VoceBudget v, Mese mese) {
+    final l = context.l;
+    if (v.obiettivo != null) return testoObiettivo(l, v, mese);
+    return l.budgetSpesoDi(
+      formattaImporto(v.speso),
+      formattaImporto(v.assegnato),
+    );
   }
 
   /// Tasto "categorie nascoste" e, aperto, l'elenco con gli importi.
@@ -93,8 +97,9 @@ class _BudgetTelefonoState extends State<_BudgetTelefono>
                 size: 18,
               ),
               label: Text(
-                '${aperte ? 'Nascondi' : 'Mostra'} categorie nascoste '
-                '(${dati.nascoste.length})',
+                aperte
+                    ? context.l.nascondiCategorieNascoste(dati.nascoste.length)
+                    : context.l.mostraCategorieNascoste(dati.nascoste.length),
               ),
             ),
           ),
@@ -123,7 +128,7 @@ class _BudgetTelefonoState extends State<_BudgetTelefono>
                         ),
                         if (dati.voceNascosta(c.id) case final v?)
                           Text(
-                            _dettaglio(v, mese),
+                            _dettaglio(context, v, mese),
                             style: stileSpeso(
                               v,
                               stile(dimensione: 12, colore: Colori.testoTenue),
@@ -138,7 +143,7 @@ class _BudgetTelefonoState extends State<_BudgetTelefono>
                     centesimi: dati.voceNascosta(c.id)?.disponibile ?? 0,
                   ),
                   IconButton(
-                    tooltip: 'Ripristina ${c.nome}',
+                    tooltip: context.l.ripristinaNome(c.nome),
                     icon: const Icon(Icons.visibility_outlined, size: 20),
                     onPressed: () =>
                         StatoApp.leggi(context).db.impostaNascosta(c.id, false),
@@ -177,7 +182,7 @@ class _BudgetTelefonoState extends State<_BudgetTelefono>
                   ),
                   MenuStorico(
                     categorie: categorie,
-                    ambito: 'il gruppo ${g.nome}',
+                    ambito: context.l.ambitoGruppo(g.nome),
                   ),
                   MenuGruppo(gruppo: g),
                   const Spacer(),
@@ -186,7 +191,7 @@ class _BudgetTelefonoState extends State<_BudgetTelefono>
                     key: ValueKey('assegnato-${g.id}'),
                     categorie: categorie,
                     riepilogo: r,
-                    ambito: 'il gruppo ${g.nome}',
+                    ambito: context.l.ambitoGruppo(g.nome),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 4,
@@ -228,7 +233,7 @@ class _BudgetTelefonoState extends State<_BudgetTelefono>
                             children: [
                               Text(c.nome, style: stile(dimensione: 15)),
                               Text(
-                                _dettaglio(v, r.mese),
+                                _dettaglio(context, v, r.mese),
                                 style: v.obiettivo == null
                                     ? stileSpeso(
                                         v,
@@ -401,9 +406,9 @@ class DisponibileConFreccia extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Tooltip(
-            message: 'Lo sforamento passa alla categoria del mese successivo',
-            child: Icon(
+          Tooltip(
+            message: context.l.sforamentoPassaTooltip,
+            child: const Icon(
               Icons.redo,
               key: Key('freccia-sforamento-disponibile'),
               size: 14,

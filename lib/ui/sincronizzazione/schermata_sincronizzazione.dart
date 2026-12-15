@@ -15,7 +15,10 @@ import '../../dati/cartelle_budget.dart';
 import '../../dati/dropbox.dart';
 import '../../dati/protezione.dart';
 import '../../dati/sincronizzazione.dart';
+import '../../l10n/app_localizations.dart';
+import '../../l10n/contesto.dart';
 import '../password.dart';
+import '../formati.dart';
 import '../stato_app.dart';
 import '../tema.dart';
 import 'avviso_eliminato.dart';
@@ -64,14 +67,14 @@ String _cartellaPrincipale(String percorso) {
   return percorso;
 }
 
-String _oraBreve(DateTime d) {
+String _oraBreve(AppLocalizations l, DateTime d) {
   final oggi = DateTime.now();
   final hh = d.hour.toString().padLeft(2, '0');
   final mm = d.minute.toString().padLeft(2, '0');
   if (d.year == oggi.year && d.month == oggi.month && d.day == oggi.day) {
-    return 'oggi alle $hh:$mm';
+    return l.sncOggiAlle('$hh:$mm');
   }
-  return 'il ${d.day}/${d.month}/${d.year} alle $hh:$mm';
+  return l.sncIlAlle(dataCompleta(d), '$hh:$mm');
 }
 
 class SchermataSincronizzazione extends StatelessWidget {
@@ -89,7 +92,7 @@ class SchermataSincronizzazione extends StatelessWidget {
               ? null
               : AppBar(
                   title: Text(
-                    'Sincronizzazione',
+                    context.l.sezioneSincronizzazione,
                     style: stile(dimensione: 20, peso: 700, titolo: true),
                   ),
                 ),
@@ -103,7 +106,7 @@ class SchermataSincronizzazione extends StatelessWidget {
               children: [
                 if (largo) ...[
                   Text(
-                    'Sincronizzazione',
+                    context.l.sezioneSincronizzazione,
                     style: stile(dimensione: 26, peso: 700, titolo: true),
                   ),
                   const SizedBox(height: 16),
@@ -143,14 +146,9 @@ class _SoloDesktop extends StatelessWidget {
   const _SoloDesktop();
 
   @override
-  Widget build(BuildContext context) => const Column(
+  Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      _Paragrafo(
-        'La sincronizzazione funziona su Windows e Linux (attraverso una '
-        'cartella di Dropbox) e su Android (collegandosi a Dropbox).',
-      ),
-    ],
+    children: [_Paragrafo(context.l.sncSoloDesktop)],
   );
 }
 
@@ -167,8 +165,9 @@ class _NonAttivaState extends State<_NonAttiva> {
 
   Future<void> _attiva() async {
     final stato = StatoApp.leggi(context);
+    final l = context.l;
     final scelta = await FilePicker.pickDirectory(
-      dialogTitle: 'Cartella condivisa per DuckySaving',
+      dialogTitle: l.sncCartellaCondivisaPer,
     );
     if (scelta == null) return;
     setState(() {
@@ -181,7 +180,7 @@ class _NonAttivaState extends State<_NonAttiva> {
       await stato.avviaSinc();
     } catch (e) {
       if (mounted) {
-        setState(() => _errore = 'Non riesco a usare la cartella: $e');
+        setState(() => _errore = l.sncNonRiescoUsare('$e'));
       }
     } finally {
       if (mounted) setState(() => _inCorso = false);
@@ -194,16 +193,8 @@ class _NonAttivaState extends State<_NonAttiva> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _Paragrafo(
-          'Per usare questo budget su più computer, scegli una cartella dentro '
-          'Dropbox (per esempio "Dropbox/DuckySaving"). DuckySaving ci scrive '
-          'le modifiche di questo computer e legge quelle degli altri: ognuno '
-          'tiene i suoi dati e funziona anche senza rete.',
-        ),
-        const _Paragrafo(
-          'La stessa cartella può contenere più budget: ognuno ha la sua '
-          'sottocartella.',
-        ),
+        _Paragrafo(context.l.sncSpiegaCartella),
+        _Paragrafo(context.l.sncSpiegaPiuBudget),
         const SizedBox(height: 4),
         Wrap(
           spacing: 12,
@@ -213,14 +204,16 @@ class _NonAttivaState extends State<_NonAttiva> {
               onPressed: _inCorso ? null : _attiva,
               icon: const Icon(Icons.folder_shared_outlined, size: 18),
               label: Text(
-                'Sincronizza "${stato.budget?.nome ?? 'questo budget'}"',
+                context.l.sncSincronizzaBudget(
+                  stato.budget?.nome ?? context.l.sncQuestoBudget,
+                ),
               ),
             ),
             if (stato.budgetMultipli)
               OutlinedButton.icon(
                 onPressed: _inCorso ? null : () => apriBudgetCondiviso(context),
                 icon: const Icon(Icons.download_outlined, size: 18),
-                label: const Text('Apri un budget già condiviso'),
+                label: Text(context.l.sncApriGiaCondiviso),
               ),
           ],
         ),
@@ -276,7 +269,10 @@ class _NonAttivaDropboxState extends State<_NonAttivaDropbox> {
     super.dispose();
   }
 
-  Future<void> _esegui(Future<void> Function() lavoro, String errore) async {
+  Future<void> _esegui(
+    Future<void> Function() lavoro,
+    String Function(String) errore,
+  ) async {
     setState(() {
       _inCorso = true;
       _errore = null;
@@ -286,7 +282,7 @@ class _NonAttivaDropboxState extends State<_NonAttivaDropbox> {
     } on ErroreDropbox catch (e) {
       if (mounted) setState(() => _errore = e.messaggio);
     } catch (e) {
-      if (mounted) setState(() => _errore = '$errore: $e');
+      if (mounted) setState(() => _errore = errore('$e'));
     } finally {
       if (mounted) setState(() => _inCorso = false);
     }
@@ -295,9 +291,10 @@ class _NonAttivaDropboxState extends State<_NonAttivaDropbox> {
   Future<void> _apriDropbox() async {
     final chiave = _chiave.text.trim();
     if (chiave.isEmpty) {
-      setState(() => _errore = 'Scrivi prima la chiave dell\'app Dropbox.');
+      setState(() => _errore = context.l.sncScriviChiave);
       return;
     }
+    final l = context.l;
     await _esegui(() async {
       final v = ConnessioneDropbox.nuovaVerifica();
       final aperto = await launchUrl(
@@ -305,7 +302,7 @@ class _NonAttivaDropboxState extends State<_NonAttivaDropbox> {
         mode: LaunchMode.externalApplication,
       );
       if (!aperto) {
-        throw ErroreDropbox('Non riesco ad aprire il browser.');
+        throw ErroreDropbox(l.sncNonRiescoAprireBrowser);
       }
       if (mounted) {
         setState(() {
@@ -313,15 +310,16 @@ class _NonAttivaDropboxState extends State<_NonAttivaDropbox> {
           _attesaCodice = true;
         });
       }
-    }, 'Non riesco ad aprire Dropbox');
+    }, l.sncNonRiescoAprireDropbox);
   }
 
   Future<void> _confermaCodice() async {
     final codice = _codice.text.trim();
     if (codice.isEmpty || _verifica == null) {
-      setState(() => _errore = 'Incolla il codice mostrato da Dropbox.');
+      setState(() => _errore = context.l.sncIncollaCodice);
       return;
     }
+    final l = context.l;
     await _esegui(() async {
       final c = await ConnessioneDropbox.collega(
         chiaveApp: _chiave.text.trim(),
@@ -337,7 +335,7 @@ class _NonAttivaDropboxState extends State<_NonAttivaDropbox> {
           _codice.clear();
         });
       }
-    }, 'Non riesco a collegare Dropbox');
+    }, l.sncNonRiescoCollegareDropbox);
   }
 
   Future<void> _scollega() async {
@@ -354,15 +352,16 @@ class _NonAttivaDropboxState extends State<_NonAttivaDropbox> {
     final stato = StatoApp.leggi(context);
     final percorso = percorsoDropbox(_cartella.text);
     if (percorso.isEmpty) {
-      setState(() => _errore = 'Scrivi il nome della cartella di Dropbox.');
+      setState(() => _errore = context.l.sncScriviCartella);
       return;
     }
+    final l = context.l;
     await _esegui(() async {
       // Prova subito l'accesso: così un errore si vede qui.
       await _connessione!.elenca(percorso);
       await RegistroSinc(stato.db).attiva('$prefissoDropbox$percorso');
       await stato.avviaSinc();
-    }, 'Non riesco a usare la cartella');
+    }, l.sncNonRiescoUsare);
   }
 
   Widget _campo(TextEditingController c, String etichetta, {String? aiuto}) =>
@@ -386,47 +385,35 @@ class _NonAttivaDropboxState extends State<_NonAttivaDropbox> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (!collegato) ...[
-          const _Paragrafo(
-            'Per usare questo budget anche sui computer, DuckySaving si '
-            'collega al tuo Dropbox. Non serve la password: Dropbox ti chiede '
-            'il permesso nel browser. La chiave dell\'app è già inserita: tocca '
-            '"Collega Dropbox".',
-          ),
-          _campo(_chiave, 'Chiave dell\'app Dropbox'),
+          _Paragrafo(context.l.sncSpiegaDropbox),
+          _campo(_chiave, context.l.sncChiaveApp),
           const SizedBox(height: 12),
           FilledButton.icon(
             onPressed: _inCorso ? null : _apriDropbox,
             icon: const Icon(Icons.link, size: 18),
-            label: const Text('Collega Dropbox'),
+            label: Text(context.l.sncCollegaDropbox),
           ),
           if (_attesaCodice) ...[
             const SizedBox(height: 16),
-            const _Paragrafo(
-              'Nel browser tocca "Consenti" e copia il codice che Dropbox '
-              'mostra, poi torna qui e incollalo.',
-            ),
-            _campo(_codice, 'Codice di Dropbox'),
+            _Paragrafo(context.l.sncNelBrowser),
+            _campo(_codice, context.l.sncCodiceDropbox),
             const SizedBox(height: 12),
             FilledButton(
               onPressed: _inCorso ? null : _confermaCodice,
-              child: const Text('Conferma'),
+              child: Text(context.l.bnConferma),
             ),
           ],
         ] else ...[
-          const _Paragrafo(
-            'Dropbox è collegato. Scegli la cartella dove stanno i budget '
-            'condivisi: sui computer è la stessa cartella dentro Dropbox. '
-            'Ognuno tiene i suoi dati e funziona anche senza rete.',
-          ),
+          _Paragrafo(context.l.sncDropboxCollegato),
           _campo(
             _cartella,
-            'Cartella di Dropbox',
-            aiuto: 'Per esempio DuckySaving: la crea se non c\'è.',
+            context.l.sncCartellaDropbox,
+            aiuto: context.l.sncCartellaEsempio,
           ),
           TextButton.icon(
             onPressed: _inCorso ? null : _sfoglia,
             icon: const Icon(Icons.folder_open, size: 18),
-            label: const Text('Sfoglia Dropbox'),
+            label: Text(context.l.sncSfogliaDropbox),
           ),
           const SizedBox(height: 12),
           Wrap(
@@ -437,7 +424,9 @@ class _NonAttivaDropboxState extends State<_NonAttivaDropbox> {
                 onPressed: _inCorso ? null : _attiva,
                 icon: const Icon(Icons.cloud_sync_outlined, size: 18),
                 label: Text(
-                  'Sincronizza "${stato.budget?.nome ?? 'questo budget'}"',
+                  context.l.sncSincronizzaBudget(
+                    stato.budget?.nome ?? context.l.sncQuestoBudget,
+                  ),
                 ),
               ),
               if (stato.budgetMultipli)
@@ -446,11 +435,11 @@ class _NonAttivaDropboxState extends State<_NonAttivaDropbox> {
                       ? null
                       : () => apriBudgetCondiviso(context),
                   icon: const Icon(Icons.download_outlined, size: 18),
-                  label: const Text('Apri un budget già condiviso'),
+                  label: Text(context.l.sncApriGiaCondiviso),
                 ),
               TextButton(
                 onPressed: _inCorso ? null : _scollega,
-                child: const Text('Scollega Dropbox'),
+                child: Text(context.l.sncScollegaDropbox),
               ),
             ],
           ),
@@ -483,20 +472,16 @@ class _Attiva extends StatelessWidget {
     final conferma = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('Smettere di sincronizzare?'),
-        content: const Text(
-          'Il budget resta su questo computer com\'è ora. Le modifiche fatte '
-          'qui non arriveranno più agli altri dispositivi, e viceversa, '
-          'finché non riattivi la sincronizzazione.',
-        ),
+        title: Text(c.l.sncSmettereTitolo),
+        content: Text(c.l.sncSmettereTesto),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c, false),
-            child: const Text('Annulla'),
+            child: Text(c.l.annulla),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(c, true),
-            child: const Text('Smetti'),
+            child: Text(c.l.sncSmetti),
           ),
         ],
       ),
@@ -519,7 +504,10 @@ class _Attiva extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('CARTELLA CONDIVISA', style: stileIntestazione),
+                Text(
+                  context.l.sncCartellaCondivisaIntestazione,
+                  style: stileIntestazione,
+                ),
                 const SizedBox(height: 4),
                 SelectableText(
                   _nomeCartella(info.cartella ?? ''),
@@ -537,8 +525,7 @@ class _Attiva extends StatelessWidget {
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
-                          'Budget protetto da password: i file nella '
-                          'cartella condivisa sono cifrati.',
+                          context.l.sncBudgetProtetto,
                           style: stile(colore: Colori.testoTenue),
                         ),
                       ),
@@ -548,7 +535,7 @@ class _Attiva extends StatelessWidget {
                 const SizedBox(height: 16),
                 if (sinc == null)
                   Text(
-                    'La sincronizzazione partirà alla prossima apertura.',
+                    context.l.sncPartiraApertura,
                     style: stile(colore: Colori.testoTenue),
                   )
                 else
@@ -565,11 +552,11 @@ class _Attiva extends StatelessWidget {
                       FilledButton.icon(
                         onPressed: () => sinc.sincronizza(),
                         icon: const Icon(Icons.sync, size: 18),
-                        label: const Text('Sincronizza ora'),
+                        label: Text(context.l.sncSincronizzaOra),
                       ),
                     OutlinedButton(
                       onPressed: () => _disattiva(context),
-                      child: const Text('Smetti di sincronizzare'),
+                      child: Text(context.l.sncSmettiDiSincronizzare),
                     ),
                   ],
                 ),
@@ -578,20 +565,14 @@ class _Attiva extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 24),
-        Text('ALTRI DISPOSITIVI', style: stileIntestazione),
+        Text(context.l.sncAltriDispositivi, style: stileIntestazione),
         const SizedBox(height: 8),
         _AltriDispositivi(info: info),
         const SizedBox(height: 24),
         _Paragrafo(
           dropboxDisponibile
-              ? 'Per aprire questo budget su un computer: installa DuckySaving '
-                    'e Dropbox, apri "I miei budget", scegli "Apri un budget '
-                    'condiviso" e indica la cartella di Dropbox che vedi qui '
-                    'sopra.'
-              : 'Per aprire questo budget su un altro computer: installa '
-                    'DuckySaving, apri "I miei budget" e scegli "Apri un '
-                    'budget condiviso", indicando la stessa cartella di '
-                    'Dropbox.',
+              ? context.l.sncPerAprireAndroid
+              : context.l.sncPerAprireComputer,
         ),
       ],
     );
@@ -608,23 +589,23 @@ class _StatoGiro extends StatelessWidget {
     if (stato.inCorso) {
       return Row(
         children: [
-          const SizedBox(
+          SizedBox(
             width: 16,
             height: 16,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              semanticsLabel: 'Caricamento in corso',
+              semanticsLabel: context.l.caricamentoInCorso,
             ),
           ),
           const SizedBox(width: 8),
-          Text('Sincronizzazione in corso…', style: stile()),
+          Text(context.l.sncInCorso, style: stile()),
         ],
       );
     }
     if (stato.eliminato) return const AvvisoBudgetEliminato();
     if (stato.errore != null) {
       return Text(
-        'Ultimo tentativo non riuscito: ${stato.errore}',
+        context.l.sncUltimoTentativo('${stato.errore}'),
         style: stile(colore: const Color(0xFFB3261E)),
       );
     }
@@ -636,8 +617,8 @@ class _StatoGiro extends StatelessWidget {
         Expanded(
           child: Text(
             ultima == null
-                ? 'In attesa del primo giro'
-                : 'Allineato ${_oraBreve(ultima)}',
+                ? context.l.sncInAttesaPrimoGiro
+                : context.l.sncAllineato(_oraBreve(context.l, ultima)),
             style: stile(),
           ),
         ),
@@ -705,18 +686,12 @@ class _AltriDispositiviState extends State<_AltriDispositivi> {
     future: _elenco,
     builder: (context, dati) {
       if (dati.hasError) {
-        return const _Paragrafo(
-          'Non riesco a leggere l\'elenco degli altri dispositivi: '
-          'riprova dopo "Sincronizza ora".',
-        );
+        return _Paragrafo(context.l.sncNonRiescoElenco);
       }
       final altri = dati.data;
       if (altri == null) return const SizedBox(height: 24);
       if (altri.isEmpty) {
-        return const _Paragrafo(
-          'Nessun altro dispositivo ancora: le modifiche di questo '
-          'dispositivo sono già nella cartella e aspettano il prossimo.',
-        );
+        return _Paragrafo(context.l.sncNessunAltro);
       }
       return Riquadro(
         child: Column(
@@ -727,7 +702,11 @@ class _AltriDispositiviState extends State<_AltriDispositivi> {
                 title: Text(a.nome),
                 subtitle: a.aggiornato == null
                     ? null
-                    : Text('Ultima modifica ${_oraBreve(a.aggiornato!)}'),
+                    : Text(
+                        context.l.sncUltimaModifica(
+                          _oraBreve(context.l, a.aggiornato!),
+                        ),
+                      ),
               ),
           ],
         ),
@@ -744,6 +723,7 @@ Future<void> apriBudgetCondiviso(BuildContext context) async {
   final archivio = stato.archivio;
   if (archivio == null) return;
   final messaggi = ScaffoldMessenger.maybeOf(context);
+  final l = context.l;
   void avvisa(String testo) =>
       messaggi?.showSnackBar(SnackBar(content: Text(testo)));
 
@@ -751,7 +731,7 @@ Future<void> apriBudgetCondiviso(BuildContext context) async {
   final CartellaSinc cartella;
   if (dropboxDisponibile) {
     if (await DropboxSalvato.corrente() == null) {
-      avvisa('Collega prima Dropbox da Sincronizzazione.');
+      avvisa(l.sncCollegaPrima);
       return;
     }
     if (!context.mounted) return;
@@ -762,7 +742,7 @@ Future<void> apriBudgetCondiviso(BuildContext context) async {
     cartella = cartellaDa(percorso, DropboxSalvato.richiedi);
   } else {
     final scelta = await FilePicker.pickDirectory(
-      dialogTitle: 'Cartella condivisa di DuckySaving',
+      dialogTitle: l.sncCartellaCondivisaDialogo,
     );
     if (scelta == null || !context.mounted) return;
     percorso = _cartellaPrincipale(percorsoScelto(scelta));
@@ -789,7 +769,7 @@ Future<void> apriBudgetCondiviso(BuildContext context) async {
       : await showDialog<BudgetCondiviso>(
           context: context,
           builder: (c) => SimpleDialog(
-            title: const Text('Quale budget?'),
+            title: Text(c.l.sncQualeBudget),
             children: [
               for (final b in condivisi)
                 SimpleDialogOption(
@@ -809,7 +789,7 @@ Future<void> apriBudgetCondiviso(BuildContext context) async {
                       if (b.aggiornato != null) ...[
                         const SizedBox(width: 16),
                         Text(
-                          'agg. ${_oraBreve(b.aggiornato!)}',
+                          c.l.sncAgg(_oraBreve(c.l, b.aggiornato!)),
                           style: Theme.of(c).textTheme.bodySmall,
                         ),
                       ],
@@ -829,7 +809,7 @@ Future<void> apriBudgetCondiviso(BuildContext context) async {
   if (protezione != null) {
     chiave = await chiediPasswordBudget(
       context,
-      nome: 'budget condiviso',
+      nome: l.sncBudgetCondivisoNome,
       sblocca: protezione.sblocca,
     );
     if (chiave == null || !context.mounted) return;
@@ -860,7 +840,7 @@ Future<void> apriBudgetCondiviso(BuildContext context) async {
   );
   if (gia != null) {
     if (!context.mounted) return;
-    avvisa('"${gia.nome}" è già su questo dispositivo: apro quello.');
+    avvisa(l.sncGiaSuDispositivo(gia.nome));
     if (gia.id == aperto?.id) {
       await stato.avviaSinc();
     } else {
@@ -879,22 +859,16 @@ Future<void> apriBudgetCondiviso(BuildContext context) async {
     final prosegui = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('Esiste già un budget con questo nome'),
-        content: Text(
-          'Su questo dispositivo c\'è già un budget «$nome» non collegato a '
-          'questo della cartella condivisa. Il tuo budget non viene toccato: '
-          'quello della cartella si apre come copia separata, per esempio '
-          '«$nome (2)». Se erano lo stesso budget, poi elimina il doppione '
-          'da «I miei budget».',
-        ),
+        title: Text(c.l.sncEsisteGiaTitolo),
+        content: Text(c.l.sncEsisteGiaTesto(nome)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c, false),
-            child: const Text('Annulla'),
+            child: Text(c.l.annulla),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(c, true),
-            child: const Text('Apri come copia'),
+            child: Text(c.l.sncApriComeCopia),
           ),
         ],
       ),
@@ -979,15 +953,15 @@ class _DialogoCartellaDropboxState extends State<DialogoCartellaDropbox> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Cartella di Dropbox'),
+    title: Text(context.l.sncCartellaDropbox),
     content: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         TextField(
           controller: _campo,
-          decoration: const InputDecoration(
-            helperText: 'La cartella dei budget condivisi',
+          decoration: InputDecoration(
+            helperText: context.l.sncCartellaBudgetCondivisi,
           ),
           onSubmitted: (v) => Navigator.pop(context, v),
         ),
@@ -995,18 +969,18 @@ class _DialogoCartellaDropboxState extends State<DialogoCartellaDropbox> {
         OutlinedButton.icon(
           onPressed: _sfoglia,
           icon: const Icon(Icons.folder_open, size: 18),
-          label: const Text('Sfoglia Dropbox'),
+          label: Text(context.l.sncSfogliaDropbox),
         ),
       ],
     ),
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('Annulla'),
+        child: Text(context.l.annulla),
       ),
       FilledButton(
         onPressed: () => Navigator.pop(context, _campo.text),
-        child: const Text('Cerca'),
+        child: Text(context.l.sncCerca),
       ),
     ],
   );

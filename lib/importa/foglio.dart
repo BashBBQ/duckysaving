@@ -17,6 +17,8 @@ library;
 import 'dart:typed_data';
 
 import '../core/importo.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/contesto.dart';
 import 'tabella.dart';
 
 /// Che cosa contiene il foglio.
@@ -24,19 +26,28 @@ enum TipoFoglio { transazioni, budget }
 
 /// Le informazioni che si possono leggere da una colonna.
 enum Campo {
-  data('Data'),
-  importo('Importo'),
-  uscita('Uscita'),
-  entrata('Entrata'),
-  beneficiario('Beneficiario'),
-  categoria('Categoria'),
-  nota('Nota'),
-  conto('Conto'),
-  gruppo('Gruppo');
+  data,
+  importo,
+  uscita,
+  entrata,
+  beneficiario,
+  categoria,
+  nota,
+  conto,
+  gruppo;
 
-  const Campo(this.etichetta);
-
-  final String etichetta;
+  /// Nome del campo nella lingua dell'app.
+  String etichetta(AppLocalizations l) => switch (this) {
+    data => l.data,
+    importo => l.importo,
+    uscita => l.impCampoUscita,
+    entrata => l.impCampoEntrata,
+    beneficiario => l.beneficiario,
+    categoria => l.categoria,
+    nota => l.nota,
+    conto => l.conto,
+    gruppo => l.gruppo,
+  };
 
   /// I campi che servono per ogni tipo di foglio, nell'ordine in cui si
   /// mostrano.
@@ -103,20 +114,17 @@ class Mappatura {
   }
 
   /// Che cosa manca per poter leggere il foglio, oppure `null`.
-  String? get mancante {
+  Messaggio? get mancante {
     bool ha(Campo c) => colonne.containsKey(c);
     switch (tipo) {
       case TipoFoglio.transazioni:
-        if (!ha(Campo.data)) return 'Scegli la colonna della data.';
+        if (!ha(Campo.data)) return (l) => l.impMancaData;
         if (!ha(Campo.importo) && !ha(Campo.uscita) && !ha(Campo.entrata)) {
-          return 'Scegli la colonna dell\'importo, oppure quelle delle '
-              'uscite e delle entrate.';
+          return (l) => l.impMancaImporto;
         }
       case TipoFoglio.budget:
-        if (!ha(Campo.categoria)) return 'Scegli la colonna delle categorie.';
-        if (!ha(Campo.importo)) {
-          return 'Scegli la colonna dell\'importo previsto.';
-        }
+        if (!ha(Campo.categoria)) return (l) => l.impMancaCategorie;
+        if (!ha(Campo.importo)) return (l) => l.impMancaImportoPrevisto;
     }
     return null;
   }
@@ -149,6 +157,10 @@ const Map<Campo, List<String>> _sinonimi = {
     'date',
     'giorno',
     'booking date',
+    'transaction date',
+    'posting date',
+    'value date',
+    'day',
   ],
   Campo.uscita: [
     'uscite',
@@ -159,6 +171,15 @@ const Map<Campo, List<String>> _sinonimi = {
     'outflow',
     'importo uscita',
     'prelievi',
+    'expense',
+    'expenses',
+    'debit',
+    'debits',
+    'withdrawal',
+    'withdrawals',
+    'money out',
+    'paid out',
+    'spent',
   ],
   Campo.entrata: [
     'entrate',
@@ -169,6 +190,14 @@ const Map<Campo, List<String>> _sinonimi = {
     'inflow',
     'importo entrata',
     'versamenti',
+    'income',
+    'credit',
+    'credits',
+    'deposit',
+    'deposits',
+    'money in',
+    'paid in',
+    'received',
   ],
   Campo.importo: [
     'importo mensile',
@@ -180,6 +209,13 @@ const Map<Campo, List<String>> _sinonimi = {
     'ammontare',
     'valore',
     'budget',
+    'monthly amount',
+    'planned',
+    'planned amount',
+    'budgeted',
+    'assigned',
+    'value',
+    'sum',
   ],
   Campo.beneficiario: [
     'beneficiario',
@@ -190,8 +226,12 @@ const Map<Campo, List<String>> _sinonimi = {
     'descrizione',
     'description',
     'nome',
+    'name',
+    'vendor',
+    'counterparty',
+    'recipient',
   ],
-  Campo.categoria: ['categoria', 'category', 'voce'],
+  Campo.categoria: ['categoria', 'category', 'voce', 'categories', 'item'],
   Campo.nota: [
     'nota',
     'note',
@@ -200,9 +240,19 @@ const Map<Campo, List<String>> _sinonimi = {
     'descrizione',
     'description',
     'dettagli',
+    'notes',
+    'details',
+    'reference',
+    'remittance information',
   ],
-  Campo.conto: ['conto', 'account', 'carta'],
-  Campo.gruppo: ['gruppo', 'group', 'macrocategoria'],
+  Campo.conto: ['conto', 'account', 'carta', 'card', 'account name'],
+  Campo.gruppo: [
+    'gruppo',
+    'group',
+    'macrocategoria',
+    'category group',
+    'master category',
+  ],
 };
 
 /// Quanto bene [nome] corrisponde a [campo]: 0 è il sinonimo migliore,
@@ -282,10 +332,15 @@ Mappatura proponiMappatura(Foglio foglio) {
 }
 
 /// Nome da mostrare per una colonna: la lettera e, se c'è, l'intestazione.
-String nomeColonna(Foglio foglio, Mappatura m, int colonna) {
+String nomeColonna(
+  AppLocalizations l,
+  Foglio foglio,
+  Mappatura m,
+  int colonna,
+) {
   final titolo = foglio.cella(m.intestazione, colonna).testo.trim();
   final lettera = letteraColonna(colonna);
-  return titolo.isEmpty ? 'Colonna $lettera' : '$lettera · $titolo';
+  return titolo.isEmpty ? l.impColonnaLettera(lettera) : '$lettera · $titolo';
 }
 
 // ---------------------------------------------------------------------------
@@ -294,9 +349,12 @@ String nomeColonna(Foglio foglio, Mappatura m, int colonna) {
 /// Errore di una singola cella; il messaggio va nell'elenco delle righe
 /// scartate.
 class CellaNonValida implements Exception {
-  CellaNonValida(this.messaggio);
+  CellaNonValida(this.testo);
 
-  final String messaggio;
+  final Messaggio testo;
+
+  /// Il messaggio in italiano, per i registri e i test.
+  String get messaggio => testo(lProvvisoria);
 
   @override
   String toString() => messaggio;
@@ -307,13 +365,13 @@ int? importoCella(Cella cella) {
   if (cella.isEmpty) return null;
   if (cella.numero) {
     final v = centesimiDaNumero(cella.testo);
-    if (v == null) throw CellaNonValida('importo non valido: "$cella"');
+    if (v == null) throw CellaNonValida((l) => l.impCellaImporto('$cella'));
     return v;
   }
   try {
     return centesimiDaTesto(cella.testo);
   } on ImportoNonValido {
-    throw CellaNonValida('importo non valido: "${cella.testo}"');
+    throw CellaNonValida((l) => l.impCellaImporto(cella.testo));
   }
 }
 
@@ -354,7 +412,7 @@ DateTime? dataCella(Cella cella, OrdineData ordine) {
   if (cella.numero) {
     final giorni = int.tryParse(testo.split('.').first);
     if (giorni == null || giorni < 1 || giorni > 2958465) {
-      throw CellaNonValida('data non valida: "$testo"');
+      throw CellaNonValida((l) => l.impCellaData(testo));
     }
     // Excel conta i giorni dal 30 dicembre 1899 (con il finto 29 febbraio
     // 1900, che per le date reali non conta).
@@ -363,7 +421,7 @@ DateTime? dataCella(Cella cella, OrdineData ordine) {
   }
   final soloData = testo.split(RegExp(r'T|\s+\d{1,2}:')).first.trim();
   final parti = soloData.split(RegExp(r'[/.\-\s]+'));
-  if (parti.length != 3) throw CellaNonValida('data non valida: "$testo"');
+  if (parti.length != 3) throw CellaNonValida((l) => l.impCellaData(testo));
   int? numero(String p) => int.tryParse(p);
   int anno, mese, giorno;
   final meseScritto =
@@ -400,7 +458,7 @@ DateTime? dataCella(Cella cella, OrdineData ordine) {
       mese > 12 ||
       giorno < 1 ||
       data.month != mese) {
-    throw CellaNonValida('data non valida: "$testo"');
+    throw CellaNonValida((l) => l.impCellaData(testo));
   }
   return data;
 }
@@ -451,7 +509,7 @@ class VocePiano {
 }
 
 /// Una riga che non si importa, con il motivo.
-typedef RigaScartata = ({int riga, String motivo});
+typedef RigaScartata = ({int riga, Messaggio motivo});
 
 /// Il contenuto del foglio secondo la mappatura.
 class LetturaFoglio {
@@ -491,7 +549,7 @@ LetturaFoglio leggiFoglio(Foglio foglio, Mappatura m) {
         if (col.values.every((c) => foglio.cella(r, c).isEmpty)) continue;
         try {
           final data = dataCella(foglio.cella(r, col[Campo.data]!), ordine);
-          if (data == null) throw CellaNonValida('manca la data');
+          if (data == null) throw CellaNonValida((l) => l.impCellaMancaData);
           var importo = 0;
           if (col[Campo.importo] case final c?) {
             final v = importoCella(foglio.cella(r, c)) ?? 0;
@@ -517,7 +575,7 @@ LetturaFoglio leggiFoglio(Foglio foglio, Mappatura m) {
             ),
           );
         } on CellaNonValida catch (e) {
-          lettura.scartate.add((riga: r + 1, motivo: e.messaggio));
+          lettura.scartate.add((riga: r + 1, motivo: e.testo));
         }
       }
     case TipoFoglio.budget:
@@ -547,7 +605,10 @@ LetturaFoglio leggiFoglio(Foglio foglio, Mappatura m) {
         final cellaImporto = foglio.cella(r, col[Campo.importo]!);
         if (nome == null) {
           if (!cellaImporto.isEmpty) {
-            lettura.scartate.add((riga: r + 1, motivo: 'manca la categoria'));
+            lettura.scartate.add((
+              riga: r + 1,
+              motivo: (l) => l.impCellaMancaCategoria,
+            ));
           }
           continue;
         }
@@ -565,7 +626,7 @@ LetturaFoglio leggiFoglio(Foglio foglio, Mappatura m) {
             ),
           );
         } on CellaNonValida catch (e) {
-          lettura.scartate.add((riga: r + 1, motivo: e.messaggio));
+          lettura.scartate.add((riga: r + 1, motivo: e.testo));
         }
       }
   }
@@ -654,93 +715,138 @@ String chiaveNome(String nome) =>
 // Modello da compilare
 
 /// Nome del file del modello proposto al salvataggio.
-const nomeModello = 'DuckySaving - modello da compilare.xlsx';
+String nomeModello(AppLocalizations l) => l.impNomeFileModello;
 
 /// Il modello `.xlsx` da compilare e poi importare: un foglio "Budget" con
 /// gruppi, categorie e importo mensile, e un foglio "Transazioni". Le
-/// intestazioni sono quelle che l'importazione riconosce da sola.
-Uint8List modelloDaCompilare() => scriviXlsx([
-  (
-    nome: 'Budget',
-    larghezze: const [20, 28, 18],
-    righe: const [
-      ['Gruppo', 'Categoria', 'Importo mensile'],
-      ['Spese fisse', 'Affitto', '750,00'],
-      ['Spese fisse', 'Bollette', '140,00'],
-      ['Spese fisse', 'Internet e telefono', '45,00'],
-      ['Vita quotidiana', 'Spesa alimentare', '400,00'],
-      ['Vita quotidiana', 'Trasporti', '90,00'],
-      ['Obiettivi', 'Fondo emergenze', '200,00'],
-    ],
-  ),
-  (
-    nome: 'Transazioni',
-    larghezze: const [12, 18, 22, 22, 26, 12, 12],
-    righe: const [
-      [
-        'Data',
-        'Conto',
-        'Beneficiario',
-        'Categoria',
-        'Nota',
-        'Uscita',
-        'Entrata',
+/// intestazioni sono quelle che l'importazione riconosce da sola, nella
+/// lingua di [l].
+Uint8List modelloDaCompilare(AppLocalizations l) {
+  final en = l.localeName.startsWith('en');
+  String t(String it, String inglese) => en ? inglese : it;
+  return scriviXlsx([
+    (
+      nome: t('Budget', 'Budget'),
+      larghezze: const [20, 28, 18],
+      righe: [
+        [
+          t('Gruppo', 'Group'),
+          t('Categoria', 'Category'),
+          t('Importo mensile', 'Monthly amount'),
+        ],
+        [
+          t('Spese fisse', 'Fixed costs'),
+          t('Affitto', 'Rent'),
+          t('750,00', '750.00'),
+        ],
+        [
+          t('Spese fisse', 'Fixed costs'),
+          t('Bollette', 'Utilities'),
+          t('140,00', '140.00'),
+        ],
+        [
+          t('Spese fisse', 'Fixed costs'),
+          t('Internet e telefono', 'Internet and phone'),
+          t('45,00', '45.00'),
+        ],
+        [
+          t('Vita quotidiana', 'Daily life'),
+          t('Spesa alimentare', 'Groceries'),
+          t('400,00', '400.00'),
+        ],
+        [
+          t('Vita quotidiana', 'Daily life'),
+          t('Trasporti', 'Transport'),
+          t('90,00', '90.00'),
+        ],
+        [
+          t('Obiettivi', 'Goals'),
+          t('Fondo emergenze', 'Emergency fund'),
+          t('200,00', '200.00'),
+        ],
       ],
-      [
-        '01/11/2026',
-        'Conto corrente',
-        'Datore di lavoro',
-        '',
-        'Stipendio',
-        '',
-        '2.255,00',
+    ),
+    (
+      nome: t('Transazioni', 'Transactions'),
+      larghezze: const [12, 18, 22, 22, 26, 12, 12],
+      righe: [
+        [
+          t('Data', 'Date'),
+          t('Conto', 'Account'),
+          t('Beneficiario', 'Payee'),
+          t('Categoria', 'Category'),
+          t('Nota', 'Note'),
+          t('Uscita', 'Expense'),
+          t('Entrata', 'Income'),
+        ],
+        [
+          t('01/11/2026', '2026-11-01'),
+          t('Conto corrente', 'Checking account'),
+          t('Datore di lavoro', 'Employer'),
+          '',
+          t('Stipendio', 'Salary'),
+          '',
+          t('2.255,00', '2255.00'),
+        ],
+        [
+          t('02/11/2026', '2026-11-02'),
+          t('Conto corrente', 'Checking account'),
+          t('Proprietario', 'Landlord'),
+          t('Affitto', 'Rent'),
+          '',
+          t('750,00', '750.00'),
+          '',
+        ],
+        [
+          t('05/11/2026', '2026-11-05'),
+          t('Carta di credito', 'Credit card'),
+          t('Supermercato', 'Supermarket'),
+          t('Spesa alimentare', 'Groceries'),
+          '',
+          t('62,40', '62.40'),
+          '',
+        ],
+        [
+          t('07/11/2026', '2026-11-07'),
+          t('Contanti', 'Cash'),
+          t('Bar', 'Cafe'),
+          t('Ristoranti e bar', 'Restaurants and cafes'),
+          t('Colazione', 'Breakfast'),
+          t('4,50', '4.50'),
+          '',
+        ],
       ],
-      [
-        '02/11/2026',
-        'Conto corrente',
-        'Proprietario',
-        'Affitto',
-        '',
-        '750,00',
-        '',
+    ),
+    (
+      nome: t('Istruzioni', 'Instructions'),
+      larghezze: const [100],
+      righe: [
+        [t('Come compilare', 'How to fill it in')],
+        [
+          t(
+            'Foglio Budget: una riga per categoria. Il gruppo è facoltativo; l\'importo mensile diventa l\'assegnato del mese che scegli in DuckySaving.',
+            'Budget sheet: one row per category. The group is optional; the monthly amount becomes the amount assigned in the month you choose in DuckySaving.',
+          ),
+        ],
+        [
+          t(
+            'Foglio Transazioni: data come 03/11/2026; uscita ed entrata in due colonne, senza segno. Senza categoria un\'entrata va in "Da assegnare".',
+            'Transactions sheet: date like 2026-11-03; expense and income in two columns, without a sign. An income without a category goes to "To be assigned".',
+          ),
+        ],
+        [
+          t(
+            'Conto e categoria si abbinano per nome a quelli di DuckySaving; quelli che mancano si creano durante l\'importazione.',
+            'Account and category are matched by name with those in DuckySaving; missing ones are created during the import.',
+          ),
+        ],
+        [
+          t(
+            'Puoi cancellare le righe di esempio e questo foglio. In DuckySaving: Importa > Da foglio di calcolo, poi scegli il foglio.',
+            'You can delete the sample rows and this sheet. In DuckySaving: Import > From a spreadsheet, then choose the file.',
+          ),
+        ],
       ],
-      [
-        '05/11/2026',
-        'Carta di credito',
-        'Supermercato',
-        'Spesa alimentare',
-        '',
-        '62,40',
-        '',
-      ],
-      [
-        '07/11/2026',
-        'Contanti',
-        'Bar',
-        'Ristoranti e bar',
-        'Colazione',
-        '4,50',
-        '',
-      ],
-    ],
-  ),
-  (
-    nome: 'Istruzioni',
-    larghezze: const [100],
-    righe: const [
-      ['Come compilare'],
-      [
-        'Foglio Budget: una riga per categoria. Il gruppo è facoltativo; l\'importo mensile diventa l\'assegnato del mese che scegli in DuckySaving.',
-      ],
-      [
-        'Foglio Transazioni: data come 03/11/2026; uscita ed entrata in due colonne, senza segno. Senza categoria un\'entrata va in "Da assegnare".',
-      ],
-      [
-        'Conto e categoria si abbinano per nome a quelli di DuckySaving; quelli che mancano si creano durante l\'importazione.',
-      ],
-      [
-        'Puoi cancellare le righe di esempio e questo foglio. In DuckySaving: Importa > Da foglio di calcolo, poi scegli il foglio.',
-      ],
-    ],
-  ),
-]);
+    ),
+  ]);
+}

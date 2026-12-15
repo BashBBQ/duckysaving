@@ -5,6 +5,7 @@ import 'package:duckysaving/ui/banche/schermata_banche.dart';
 import 'package:duckysaving/ui/budget/schermata_budget.dart';
 import 'package:duckysaving/ui/stato_app.dart';
 import 'package:flutter/foundation.dart';
+import 'package:duckysaving/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -46,7 +47,12 @@ void main() {
         await tester.pumpWidget(
           AmbitoStato(
             stato: stato,
-            child: const MaterialApp(home: Scaffold(body: SchermataBudget())),
+            child: const MaterialApp(
+              locale: Locale('it'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: Scaffold(body: SchermataBudget()),
+            ),
           ),
         );
         await attendi();
@@ -74,7 +80,7 @@ void main() {
           expect(stato.sezione, Sezione.banche);
         } else {
           expect(find.byType(SchermataBanche), findsOneWidget);
-          await tester.pageBack();
+          await tester.tap(find.byTooltip('Indietro'));
           await attendi();
         }
 

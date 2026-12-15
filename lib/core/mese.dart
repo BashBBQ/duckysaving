@@ -1,3 +1,5 @@
+import 'lingua.dart';
+
 /// Un mese di calendario, unità di base del budget.
 class Mese implements Comparable<Mese> {
   const Mese(this.anno, this.numero)
@@ -60,8 +62,15 @@ class Mese implements Comparable<Mese> {
     'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre',
   ];
 
-  /// Nome per l'interfaccia, es. "novembre 2026".
-  String get nome => '${_nomi[numero - 1]} $anno';
+  static const _nomiInglesi = [
+    'January', 'February', 'March', 'April', 'May', 'June', //
+    'July', 'August', 'September', 'October', 'November', 'December',
+  ];
+
+  /// Nome per l'interfaccia nella lingua corrente, es. "novembre 2026" o
+  /// "November 2026".
+  String get nome =>
+      '${(Lingua.inglese ? _nomiInglesi : _nomi)[numero - 1]} $anno';
 
   @override
   String toString() => nome;

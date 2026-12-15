@@ -52,17 +52,18 @@ class _ReportEntrateUsciteState extends State<ReportEntrateUscite> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l;
     final t = widget.dati.tabella;
     final netto = t.netto;
     final positivi = netto.valori.where((v) => v > 0).length;
     final righe = <_Riga>[
-      _Riga(_TipoRiga.sezione, 'Entrate', const []),
-      _Riga(_TipoRiga.totale, 'Totale entrate', _valori(t.entrate)),
-      _Riga(_TipoRiga.sezione, 'Uscite', const []),
+      _Riga(_TipoRiga.sezione, l.rpEntrate, const []),
+      _Riga(_TipoRiga.totale, l.xlTotaleEntrate, _valori(t.entrate)),
+      _Riga(_TipoRiga.sezione, l.rpUscite, const []),
       for (final g in t.gruppi) ...[
         _Riga(
           _TipoRiga.normale,
-          widget.dati.nomeGruppo(g.id),
+          widget.dati.nomeGruppo(g.id, l.senzaCategoria),
           _valori(g),
           id: g.id ?? '',
           colore: coloreRiga(g),
@@ -71,25 +72,25 @@ class _ReportEntrateUsciteState extends State<ReportEntrateUscite> {
           for (final c in g.figlie)
             _Riga(
               _TipoRiga.figlia,
-              widget.dati.nomeCategoria(c.id),
+              widget.dati.nomeCategoria(c.id, l.senzaCategoria),
               _valori(c),
             ),
       ],
-      _Riga(_TipoRiga.totale, 'Totale uscite', _valori(t.uscite)),
-      _Riga(_TipoRiga.netto, 'Netto', _valori(netto)),
+      _Riga(_TipoRiga.totale, l.xlTotaleUscite, _valori(t.uscite)),
+      _Riga(_TipoRiga.netto, l.xlNetto, _valori(netto)),
     ];
     final etichette = widget.telefono
         ? _larghezzaEtichetteTelefono
         : _larghezzaEtichette;
     final intestazioni = [
       for (final m in t.mesi) meseBreve(m),
-      'Media',
-      'Totale',
+      l.xlMedia,
+      l.totale,
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _titolo('Entrate e uscite', widget.telefono),
+        _titolo(l.rpSchedaEntrateUscite, widget.telefono),
         const SizedBox(height: 12),
         // Prima i totali del periodo, poi le medie al mese; con un mese solo
         // le medie sarebbero uguali ai totali e non si ripetono.
@@ -99,23 +100,23 @@ class _ReportEntrateUsciteState extends State<ReportEntrateUscite> {
           children: [
             NumeroReport(
               importo: euro(t.entrate.totale),
-              etichetta: 'entrate nel periodo',
+              etichetta: l.rpEntrateNelPeriodo,
               telefono: widget.telefono,
             ),
             NumeroReport(
               importo: euro(t.uscite.totale),
-              etichetta: 'uscite nel periodo',
+              etichetta: l.rpUsciteNelPeriodo,
               telefono: widget.telefono,
             ),
             NumeroReport(
               importo: conSegno(netto.totale),
-              etichetta: 'netto nel periodo',
+              etichetta: l.rpNettoNelPeriodo,
               colore: _coloreSegno(netto.totale),
               telefono: widget.telefono,
             ),
             NumeroReport(
-              importo: '$positivi su ${t.mesi.length}',
-              etichetta: 'mesi chiusi in attivo',
+              importo: l.rpNSuTot(positivi, t.mesi.length),
+              etichetta: l.rpMesiInAttivo,
               telefono: widget.telefono,
             ),
           ],
@@ -128,17 +129,17 @@ class _ReportEntrateUsciteState extends State<ReportEntrateUscite> {
             children: [
               NumeroReport(
                 importo: euro(t.entrate.media),
-                etichetta: 'entrate medie al mese',
+                etichetta: l.rpEntrateMedie,
                 telefono: widget.telefono,
               ),
               NumeroReport(
                 importo: euro(t.uscite.media),
-                etichetta: 'uscite medie al mese',
+                etichetta: l.rpUsciteMedie,
                 telefono: widget.telefono,
               ),
               NumeroReport(
                 importo: conSegno(netto.media),
-                etichetta: 'netto medio al mese',
+                etichetta: l.rpNettoMedio,
                 colore: _coloreSegno(netto.media),
                 telefono: widget.telefono,
               ),
@@ -147,8 +148,8 @@ class _ReportEntrateUsciteState extends State<ReportEntrateUscite> {
         ],
         SizedBox(height: widget.telefono ? 16 : 24),
         SezioneReport(
-          titolo: 'Mese per mese',
-          spiegazione: 'Il netto è entrate meno uscite: positivo, il mese ha messo da parte qualcosa. Tocca un gruppo per vederne le categorie.',
+          titolo: l.rpMeseXMese,
+          spiegazione: l.rpSpEntrateUscite,
           telefono: widget.telefono,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -316,7 +317,7 @@ class _ReportEntrateUsciteState extends State<ReportEntrateUscite> {
               aperto ? Icons.expand_more : Icons.chevron_right,
               size: 18,
               color: Colori.testoTenue,
-              semanticLabel: aperto ? 'Aperto' : 'Chiuso',
+              semanticLabel: aperto ? context.l.xlAperto : context.l.xlChiuso,
             ),
             const SizedBox(width: 2),
             _Campione(r.colore!),

@@ -17,6 +17,8 @@ import 'banner_aggiornamento.dart';
 import 'budget/schermata_budget.dart';
 import 'copie_budget.dart';
 import 'dialoghi.dart';
+import '../l10n/lingua_scelta.dart';
+import 'dialoghi/scegli_lingua.dart';
 import 'esporta/dialogo_esporta_tutto.dart';
 import 'i_miei_budget.dart';
 import 'importa/schermata_importa.dart';
@@ -24,6 +26,8 @@ import 'report/schermata_report.dart';
 import 'ricorrenti/schermata_ricorrenti.dart';
 import 'sincronizzazione/luce_sinc.dart';
 import 'sincronizzazione/schermata_sincronizzazione.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/contesto.dart';
 import 'stato_app.dart';
 import 'tema.dart';
 import 'transazioni/schermata_transazioni.dart';
@@ -44,14 +48,14 @@ class Guscio extends StatelessWidget {
   }
 }
 
-String nomeSezione(Sezione s) => switch (s) {
-  Sezione.budget => 'Budget',
-  Sezione.transazioni => 'Transazioni',
-  Sezione.report => 'Report',
-  Sezione.ricorrenti => 'Ricorrenti',
-  Sezione.importa => 'Importa',
-  Sezione.sincronizzazione => 'Sincronizzazione',
-  Sezione.banche => 'Banche',
+String nomeSezione(AppLocalizations l, Sezione s) => switch (s) {
+  Sezione.budget => l.sezioneBudget,
+  Sezione.transazioni => l.sezioneTransazioni,
+  Sezione.report => l.sezioneReport,
+  Sezione.ricorrenti => l.sezioneRicorrenti,
+  Sezione.importa => l.sezioneImporta,
+  Sezione.sincronizzazione => l.sezioneSincronizzazione,
+  Sezione.banche => l.sezioneBanche,
 };
 
 // ---------------------------------------------------------------------------
@@ -124,7 +128,7 @@ class _BordoBarra extends StatelessWidget {
   Widget build(BuildContext context) {
     final larghezza = StatoApp.leggi(context).larghezzaBarra;
     return Tooltip(
-      message: 'Trascina per cambiare la larghezza',
+      message: context.l.trascinaLarghezza,
       waitDuration: const Duration(milliseconds: 800),
       child: MouseRegion(
         cursor: SystemMouseCursors.resizeLeftRight,
@@ -194,12 +198,12 @@ class BarraLaterale extends StatelessWidget {
                 Osserva<int>(
                   carica: (db) => db.quanteDaConfermare(),
                   caricamento: _VoceMenu(
-                    testo: nomeSezione(s),
+                    testo: nomeSezione(context.l, s),
                     selezionata: stato.sezione == s,
                     onTap: () => _apri(context, s),
                   ),
                   builder: (context, quante) => _VoceMenu(
-                    testo: nomeSezione(s),
+                    testo: nomeSezione(context.l, s),
                     selezionata: stato.sezione == s,
                     conteggio: quante,
                     onTap: () => _apri(context, s),
@@ -207,7 +211,7 @@ class BarraLaterale extends StatelessWidget {
                 )
               else
                 _VoceMenu(
-                  testo: nomeSezione(s),
+                  testo: nomeSezione(context.l, s),
                   selezionata: stato.sezione == s,
                   onTap: () => _apri(context, s),
                 ),
@@ -219,12 +223,12 @@ class BarraLaterale extends StatelessWidget {
                 Osserva<int>(
                   carica: (db) => db.quanteDaConfermare(),
                   caricamento: _VoceMenu(
-                    testo: nomeSezione(s),
+                    testo: nomeSezione(context.l, s),
                     selezionata: stato.sezione == s,
                     onTap: () => _apri(context, s),
                   ),
                   builder: (context, quante) => _VoceMenu(
-                    testo: nomeSezione(s),
+                    testo: nomeSezione(context.l, s),
                     selezionata: stato.sezione == s,
                     conteggio: quante,
                     onTap: () => _apri(context, s),
@@ -232,19 +236,27 @@ class BarraLaterale extends StatelessWidget {
                 )
               else
                 _VoceMenu(
-                  testo: nomeSezione(s),
+                  testo: nomeSezione(context.l, s),
                   selezionata: stato.sezione == s,
                   onTap: () => _apri(context, s),
                 ),
             _VoceMenu(
-              testo: 'Esporta in Excel',
+              testo: context.l.esportaExcel,
               selezionata: false,
               onTap: () => mostraEsportaTutto(context),
+            ),
+            ValueListenableBuilder<String?>(
+              valueListenable: ScelteLingua.scelta,
+              builder: (context, _, _) => _VoceMenu(
+                testo: voceLingua(context),
+                selezionata: false,
+                onTap: () => mostraScegliLingua(context),
+              ),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Text(
-                'Dati solo su questo dispositivo',
+                context.l.datiSoloQuestoDispositivo,
                 style: stile(dimensione: 12, colore: Colori.barraTestoTenue),
               ),
             ),
@@ -325,7 +337,7 @@ class _VoceMenu extends StatelessWidget {
                 ),
                 if (conteggio > 0)
                   Tooltip(
-                    message: 'Da confermare',
+                    message: context.l.daConfermare,
                     child: Badge(
                       label: Text('$conteggio'),
                       backgroundColor: Colori.accento,
@@ -348,9 +360,9 @@ class _ContiBarra extends StatelessWidget {
     final stato = StatoApp.di(context);
     // Saldi che possono essere vecchi: si aspettano quelli aggiornati.
     if (stato.datiInArrivo) {
-      return const Center(
+      return Center(
         child: CircularProgressIndicator(
-          semanticsLabel: 'Aggiornamento dei saldi in corso',
+          semanticsLabel: context.l.aggiornamentoSaldi,
         ),
       );
     }
@@ -416,14 +428,14 @@ class _ContiBarra extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'CONTI',
+                      context.l.contiIntestazione,
                       style: stileIntestazione.copyWith(
                         color: Colori.barraTestoTenue,
                       ),
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Nuovo conto',
+                    tooltip: context.l.nuovoConto,
                     color: Colori.barraTestoTenue,
                     icon: const Icon(Icons.add, size: 18),
                     onPressed: () => mostraNuovoConto(context),
@@ -440,7 +452,7 @@ class _ContiBarra extends StatelessWidget {
               ),
               const Divider(color: Colori.barraBordo, height: 20),
               Tooltip(
-                message: 'Transazioni di tutti i conti',
+                message: context.l.transazioniTuttiConti,
                 child: InkWell(
                   onTap: () => StatoApp.leggi(context).apriTuttiIConti(),
                   child: Padding(
@@ -449,7 +461,7 @@ class _ContiBarra extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            'Totale',
+                            context.l.totale,
                             style: base.copyWith(
                               fontWeight: FontWeight.w600,
                               color: _tuttiAperti(stato) ? Colori.bianco : null,
@@ -473,13 +485,13 @@ class _ContiBarra extends StatelessWidget {
                     ? const SizedBox.shrink()
                     : TextButton(
                         onPressed: () => mostraContiChiusi(context),
-                        child: Text('Conti chiusi (${chiusi.length})'),
+                        child: Text(context.l.contiChiusiN(chiusi.length)),
                       ),
               ),
               if (fuori.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 Text(
-                  'FUORI BUDGET',
+                  context.l.fuoriBudgetIntestazione,
                   style: stileIntestazione.copyWith(
                     color: Colori.barraTestoTenue,
                   ),
@@ -500,7 +512,7 @@ class _ContiBarra extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          'Totalissimo',
+                          context.l.totalissimo,
                           style: base.copyWith(fontWeight: FontWeight.w600),
                         ),
                       ),
@@ -572,16 +584,16 @@ class _GuscioTelefonoState extends State<_GuscioTelefono> {
         final conferma = await showDialog<bool>(
           context: context,
           builder: (c) => AlertDialog(
-            title: const Text('Uscire da DuckySaving?'),
+            title: Text(c.l.uscireDomanda),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(c, false),
-                child: const Text('Resta'),
+                child: Text(c.l.resta),
               ),
               FilledButton(
                 key: const Key('conferma-uscita'),
                 onPressed: () => Navigator.pop(c, true),
-                child: const Text('Esci'),
+                child: Text(c.l.esci),
               ),
             ],
           ),
@@ -592,7 +604,7 @@ class _GuscioTelefonoState extends State<_GuscioTelefono> {
         body: IndexedStack(index: _scheda, children: pagine),
         floatingActionButton: _scheda == 0
             ? FloatingActionButton(
-                tooltip: 'Aggiungi transazione',
+                tooltip: context.l.aggiungiTransazione,
                 backgroundColor: Colori.accento,
                 foregroundColor: Colori.bianco,
                 shape: RoundedRectangleBorder(
@@ -607,17 +619,17 @@ class _GuscioTelefonoState extends State<_GuscioTelefono> {
           selectedIndex: _scheda,
           onDestinationSelected: (i) => setState(() => _scheda = i),
           destinations: [
-            const NavigationDestination(
-              icon: Icon(Icons.account_balance_wallet_outlined),
-              label: 'Budget',
+            NavigationDestination(
+              icon: const Icon(Icons.account_balance_wallet_outlined),
+              label: context.l.sezioneBudget,
             ),
-            const NavigationDestination(
-              icon: Icon(Icons.bar_chart_outlined),
-              label: 'Report',
+            NavigationDestination(
+              icon: const Icon(Icons.bar_chart_outlined),
+              label: context.l.sezioneReport,
             ),
-            const NavigationDestination(
-              icon: Icon(Icons.account_balance_outlined),
-              label: 'Conti',
+            NavigationDestination(
+              icon: const Icon(Icons.account_balance_outlined),
+              label: context.l.schedaConti,
             ),
             NavigationDestination(
               icon: Osserva<int>(
@@ -630,7 +642,7 @@ class _GuscioTelefonoState extends State<_GuscioTelefono> {
                   child: const Icon(Icons.more_horiz),
                 ),
               ),
-              label: 'Altro',
+              label: context.l.schedaAltro,
             ),
           ],
         ),
@@ -647,13 +659,13 @@ class _ElencoContiTelefono extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Conti',
+          context.l.schedaConti,
           style: stile(dimensione: 20, peso: 700, titolo: true),
         ),
         actions: [
           const PulsanteAggiornaBanche(),
           IconButton(
-            tooltip: 'Nuovo conto',
+            tooltip: context.l.nuovoConto,
             icon: const Icon(Icons.add),
             onPressed: () => mostraNuovoConto(context),
           ),
@@ -692,8 +704,8 @@ class _ElencoContiTelefono extends StatelessWidget {
               const Divider(height: 1),
               ListTile(
                 tileColor: Colori.bianco,
-                title: Text('Totale', style: stile(peso: 600)),
-                subtitle: const Text('Transazioni di tutti i conti'),
+                title: Text(context.l.totale, style: stile(peso: 600)),
+                subtitle: Text(context.l.transazioniTuttiConti),
                 trailing: Builder(
                   builder: (context) {
                     final totale = saldi.fold(0, (t, s) => t + s.saldo);
@@ -715,14 +727,17 @@ class _ElencoContiTelefono extends StatelessWidget {
               if (fuori.isNotEmpty) ...[
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
-                  child: Text('FUORI BUDGET', style: stileIntestazione),
+                  child: Text(
+                    context.l.fuoriBudgetIntestazione,
+                    style: stileIntestazione,
+                  ),
                 ),
                 for (final s in fuori) riga(s),
               ],
               const Divider(height: 1),
               ListTile(
                 tileColor: Colori.bianco,
-                title: Text('Totalissimo', style: stile(peso: 600)),
+                title: Text(context.l.totalissimo, style: stile(peso: 600)),
                 trailing: Builder(
                   builder: (context) {
                     final totalissimo = tutti.fold(0, (t, s) => t + s.saldo);
@@ -739,7 +754,7 @@ class _ElencoContiTelefono extends StatelessWidget {
                 builder: (context, chiusi) => chiusi.isEmpty
                     ? const SizedBox.shrink()
                     : ListTile(
-                        title: Text('Conti chiusi (${chiusi.length})'),
+                        title: Text(context.l.contiChiusiN(chiusi.length)),
                         onTap: () => mostraContiChiusi(context),
                       ),
               ),
@@ -759,7 +774,7 @@ class _AltroTelefono extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Altro',
+          context.l.schedaAltro,
           style: stile(dimensione: 20, peso: 700, titolo: true),
         ),
         actions: const [PulsanteAggiornaBanche()],
@@ -768,7 +783,7 @@ class _AltroTelefono extends StatelessWidget {
         children: [
           if (StatoApp.di(context).budgetMultipli)
             ListTile(
-              title: const Text('I miei budget'),
+              title: Text(context.l.iMieiBudget),
               subtitle: Row(
                 children: [
                   Flexible(
@@ -781,19 +796,19 @@ class _AltroTelefono extends StatelessWidget {
             ),
           if (StatoApp.di(context).budgetMultipli)
             ListTile(
-              title: const Text('Copie del budget'),
-              subtitle: const Text('Salva una copia e tornaci se serve'),
+              title: Text(context.l.copieBudget),
+              subtitle: Text(context.l.copieBudgetSub),
               onTap: () => mostraCopieBudget(context),
             ),
           ListTile(
-            title: const Text('Transazioni ricorrenti'),
+            title: Text(context.l.transazioniRicorrenti),
             trailing: Osserva<int>(
               carica: (db) => db.quanteDaConfermare(),
               caricamento: const SizedBox.shrink(),
               builder: (context, quante) => quante == 0
                   ? const SizedBox.shrink()
                   : Text(
-                      '$quante da confermare',
+                      context.l.nDaConfermare(quante),
                       style: stile(dimensione: 13, colore: Colori.accentoScuro),
                     ),
             ),
@@ -804,11 +819,11 @@ class _AltroTelefono extends StatelessWidget {
             ),
           ),
           ListTile(
-            title: const Text('Annulla ultima modifica'),
+            title: Text(context.l.annullaUltimaModifica),
             onTap: () => GestoreAnnulla.annullaUltima(context),
           ),
           ListTile(
-            title: const Text('Sincronizzazione'),
+            title: Text(context.l.sezioneSincronizzazione),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) => const SchermataSincronizzazione(),
@@ -818,21 +833,29 @@ class _AltroTelefono extends StatelessWidget {
           // Su Android le banche non sono supportate (DECISIONI 42).
           if (defaultTargetPlatform != TargetPlatform.android)
             ListTile(
-              title: const Text('Banche'),
-              subtitle: const Text('Movimenti da ING con Enable Banking'),
+              title: Text(context.l.sezioneBanche),
+              subtitle: Text(context.l.bancheSub),
               onTap: () => apriBanche(context),
             ),
           ListTile(
-            title: const Text('Importa'),
-            subtitle: const Text('Da YNAB 4 (YNAB classic)'),
+            title: Text(context.l.sezioneImporta),
+            subtitle: Text(context.l.importaSub),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const SchermataImporta()),
             ),
           ),
           ListTile(
-            title: const Text('Esporta in Excel'),
-            subtitle: const Text('Tutto il budget in un file .xlsx'),
+            title: Text(context.l.esportaExcel),
+            subtitle: Text(context.l.esportaExcelSub),
             onTap: () => mostraEsportaTutto(context),
+          ),
+          ValueListenableBuilder<String?>(
+            valueListenable: ScelteLingua.scelta,
+            builder: (context, scelta, _) => ListTile(
+              title: Text(context.l.linguaTitolo),
+              subtitle: Text(nomeLingua(context.l, scelta)),
+              onTap: () => mostraScegliLingua(context),
+            ),
           ),
           const InterruttoreAggiornamenti(),
         ],

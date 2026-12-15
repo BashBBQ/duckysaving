@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:duckysaving/dati/archivio_budget.dart';
 import 'package:duckysaving/dati/database.dart';
 import 'package:duckysaving/ui/password.dart';
+import 'package:duckysaving/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -98,6 +99,9 @@ void main() {
     String? usata;
     await tester.pumpWidget(
       MaterialApp(
+        locale: Locale('it'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(
           builder: (context) => TextButton(
             onPressed: () => chiediPasswordNuova<bool>(

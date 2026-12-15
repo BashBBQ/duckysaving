@@ -90,7 +90,7 @@ class _CifraSpeso extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: 'Vedi le spese',
+      message: context.l.vediLeSpese,
       waitDuration: const Duration(milliseconds: 500),
       child: InkWell(
         borderRadius: BorderRadius.circular(4),

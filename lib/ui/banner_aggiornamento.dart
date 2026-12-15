@@ -2,6 +2,8 @@
 /// e interruttore per il controllo nella schermata Altro.
 library;
 
+import '../l10n/contesto.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -97,7 +99,7 @@ class _BannerAggiornamentoState extends State<BannerAggiornamento>
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            'È disponibile la versione ${nuovo.versione}',
+                            context.l.ePossibileVersione(nuovo.versione),
                             style: testo,
                           ),
                           if (nuovo.note != null)
@@ -119,7 +121,7 @@ class _BannerAggiornamentoState extends State<BannerAggiornamento>
                         nuovo.pagina,
                         mode: LaunchMode.externalApplication,
                       ).catchError((_) => false),
-                      child: const Text('Scarica'),
+                      child: Text(context.l.scarica),
                     ),
                     TextButton(
                       key: const Key('nascondi-aggiornamento'),
@@ -128,7 +130,7 @@ class _BannerAggiornamentoState extends State<BannerAggiornamento>
                         widget.piuTardi();
                       },
                       child: Text(
-                        'Più tardi',
+                        context.l.piuTardi,
                         style: stile(
                           dimensione: 14,
                           colore: Colori.barraTestoTenue,
@@ -164,7 +166,7 @@ class _VersioneAppState extends State<VersioneApp> {
   Widget build(BuildContext context) => FutureBuilder<String>(
     future: _versione,
     builder: (context, esito) => esito.hasData
-        ? Text('Versione ${esito.data}', style: widget.stile)
+        ? Text(context.l.versione('${esito.data}'), style: widget.stile)
         : const SizedBox.shrink(),
   );
 }
@@ -198,10 +200,11 @@ class _InterruttoreAggiornamentiState extends State<InterruttoreAggiornamenti> {
     final v = _versione;
     return SwitchListTile(
       key: const Key('interruttore-aggiornamenti'),
-      title: const Text('Controlla aggiornamenti'),
+      title: Text(context.l.controllaAggiornamenti),
       subtitle: Text(
-        'All\'avvio e quando torni nell\'app'
-        '${v == null ? '' : ' · versione installata $v'}',
+        v == null
+            ? context.l.controllaAggiornamentiSub
+            : context.l.controllaAggiornamentiVersione(v),
       ),
       value: _attivo,
       onChanged: (valore) async {

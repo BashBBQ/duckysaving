@@ -10,6 +10,8 @@ import 'package:material_ui/material_ui.dart';
 import '../dati/archivio_budget.dart';
 import '../dati/dropbox.dart';
 import '../dati/sincronizzazione.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/contesto.dart';
 import 'sincronizzazione/schermata_sincronizzazione.dart';
 import 'copie_budget.dart';
 import 'formati.dart';
@@ -65,7 +67,7 @@ Future<T?> chiediNomeBudget<T>(
               controller: campo,
               autofocus: true,
               decoration: InputDecoration(
-                labelText: 'Nome del budget',
+                labelText: contesto.l.nomeDelBudget,
                 errorText: errore,
               ),
               onSubmitted: (_) => conferma(),
@@ -74,7 +76,7 @@ Future<T?> chiediNomeBudget<T>(
           actions: [
             TextButton(
               onPressed: () => Navigator.of(contesto).pop(),
-              child: const Text('Annulla'),
+              child: Text(contesto.l.annulla),
             ),
             FilledButton(
               onPressed: inCorso ? null : conferma,
@@ -94,8 +96,8 @@ Future<void> creaNuovoBudget(BuildContext context) async {
   if (archivio == null) return;
   final voce = await chiediNomeBudget<VoceBudget>(
     context,
-    titolo: 'Nuovo budget',
-    azione: 'Crea e apri',
+    titolo: context.l.nuovoBudget,
+    azione: context.l.creaEApri,
     salva: archivio.crea,
   );
   if (voce != null) await stato.apriBudget(voce);
@@ -118,6 +120,7 @@ enum _Azione {
 /// dispositivi lo riaprono da "Apri un budget condiviso". Restituisce un
 /// avviso da mostrare, o `null`.
 Future<String?> _cambiaCifratura(
+  AppLocalizations l,
   StatoApp stato,
   Future<void> Function() cambia,
 ) async {
@@ -135,9 +138,7 @@ Future<String?> _cambiaCifratura(
         vecchioId!,
       );
     } catch (e) {
-      avviso =
-          'Non sono riuscito a togliere i file di prima dalla cartella '
-          'condivisa ($e): cancella a mano la sottocartella $vecchioId.';
+      avviso = l.nonRiuscitoTogliereFile('$e', '$vecchioId');
     }
   }
   final archivio = stato.archivio;
@@ -181,8 +182,8 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
     final stato = StatoApp.leggi(context);
     final nuova = await chiediNomeBudget<VoceBudget>(
       context,
-      titolo: 'Rinomina budget',
-      azione: 'Salva',
+      titolo: context.l.rinominaBudget,
+      azione: context.l.salva,
       iniziale: voce.nome,
       salva: (nome) => _archivio.rinomina(voce, nome),
     );
@@ -194,13 +195,14 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
   /// Sceglie un backup di [voce] e lo apre come budget nuovo.
   Future<void> _ripristina(VoceBudget voce) async {
     final stato = StatoApp.leggi(context);
+    final l = context.l;
     final giorni = await _archivio.backupDisponibili(voce);
     if (!mounted) return;
     final giorno = await showDialog<DateTime>(
       context: context,
       builder: (c) => AlertDialog(
         title: Text(
-          'Backup di "${voce.nome}"',
+          l.backupDiNome(voce.nome),
           style: stile(dimensione: 20, peso: 700, titolo: true),
         ),
         contentPadding: const EdgeInsets.fromLTRB(8, 16, 8, 0),
@@ -214,12 +216,8 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Text(
                   giorni.isEmpty
-                      ? 'Non ci sono ancora backup: se ne fa uno al giorno, '
-                            'quando si apre il budget.'
-                      : 'Ogni giorno, quando si apre il budget, se ne salva '
-                            'una copia; restano le ultime '
-                            '${ArchivioBudget.backupDaTenere}. Il backup si '
-                            'apre come un budget nuovo: questo non cambia.',
+                      ? l.backupNessuno
+                      : l.backupSpiega(ArchivioBudget.backupDaTenere),
                   style: stile(dimensione: 13, colore: Colori.testoTenue),
                 ),
               ),
@@ -241,10 +239,7 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
           ),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c),
-            child: const Text('Annulla'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(c), child: Text(l.annulla)),
         ],
       ),
     );
@@ -269,7 +264,7 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
       await stato.apriBudget(nuova, chiave: chiave);
     } catch (e) {
       if (mounted) {
-        setState(() => _errore = 'Non riesco ad aprire il backup: $e');
+        setState(() => _errore = l.nonRiescoAprireBackup('$e'));
       }
     }
     if (mounted) await _ricarica();
@@ -277,23 +272,16 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
 
   Future<void> _proteggi(VoceBudget voce) async {
     final stato = StatoApp.leggi(context);
+    final l = context.l;
     final condiviso = (await RegistroSinc(stato.db).info()).attiva;
     if (!mounted) return;
     final avviso = await chiediPasswordNuova<String?>(
       context,
-      titolo: 'Proteggi "${voce.nome}"',
-      azione: 'Proteggi',
+      titolo: l.proteggiNome(voce.nome),
+      azione: l.proteggi,
       conVecchia: false,
-      spiegazione:
-          'Il budget viene cifrato su questo dispositivo e si apre solo con '
-          'la password. I backup e le copie salvate a mano di prima, non '
-          'cifrati, vengono eliminati.'
-          '${condiviso ? ' La cartella condivisa si rifà da capo, cifrata: '
-                    'sugli altri dispositivi il budget va riaperto da "Apri '
-                    'un budget condiviso", con la stessa password.' : ''}'
-          '\n\nAttenzione: la password non si può recuperare. Se la '
-          'dimentichi, i dati di questo budget sono persi.',
-      esegui: (_, nuova) => _cambiaCifratura(stato, () async {
+      spiegazione: l.proteggiSpiega(condiviso ? l.proteggiExtraCondiviso : ''),
+      esegui: (_, nuova) => _cambiaCifratura(l, stato, () async {
         final chiave = await _archivio.proteggi(voce, stato.db, nuova!);
         stato.protezioneCambiata(chiave);
       }),
@@ -303,15 +291,13 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
 
   Future<void> _cambiaPassword(VoceBudget voce) async {
     final stato = StatoApp.leggi(context);
+    final l = context.l;
     final fatto = await chiediPasswordNuova<bool>(
       context,
-      titolo: 'Cambia la password',
-      azione: 'Cambia',
+      titolo: l.cambiaPasswordTitolo,
+      azione: l.cambia,
       conVecchia: true,
-      spiegazione:
-          'La password nuova vale anche sugli altri dispositivi che '
-          'condividono questo budget, appena si allineano. I dati e i '
-          'backup non cambiano.',
+      spiegazione: l.cambiaPasswordSpiega,
       esegui: (vecchia, nuova) async {
         await _archivio.cambiaPassword(voce, vecchia!, nuova!);
         stato.protezioneCambiata(stato.chiave);
@@ -319,27 +305,24 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
         return true;
       },
     );
-    if (fatto == true) _dopo(null, conferma: 'Password cambiata.');
+    if (fatto == true) _dopo(null, conferma: l.passwordCambiata);
   }
 
   Future<void> _togliPassword(VoceBudget voce) async {
     final stato = StatoApp.leggi(context);
+    final l = context.l;
     final condiviso = (await RegistroSinc(stato.db).info()).attiva;
     if (!mounted) return;
     final avviso = await chiediPasswordNuova<String?>(
       context,
-      titolo: 'Togli la password',
-      azione: 'Togli la password',
+      titolo: l.togliPassword,
+      azione: l.togliPassword,
       conVecchia: true,
       conNuova: false,
-      spiegazione:
-          'Il budget torna in chiaro su questo dispositivo e si apre senza '
-          'password. I backup e le copie salvate a mano di prima, cifrati, '
-          'vengono eliminati.'
-          '${condiviso ? ' La cartella condivisa si rifà da capo, in '
-                    'chiaro: sugli altri dispositivi il budget va riaperto '
-                    'da "Apri un budget condiviso".' : ''}',
-      esegui: (vecchia, _) => _cambiaCifratura(stato, () async {
+      spiegazione: l.togliPasswordSpiega(
+        condiviso ? l.togliPasswordExtraCondiviso : '',
+      ),
+      esegui: (vecchia, _) => _cambiaCifratura(l, stato, () async {
         await _archivio.togliPassword(voce, stato.db, vecchia!);
         stato.protezioneCambiata(null);
       }),
@@ -358,6 +341,7 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
   }
 
   Future<void> _elimina(VoceBudget voce) async {
+    final l = context.l;
     final archivio = _archivio;
     final stato = StatoApp.leggi(context);
     final protetto = archivio.protetto(voce);
@@ -408,16 +392,14 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
           if (!mounted) return;
         }
         if (!info!.attiva) {
-          errore =
-              '"${voce.nome}" non è condiviso: non ho eliminato nulla. Per '
-              'toglierlo da questo dispositivo eliminalo senza la spunta.';
+          errore = l.nonCondivisoNienteEliminato(voce.nome);
         } else {
-          errore = await _eliminaCondiviso(voce, info);
+          errore = await _eliminaCondiviso(l, voce, info);
         }
       }
       if (errore == null) await archivio.elimina(voce);
     } catch (e) {
-      errore = 'Non riesco a eliminare "${voce.nome}": $e';
+      errore = l.nonRiescoEliminare(voce.nome, '$e');
     }
     if (!mounted) return;
     setState(() => _errore = errore);
@@ -433,11 +415,12 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
     required List<String> altri,
   }) {
     var anche = false;
+    final l = context.l;
     return showDialog<bool>(
       context: context,
       builder: (c) => StatefulBuilder(
         builder: (c, aggiorna) => AlertDialog(
-          title: Text('Eliminare "${voce.nome}"?'),
+          title: Text(l.eliminareNome(voce.nome)),
           content: SizedBox(
             width: 400,
             child: SingleChildScrollView(
@@ -445,16 +428,11 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Conti, categorie, transazioni e importi assegnati di '
-                    'questo budget vengono cancellati da questo dispositivo. '
-                    'Non si può annullare.',
-                  ),
+                  Text(l.eliminareBudgetSpiega),
                   if (altri.isNotEmpty) ...[
                     const SizedBox(height: 12),
                     Text(
-                      'La sua cartella condivisa la usa anche '
-                      '${altri.map((n) => '"$n"').join(', ')}: resta dov\'è.',
+                      l.cartellaUsataAnche(altri.map((n) => '"$n"').join(', ')),
                     ),
                   ],
                   if (offriCondivisa) ...[
@@ -464,16 +442,11 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
                       controlAffinity: ListTileControlAffinity.leading,
                       value: anche,
                       onChanged: (v) => aggiorna(() => anche = v ?? false),
-                      title: const Text(
-                        'Elimina anche dalla cartella condivisa',
-                      ),
+                      title: Text(l.eliminaAncheCondivisa),
                       subtitle: Text(
-                        'È irreversibile: i dati del budget vengono cancellati '
-                        'dalla cartella e gli altri dispositivi perderanno il '
-                        'budget condiviso (a loro resta solo la copia che hanno '
-                        'già).'
-                        '${protetto ? ' Il budget è protetto: serve la sua '
-                                  'password.' : ''}',
+                        l.eliminaAncheCondivisaSub(
+                          protetto ? l.eliminaAncheCondivisaProtetto : '',
+                        ),
                       ),
                     ),
                   ],
@@ -484,14 +457,14 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(c),
-              child: const Text('Annulla'),
+              child: Text(l.annulla),
             ),
             FilledButton(
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFFB3261E),
               ),
               onPressed: () => Navigator.pop(c, anche),
-              child: const Text('Elimina'),
+              child: Text(l.elimina),
             ),
           ],
         ),
@@ -502,21 +475,23 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
   /// Cancella [voce] dalla cartella condivisa, con una finestra di attesa
   /// che non si chiude (intanto il budget non si deve aprire). Restituisce
   /// l'errore da mostrare, o `null` se è andata.
-  Future<String?> _eliminaCondiviso(VoceBudget voce, InfoSinc info) async {
+  Future<String?> _eliminaCondiviso(
+    AppLocalizations l,
+    VoceBudget voce,
+    InfoSinc info,
+  ) async {
     final navigatore = Navigator.of(context, rootNavigator: true);
     final attesa = DialogRoute<void>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => const PopScope(
+      builder: (_) => PopScope(
         canPop: false,
         child: AlertDialog(
           content: Row(
             children: [
-              CircularProgressIndicator(
-                semanticsLabel: 'Eliminazione in corso',
-              ),
-              SizedBox(width: 20),
-              Expanded(child: Text('Elimino dalla cartella condivisa…')),
+              CircularProgressIndicator(semanticsLabel: l.eliminazioneInCorso),
+              const SizedBox(width: 20),
+              Expanded(child: Text(l.eliminoDallaCartella)),
             ],
           ),
         ),
@@ -530,10 +505,7 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
       );
       return null;
     } catch (e) {
-      return 'Non sono riuscito a eliminare "${voce.nome}" dalla cartella '
-          'condivisa ($e). Il budget resta su questo dispositivo; nella '
-          'cartella può essere stato cancellato solo in parte. Riprova quando '
-          'la cartella è raggiungibile, oppure eliminalo senza la spunta.';
+      return l.nonRiuscitoEliminareCondivisa(voce.nome, '$e');
     } finally {
       if (attesa.isActive) navigatore.removeRoute(attesa);
     }
@@ -546,18 +518,18 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
     final aperto = stato.budget?.id;
     return AlertDialog(
       title: Text(
-        'I miei budget',
+        context.l.iMieiBudget,
         style: stile(dimensione: 20, peso: 700, titolo: true),
       ),
       contentPadding: const EdgeInsets.fromLTRB(8, 16, 8, 0),
       content: SizedBox(
         width: 420,
         child: voci == null
-            ? const SizedBox(
+            ? SizedBox(
                 height: 80,
                 child: Center(
                   child: CircularProgressIndicator(
-                    semanticsLabel: 'Caricamento in corso',
+                    semanticsLabel: context.l.caricamentoInCorso,
                   ),
                 ),
               )
@@ -568,8 +540,7 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Text(
-                      'Ogni budget ha conti, categorie e transazioni suoi. '
-                      'Restano tutti su questo dispositivo.',
+                      context.l.iMieiBudgetSpiega,
                       style: stile(dimensione: 13, colore: Colori.testoTenue),
                     ),
                   ),
@@ -604,18 +575,18 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Chiudi'),
+          child: Text(context.l.chiudi),
         ),
         if (sincronizzazioneDisponibile)
           OutlinedButton.icon(
             icon: const Icon(Icons.folder_shared_outlined, size: 18),
             onPressed: () => apriBudgetCondiviso(context),
-            label: const Text('Apri un budget condiviso'),
+            label: Text(context.l.apriBudgetCondiviso),
           ),
         FilledButton.icon(
           icon: const Icon(Icons.add, size: 18),
           onPressed: () => creaNuovoBudget(context),
-          label: const Text('Nuovo budget'),
+          label: Text(context.l.nuovoBudget),
         ),
       ],
     );
@@ -636,14 +607,14 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
       subtitle: aperto || protetto
           ? Text(
               [
-                if (aperto) 'Aperto ora',
-                if (protetto) 'Protetto da password',
+                if (aperto) context.l.apertoOra,
+                if (protetto) context.l.protettoDaPassword,
               ].join(' · '),
             )
           : null,
       onTap: aperto ? null : () => StatoApp.leggi(context).apriBudget(v),
       trailing: PopupMenuButton<_Azione>(
-        tooltip: 'Altre azioni',
+        tooltip: context.l.altreAzioni,
         onSelected: (azione) => switch (azione) {
           _Azione.rinomina => _rinomina(v),
           _Azione.proteggi => _proteggi(v),
@@ -655,7 +626,10 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
           _Azione.elimina => _elimina(v),
         },
         itemBuilder: (_) => [
-          const PopupMenuItem(value: _Azione.rinomina, child: Text('Rinomina')),
+          PopupMenuItem(
+            value: _Azione.rinomina,
+            child: Text(context.l.rinomina),
+          ),
           // La password si mette, cambia e toglie sul budget aperto.
           if (!protetto)
             PopupMenuItem(
@@ -663,8 +637,8 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
               enabled: aperto,
               child: Text(
                 aperto
-                    ? 'Proteggi con password'
-                    : 'Proteggi con password (aprilo prima)',
+                    ? context.l.proteggiConPassword
+                    : context.l.proteggiConPasswordApriPrima,
               ),
             )
           else ...[
@@ -673,8 +647,8 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
               enabled: aperto,
               child: Text(
                 aperto
-                    ? 'Cambia la password'
-                    : 'Cambia la password (aprilo prima)',
+                    ? context.l.cambiaPasswordTitolo
+                    : context.l.cambiaPasswordApriPrima,
               ),
             ),
             PopupMenuItem(
@@ -682,8 +656,8 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
               enabled: aperto,
               child: Text(
                 aperto
-                    ? 'Togli la password'
-                    : 'Togli la password (aprilo prima)',
+                    ? context.l.togliPassword
+                    : context.l.togliPasswordApriPrima,
               ),
             ),
           ],
@@ -691,9 +665,7 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
             value: _Azione.nuovoAnno,
             enabled: aperto,
             child: Text(
-              aperto
-                  ? 'Nuovo anno da questo budget'
-                  : 'Nuovo anno da questo budget (aprilo prima)',
+              aperto ? context.l.nuovoAnnoTitolo : context.l.nuovoAnnoApriPrima,
             ),
           ),
           PopupMenuItem(
@@ -701,20 +673,22 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
             enabled: aperto,
             child: Text(
               aperto
-                  ? 'Copie del budget (salva o ripristina)'
-                  : 'Copie del budget (aprilo prima)',
+                  ? context.l.copieSalvaRipristina
+                  : context.l.copieApriPrima,
             ),
           ),
-          const PopupMenuItem(
+          PopupMenuItem(
             value: _Azione.backup,
-            child: Text('Apri un backup'),
+            child: Text(context.l.apriUnBackup),
           ),
           PopupMenuItem(
             value: _Azione.elimina,
             // Il budget aperto si elimina dopo averne aperto un altro.
             enabled: !aperto && !soloUno,
             child: Text(
-              aperto && !soloUno ? 'Elimina (apri prima un altro)' : 'Elimina',
+              aperto && !soloUno
+                  ? context.l.eliminaApriPrimaAltro
+                  : context.l.elimina,
             ),
           ),
         ],
@@ -736,7 +710,7 @@ class BudgetApertoBarra extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 6),
       child: Tooltip(
-        message: 'I miei budget',
+        message: context.l.iMieiBudget,
         child: InkWell(
           borderRadius: BorderRadius.circular(8),
           onTap: () => mostraIMieiBudget(context),

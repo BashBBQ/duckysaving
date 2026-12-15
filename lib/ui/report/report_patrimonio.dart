@@ -26,13 +26,14 @@ class _ReportPatrimonioState extends State<ReportPatrimonio> {
     final nelPeriodo = p.fold(0, (t, m) => t + m.variazione);
     // Il patrimonio di partenza è quello alla fine del mese prima, più i
     // saldi iniziali datati nel primo mese: soldi che c'erano già.
+    final l = context.l;
     final iniziale = p.first.netto - p.first.variazione;
     // Saldi iniziali dei conti aggiunti nei mesi successivi.
     final aggiunti = p.skip(1).fold(0, (t, m) => t + m.saldiIniziali);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _titolo('Quanto hai', widget.telefono),
+        _titolo(l.rpQuantoHai, widget.telefono),
         const SizedBox(height: 12),
         Wrap(
           spacing: 40,
@@ -40,25 +41,25 @@ class _ReportPatrimonioState extends State<ReportPatrimonio> {
           children: [
             NumeroReport(
               importo: euro(s.netto),
-              etichetta: 'patrimonio a fine ${s.mese.nome}',
+              etichetta: l.rpPatrimonioFine(s.mese.nome),
               colore: s.netto < 0 ? arancioneTesto : null,
               telefono: widget.telefono,
             ),
             NumeroReport(
               importo: euro(s.attivita),
-              etichetta: 'conti in attivo',
+              etichetta: l.rpContiAttivo,
               telefono: widget.telefono,
             ),
             NumeroReport(
               importo: euro(s.debiti),
-              etichetta: 'debiti e carte',
+              etichetta: l.rpDebitiCarte,
               colore: s.debiti < 0 ? arancioneTesto : null,
               telefono: widget.telefono,
             ),
             NumeroReport(
               key: const Key('patrimonio-iniziale'),
               importo: euro(iniziale),
-              etichetta: 'a inizio ${p.first.mese.nome}',
+              etichetta: l.rpAInizio(p.first.mese.nome),
               colore: iniziale < 0 ? arancioneTesto : null,
               telefono: widget.telefono,
             ),
@@ -66,13 +67,14 @@ class _ReportPatrimonioState extends State<ReportPatrimonio> {
               NumeroReport(
                 key: const Key('patrimonio-conti-aggiunti'),
                 importo: conSegno(aggiunti),
-                etichetta: 'saldi iniziali di conti aggiunti',
+                etichetta: l.rpSaldiInizialiAggiunti,
                 telefono: widget.telefono,
               ),
             NumeroReport(
               importo: conSegno(nelPeriodo),
-              etichetta:
-                  'nel periodo ${titoloPeriodo(p.first.mese, p.last.mese).toLowerCase()}',
+              etichetta: l.rpNelPeriodo(
+                titoloPeriodo(p.first.mese, p.last.mese).toLowerCase(),
+              ),
               colore: _coloreSegno(nelPeriodo),
               telefono: widget.telefono,
             ),
@@ -80,8 +82,8 @@ class _ReportPatrimonioState extends State<ReportPatrimonio> {
         ),
         SizedBox(height: widget.telefono ? 16 : 24),
         SezioneReport(
-          titolo: 'Il patrimonio a fine mese',
-          spiegazione: 'La somma dei saldi di tutti i conti, anche quelli fuori budget, alla fine di ogni mese. Sopra lo zero i conti in attivo, sotto i debiti; la linea è il patrimonio netto e parte, sul bordo sinistro, dal patrimonio al primo giorno del periodo. Tocca una colonna per scegliere il mese.',
+          titolo: l.rpPatrimonioFineMese,
+          spiegazione: l.rpSpPatrimonio,
           telefono: widget.telefono,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -90,7 +92,7 @@ class _ReportPatrimonioState extends State<ReportPatrimonio> {
                 mesi: [for (final m in p) m.mese],
                 scelto: scelto,
                 onScelto: (i) => setState(() => _scelto = i),
-                descrizione: 'Patrimonio a fine mese',
+                descrizione: l.rpDescrPatrimonio,
                 pittore: (area) => _PittorePatrimonio(
                   patrimonio: p,
                   iniziale: iniziale,
@@ -103,11 +105,11 @@ class _ReportPatrimonioState extends State<ReportPatrimonio> {
                 spacing: 20,
                 runSpacing: 6,
                 children: [
-                  _Legenda(_azzurroAttivita, 'Conti in attivo'),
-                  _Legenda(_arancioneDebiti, 'Debiti'),
+                  _Legenda(_azzurroAttivita, l.rpLegContiAttivo),
+                  _Legenda(_arancioneDebiti, l.rpLegDebiti),
                   _Legenda(
                     Colori.accentoScuro,
-                    'Patrimonio netto',
+                    l.rpLegPatrimonioNetto,
                     linea: true,
                   ),
                 ],
@@ -117,8 +119,8 @@ class _ReportPatrimonioState extends State<ReportPatrimonio> {
         ),
         SizedBox(height: widget.telefono ? 16 : 24),
         SezioneReport(
-          titolo: 'Mese per mese',
-          spiegazione: 'La freccia dice quanto è cambiato il patrimonio nel mese, senza contare i saldi iniziali dei conti.',
+          titolo: l.rpMeseXMese,
+          spiegazione: l.rpSpPatrimonioFreccia,
           telefono: widget.telefono,
           child: Column(
             children: [
@@ -153,7 +155,7 @@ class _RigaInizio extends StatelessWidget {
         const SizedBox(width: 24),
         Expanded(
           child: Text(
-            'Inizio ${mese.nome}',
+            context.l.rpInizioMese(mese.nome),
             style: stile(colore: Colori.testoTenue),
           ),
         ),

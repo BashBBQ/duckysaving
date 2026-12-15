@@ -2,6 +2,9 @@
 /// stessa in Budget e Report.
 library;
 
+import '../l10n/app_localizations.dart';
+import '../l10n/contesto.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/importo.dart';
@@ -46,27 +49,33 @@ typedef IndicatoriMesi = Future<Map<Mese, IndicatoreMese>> Function(int anno);
 
 /// Indicatore di un mese dallo speso nelle categorie e dall'assegnato (vedi
 /// [semaforoMese]); `null` per un mese senza né l'uno né l'altro.
-IndicatoreMese? indicatoreMese({required int assegnato, required int speso}) {
+IndicatoreMese? indicatoreMese(
+  AppLocalizations l, {
+  required int assegnato,
+  required int speso,
+}) {
   final semaforo = semaforoMese(assegnato: assegnato, speso: speso);
   if (semaforo == null) return null;
   final quota = percentualeSpeso(assegnato: assegnato, speso: speso);
   return IndicatoreMese(
     semaforo: semaforo,
-    testo: quota == null ? 'oltre' : '$quota%',
-    descrizione:
-        'speso ${formattaImporto(speso, conValuta: true)} '
-        'di ${formattaImporto(assegnato, conValuta: true)} assegnati',
+    testo: quota == null ? l.oltre : '$quota%',
+    descrizione: l.spesoDiAssegnati(
+      formattaImporto(speso, conValuta: true),
+      formattaImporto(assegnato, conValuta: true),
+    ),
   );
 }
 
 /// Semaforo dei mesi letto dal database.
 IndicatoriMesi indicatoriDalDatabase(BuildContext context) {
   final db = StatoApp.leggi(context).db;
+  final l = context.l;
   return (anno) async {
     final dati = await db.spesaPerMese(anno);
     return {
       for (final MapEntry(key: m, value: v) in dati.entries)
-        m: ?indicatoreMese(assegnato: v.assegnato, speso: v.speso),
+        m: ?indicatoreMese(l, assegnato: v.assegnato, speso: v.speso),
     };
   };
 }
@@ -213,7 +222,7 @@ class SelettoreMese extends StatelessWidget {
     );
     final calendario = pulsante(
       Icons.calendar_month_outlined,
-      'Scegli il mese',
+      context.l.scegliMese,
       apriCalendario,
     );
     return Row(
@@ -221,7 +230,7 @@ class SelettoreMese extends StatelessWidget {
       children: [
         pulsante(
           Icons.chevron_left,
-          'Mese precedente',
+          context.l.mesePrecedente,
           () => vai(mese.precedente),
         ),
         if (chiaro)
@@ -232,7 +241,7 @@ class SelettoreMese extends StatelessWidget {
         const SizedBox(width: 6),
         pulsante(
           Icons.chevron_right,
-          'Mese successivo',
+          context.l.meseSuccessivo,
           () => vai(mese.successivo),
         ),
       ],
@@ -321,7 +330,7 @@ Future<Mese?> mostraSceltaMese(
           title: Row(
             children: [
               IconButton(
-                tooltip: 'Anno precedente',
+                tooltip: contesto.l.annoPrecedente,
                 onPressed: () => aggiorna(() => anno--),
                 icon: const Icon(Icons.chevron_left),
               ),
@@ -333,7 +342,7 @@ Future<Mese?> mostraSceltaMese(
                 ),
               ),
               IconButton(
-                tooltip: 'Anno successivo',
+                tooltip: contesto.l.annoSuccessivo,
                 onPressed: () => aggiorna(() => anno++),
                 icon: const Icon(Icons.chevron_right),
               ),
@@ -366,8 +375,7 @@ Future<Mese?> mostraSceltaMese(
                     if (indicatori != null) ...[
                       const SizedBox(height: 12),
                       Text(
-                        'Speso rispetto all\'assegnato: verde sotto il 90%, '
-                        'giallo dal 90% al 100%, rosso oltre.',
+                        contesto.l.legendaSemaforo,
                         style: stile(dimensione: 12, colore: Colori.testoTenue),
                       ),
                     ],
@@ -379,11 +387,11 @@ Future<Mese?> mostraSceltaMese(
           actions: [
             TextButton(
               onPressed: () => Navigator.of(contesto).pop(oggi),
-              child: const Text('Mese corrente'),
+              child: Text(contesto.l.meseCorrente),
             ),
             TextButton(
               onPressed: () => Navigator.of(contesto).pop(),
-              child: const Text('Annulla'),
+              child: Text(contesto.l.annulla),
             ),
           ],
         );

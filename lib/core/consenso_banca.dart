@@ -2,6 +2,8 @@
 /// e l'avviso nel Budget. Si basa solo sulla data salvata, senza rete.
 library;
 
+import '../l10n/app_localizations.dart';
+
 /// Giorni di consenso rimasti sotto cui si avvisa.
 const giorniAvviso = 7;
 
@@ -18,6 +20,7 @@ StatoConsenso statoConsenso(DateTime scadenza, DateTime adesso) {
 /// «Consenso scaduto: ING · in scadenza: Webank»; `null` se non c'è niente da
 /// rinnovare. Ogni banca compare una volta, anche con più conti.
 String? testoAvvisoConsensi(
+  AppLocalizations l,
   Iterable<({String banca, DateTime scadenza})> consensi,
   DateTime adesso,
 ) {
@@ -28,8 +31,8 @@ String? testoAvvisoConsensi(
   final scadute = banche(StatoConsenso.scaduto);
   final inScadenza = banche(StatoConsenso.inScadenza).difference(scadute);
   final parti = [
-    if (scadute.isNotEmpty) 'scaduto: ${scadute.join(', ')}',
-    if (inScadenza.isNotEmpty) 'in scadenza: ${inScadenza.join(', ')}',
+    if (scadute.isNotEmpty) l.bnAvvisoScaduto(scadute.join(', ')),
+    if (inScadenza.isNotEmpty) l.bnAvvisoInScadenza(inScadenza.join(', ')),
   ];
-  return parti.isEmpty ? null : 'Consenso ${parti.join(' · ')}';
+  return parti.isEmpty ? null : l.bnAvvisoConsenso(parti.join(' · '));
 }

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/budget.dart';
 import '../../core/importo.dart';
+import '../../l10n/contesto.dart';
 import '../stato_app.dart';
 import '../tema.dart';
 
@@ -63,20 +64,24 @@ class ContoDaAssegnare extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 4),
             child: Text(
               conNomeMese
-                  ? 'Come si arriva a Da assegnare · $questo'
-                  : 'Come si arriva a Da assegnare',
+                  ? context.l.contoComeSiArrivaMese(questo)
+                  : context.l.contoComeSiArriva,
               style: stile(dimensione: 13, peso: 600),
             ),
           ),
-          riga('Rimasto da $prima', r.rimastoMesePrecedente),
-          riga('Sforamenti di $prima', r.sforamentoMesePrecedente),
+          riga(context.l.contoRimastoDa(prima), r.rimastoMesePrecedente),
+          riga(context.l.contoSforamentiDi(prima), r.sforamentoMesePrecedente),
           if (r.saldiIniziali != 0)
-            riga('Saldi iniziali dei conti', r.saldiIniziali),
-          riga('Entrate di $questo', r.entrateSole),
+            riga(context.l.contoSaldiIniziali, r.saldiIniziali),
+          riga(context.l.contoEntrateDi(questo), r.entrateSole),
           if (r.numeroUsciteSenzaCategoria > 0) _rigaSenzaCategoria(context, r),
-          riga('Messo nelle categorie', -r.assegnatoMese, segno: false),
+          riga(
+            context.l.contoMessoNelleCategorie,
+            -r.assegnatoMese,
+            segno: false,
+          ),
           const Divider(height: 12),
-          riga('Da assegnare', r.daAssegnare, segno: false),
+          riga(context.l.daAssegnare, r.daAssegnare, segno: false),
         ],
       ),
     );
@@ -87,13 +92,13 @@ class ContoDaAssegnare extends StatelessWidget {
 /// con solo quelle.
 Widget _rigaSenzaCategoria(BuildContext context, RiepilogoBudget r) {
   final n = r.numeroUsciteSenzaCategoria;
-  final testo = n == 1 ? 'Spesa senza categoria' : 'Spese senza categoria ($n)';
+  final testo = context.l.speseSenzaCategoria(n);
   final importo = _euro(r.usciteSenzaCategoria);
   const avviso = Color(0xFF9A4A00);
   return Semantics(
     button: true,
     excludeSemantics: true,
-    label: '$testo, $importo. Tocca per vedere e assegnare una categoria.',
+    label: context.l.speseSenzaCategoriaEtichetta(testo, importo),
     child: InkWell(
       key: const Key('conto-senza-categoria'),
       onTap: () => StatoApp.leggi(context).apriSenzaCategoria(r.mese),
@@ -151,7 +156,7 @@ class _ContoDaAssegnareATendinaState extends State<ContoDaAssegnareATendina> {
           key: const Key('conto-da-assegnare-apri'),
           onPressed: () => setState(() => _aperto = !_aperto),
           icon: Icon(_aperto ? Icons.expand_less : Icons.expand_more, size: 18),
-          label: const Text('Come si arriva a Da assegnare'),
+          label: Text(context.l.contoComeSiArriva),
         ),
         if (_aperto) ContoDaAssegnare(riepilogo: widget.riepilogo),
       ],

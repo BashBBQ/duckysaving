@@ -1,6 +1,9 @@
 /// Schermata Transazioni: il registro di un conto.
 library;
 
+import '../../l10n/app_localizations.dart';
+import '../../l10n/contesto.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/importo.dart';
@@ -23,7 +26,6 @@ part 'tabella_registro.dart';
 
 class _DatiRegistro {
   _DatiRegistro({
-    required this.titolo,
     required this.conto,
     required this.riconciliato,
     required this.daRiconciliare,
@@ -31,10 +33,15 @@ class _DatiRegistro {
     this.conti = const [],
   });
 
-  final String titolo;
-
   /// Conto mostrato; `null` per il registro di tutti i conti.
   final SaldoConto? conto;
+
+  String titolo(AppLocalizations l) {
+    final c = conto;
+    if (c == null) return l.tuttiIConti;
+    return c.conto.chiuso ? l.contoChiusoTitolo(c.conto.nome) : c.conto.nome;
+  }
+
   final int riconciliato;
   final int daRiconciliare;
   final List<RigaRegistro> righe;
@@ -58,7 +65,6 @@ Future<_DatiRegistro?> _carica(
   if (saldi.isEmpty) return null;
   if (tutti) {
     return _DatiRegistro(
-      titolo: 'Tutti i conti',
       conto: null,
       riconciliato: saldi.fold(0, (s, c) => s + c.riconciliato),
       daRiconciliare: saldi.fold(0, (s, c) => s + c.daRiconciliare),
@@ -71,9 +77,6 @@ Future<_DatiRegistro?> _carica(
     orElse: () => saldi.first,
   );
   return _DatiRegistro(
-    titolo: saldo.conto.chiuso
-        ? '${saldo.conto.nome} (chiuso)'
-        : saldo.conto.nome,
     conto: saldo,
     riconciliato: saldo.riconciliato,
     daRiconciliare: saldo.daRiconciliare,
@@ -83,14 +86,18 @@ Future<_DatiRegistro?> _carica(
 }
 
 /// Testi di una riga, condivisi tra tabella ed elenco.
-({String beneficiario, String categoria}) testiRiga(RigaRegistro r) {
+({String beneficiario, String categoria}) testiRiga(
+  AppLocalizations l,
+  RigaRegistro r,
+) {
   final t = r.transazione;
   if (r.trasferimento) {
-    final verso = t.importo < 0 ? 'a' : 'da';
+    final altro = r.contoCollegato ?? l.contoEliminato;
     return (
-      beneficiario:
-          'Trasferimento $verso ${r.contoCollegato ?? 'conto eliminato'}',
-      categoria: 'Trasferimento',
+      beneficiario: t.importo < 0
+          ? l.trasferimentoA(altro)
+          : l.trasferimentoDa(altro),
+      categoria: l.tipoTrasferimento,
     );
   }
   return (
@@ -98,10 +105,10 @@ Future<_DatiRegistro?> _carica(
     categoria:
         r.categoria ??
         (t.importo == 0
-            ? 'Senza importo'
+            ? l.senzaImporto
             : t.importo > 0
-            ? nomeDaAssegnare(t.meseSuccessivo)
-            : 'Senza categoria'),
+            ? nomeDaAssegnare(l, t.meseSuccessivo)
+            : l.senzaCategoria),
   );
 }
 
@@ -150,10 +157,10 @@ Mese meseBudgetDi(RigaRegistro r) {
       : m;
 }
 
-bool _corrisponde(RigaRegistro r, String ricerca) {
+bool _corrisponde(AppLocalizations l, RigaRegistro r, String ricerca) {
   if (ricerca.isEmpty) return true;
   if (importoCorrisponde(r.transazione.importo, ricerca)) return true;
-  final testi = testiRiga(r);
+  final testi = testiRiga(l, r);
   final q = ricerca.toLowerCase();
   return [
     testi.beneficiario,
@@ -164,23 +171,32 @@ bool _corrisponde(RigaRegistro r, String ricerca) {
 
 /// Colonne per cui si può ordinare il registro.
 enum OrdinePer {
-  data('Data'),
-  conto('Conto'),
-  beneficiario('Beneficiario'),
-  categoria('Categoria'),
-  nota('Nota'),
-  uscita('Uscita'),
-  entrata('Entrata'),
-  stato('Stato');
+  data,
+  conto,
+  beneficiario,
+  categoria,
+  nota,
+  uscita,
+  entrata,
+  stato;
 
-  const OrdinePer(this.etichetta);
-  final String etichetta;
+  String etichetta(AppLocalizations l) => switch (this) {
+    data => l.data,
+    conto => l.conto,
+    beneficiario => l.beneficiario,
+    categoria => l.categoria,
+    nota => l.nota,
+    uscita => l.tipoUscita,
+    entrata => l.tipoEntrata,
+    stato => l.stato,
+  };
 }
 
 /// Ordina le righe per [colonna]. A parità di valore vale la data, dalla più
 /// recente. Per Uscita ed Entrata le righe senza importo in quella colonna
 /// stanno sempre in fondo, in qualunque verso.
 List<RigaRegistro> ordinaRighe(
+  AppLocalizations l,
   List<RigaRegistro> righe,
   OrdinePer colonna, {
   required bool crescente,
@@ -218,12 +234,12 @@ List<RigaRegistro> ordinaRighe(
         final c = switch (colonna) {
           OrdinePer.conto => testo(a.conto, b.conto),
           OrdinePer.beneficiario => testo(
-            testiRiga(a).beneficiario,
-            testiRiga(b).beneficiario,
+            testiRiga(l, a).beneficiario,
+            testiRiga(l, b).beneficiario,
           ),
           OrdinePer.categoria => testo(
-            testiRiga(a).categoria,
-            testiRiga(b).categoria,
+            testiRiga(l, a).categoria,
+            testiRiga(l, b).categoria,
           ),
           OrdinePer.nota => testo(
             a.transazione.nota ?? '',
@@ -292,14 +308,15 @@ class _SchermataTransazioniState extends State<SchermataTransazioni> {
       builder: (context, dati) {
         if (dati == null) {
           return Scaffold(
-            appBar: AppBar(title: const Text('Transazioni')),
-            body: const Center(child: Text('Non ci sono ancora conti.')),
+            appBar: AppBar(title: Text(context.l.sezioneTransazioni)),
+            body: Center(child: Text(context.l.nonCiSonoConti)),
           );
         }
         final righe = ordinaRighe(
+          context.l,
           [
             for (final r in dati.righe)
-              if (_corrisponde(r, _ricerca) &&
+              if (_corrisponde(context.l, r, _ricerca) &&
                   (!perMese || meseBudgetDi(r) == mese) &&
                   (!soloSenza ||
                       (eUscitaSenzaCategoria(r) &&
@@ -321,7 +338,7 @@ class _SchermataTransazioniState extends State<SchermataTransazioni> {
               floatingActionButton: largo
                   ? null
                   : FloatingActionButton(
-                      tooltip: 'Aggiungi transazione',
+                      tooltip: context.l.aggiungiTransazione,
                       backgroundColor: Colori.accento,
                       foregroundColor: Colori.bianco,
                       onPressed: () =>
@@ -404,12 +421,12 @@ class _SchermataTransazioniState extends State<SchermataTransazioni> {
                           padding: const EdgeInsets.all(24),
                           child: Text(
                             StatoApp.leggi(context).soloSenzaCategoria
-                                ? 'Nessuna uscita senza categoria.'
+                                ? context.l.nessunaUscitaSenzaCategoria
                                 : _ricerca.isEmpty
                                 ? (perMese
-                                      ? 'Nessuna transazione in questo mese.'
-                                      : 'Nessuna transazione.')
-                                : 'Nessuna transazione corrisponde alla ricerca.',
+                                      ? context.l.nessunaTransazioneMese
+                                      : context.l.nessunaTransazione)
+                                : context.l.nessunaTransazioneRicerca,
                             style: stile(colore: Colori.testoTenue),
                           ),
                         ),
@@ -428,7 +445,7 @@ class _SchermataTransazioniState extends State<SchermataTransazioni> {
                     itemCount: righe.length + intestazioneTabella,
                     itemBuilder: (context, i) {
                       if (intestazioneTabella == 1 && i == 0) {
-                        return tabella!.intestazione();
+                        return tabella!.intestazione(context);
                       }
                       final k = i - intestazioneTabella;
                       return Material(
@@ -456,7 +473,7 @@ class _SchermataTransazioniState extends State<SchermataTransazioni> {
     final conto = dati.conto;
     return AppBar(
       title: Text(
-        dati.titolo,
+        dati.titolo(context.l),
         style: stile(dimensione: 20, peso: 700, titolo: true),
       ),
       actions: [
@@ -465,8 +482,8 @@ class _SchermataTransazioniState extends State<SchermataTransazioni> {
           IconButton(
             key: const Key('filtro-senza-categoria-telefono'),
             tooltip: StatoApp.di(context).soloSenzaCategoria
-                ? 'Mostra tutte le transazioni'
-                : 'Mostra solo le uscite senza categoria',
+                ? context.l.mostraTutteTransazioni
+                : context.l.mostraSoloUsciteSenzaCategoria,
             isSelected: StatoApp.di(context).soloSenzaCategoria,
             icon: const Icon(Icons.warning_amber_rounded),
             selectedIcon: const Icon(Icons.filter_alt),
@@ -475,7 +492,7 @@ class _SchermataTransazioniState extends State<SchermataTransazioni> {
             ).filtraSenzaCategoria(!StatoApp.leggi(context).soloSenzaCategoria),
           ),
         PopupMenuButton<OrdinePer>(
-          tooltip: 'Ordina',
+          tooltip: context.l.ordina,
           icon: const Icon(Icons.sort),
           itemBuilder: (_) => [
             for (final o in OrdinePer.values)
@@ -485,8 +502,8 @@ class _SchermataTransazioniState extends State<SchermataTransazioni> {
                   checked: o == _ordine,
                   child: Text(
                     o == _ordine
-                        ? '${o.etichetta} ${_crescente ? '↑' : '↓'}'
-                        : o.etichetta,
+                        ? '${o.etichetta(context.l)} ${_crescente ? '↑' : '↓'}'
+                        : o.etichetta(context.l),
                   ),
                 ),
           ],
@@ -494,25 +511,25 @@ class _SchermataTransazioniState extends State<SchermataTransazioni> {
         ),
         if (conto != null) ...[
           IconButton(
-            tooltip: 'Transazioni ricorrenti',
+            tooltip: context.l.transazioniRicorrenti,
             icon: const Icon(Icons.autorenew),
             onPressed: () => apriRicorrentiDelConto(context, conto.conto.nome),
           ),
           IconButton(
-            tooltip: 'Modifica conto',
+            tooltip: context.l.modificaConto,
             icon: const Icon(Icons.edit_outlined),
             onPressed: () => mostraModificaConto(context, conto.conto),
           ),
           if (conto.conto.chiuso)
             IconButton(
               key: const Key('riapri-conto'),
-              tooltip: 'Riapri conto',
+              tooltip: context.l.riapriConto,
               icon: const Icon(Icons.lock_open_outlined),
               onPressed: () => _riapri(context, conto.conto),
             ),
           TextButton(
             onPressed: () => mostraRiconcilia(context, conto),
-            child: const Text('Riconcilia'),
+            child: Text(context.l.riconcilia),
           ),
         ],
       ],

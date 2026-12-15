@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart'
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/consenso_banca.dart';
+import '../../l10n/contesto.dart';
 import '../banche/aggiorna_banche.dart' show apriBanche;
 import '../stato_app.dart';
 import '../tema.dart';
@@ -27,8 +28,9 @@ class AvvisoConsensi extends StatelessWidget {
         StatoApp.di(context).avvisoConsensiNascosto) {
       return const SizedBox.shrink();
     }
+    final l = context.l;
     return Osserva<String?>(
-      carica: (db) async => testoAvvisoConsensi([
+      carica: (db) async => testoAvvisoConsensi(l, [
         for (final c in await db.elencoCollegamentiBanca())
           (banca: c.banca, scadenza: c.scadenzaConsenso),
       ], DateTime.now()),
@@ -62,7 +64,7 @@ class AvvisoConsensi extends StatelessWidget {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Nascondi fino al prossimo avvio',
+                      tooltip: context.l.nascondiAvvisoConsensi,
                       icon: const Icon(Icons.close, size: 18),
                       onPressed: () =>
                           StatoApp.leggi(context).nascondiAvvisoConsensi(),

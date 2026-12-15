@@ -2,6 +2,8 @@
 /// intestazione con le voci «Data» e «Importo».
 library;
 
+import '../l10n/contesto.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../dati/database.dart';
@@ -65,8 +67,13 @@ class IntestazioneOrdineSpese extends StatelessWidget {
         selected: attiva,
         excludeSemantics: true,
         label: attiva
-            ? 'Ordina per $testo, ${ordine.decrescente ? 'decrescente' : 'crescente'}'
-            : 'Ordina per $testo',
+            ? context.l.ordinaPerDirezione(
+                testo,
+                ordine.decrescente
+                    ? context.l.decrescente
+                    : context.l.crescente,
+              )
+            : context.l.ordinaPer(testo),
         onTap: () => onCambia(ordine.tocca(c)),
         child: InkWell(
           onTap: () => onCambia(ordine.tocca(c)),
@@ -91,8 +98,8 @@ class IntestazioneOrdineSpese extends StatelessWidget {
                     size: 14,
                     color: Colori.accentoScuro,
                     semanticLabel: ordine.decrescente
-                        ? 'decrescente'
-                        : 'crescente',
+                        ? context.l.decrescente
+                        : context.l.crescente,
                   ),
               ],
             ),
@@ -106,12 +113,12 @@ class IntestazioneOrdineSpese extends StatelessWidget {
       child: Row(
         children: [
           Text(
-            'Ordina per',
+            context.l.ordinaPerEtichetta,
             style: stile(dimensione: 12, colore: Colori.testoTenue),
           ),
           const SizedBox(width: 4),
-          voce('Data', CriterioSpese.data),
-          voce('Importo', CriterioSpese.importo),
+          voce(context.l.data, CriterioSpese.data),
+          voce(context.l.importo, CriterioSpese.importo),
         ],
       ),
     );

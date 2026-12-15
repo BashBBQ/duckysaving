@@ -2,10 +2,11 @@ part of 'schermata_banche.dart';
 
 /// Testo della differenza di giorni tra la spesa scritta a mano e il
 /// movimento della banca ([giorniTra]).
-String testoGiorni(int giorni) {
-  if (giorni == 0) return 'stesso giorno della banca';
-  final quanti = giorni.abs() == 1 ? '1 giorno' : '${giorni.abs()} giorni';
-  return giorni < 0 ? '$quanti prima della banca' : '$quanti dopo la banca';
+String testoGiorni(AppLocalizations l, int giorni) {
+  if (giorni == 0) return l.bnStessoGiorno;
+  return giorni < 0
+      ? l.bnGiorniPrima(giorni.abs())
+      : l.bnGiorniDopo(giorni.abs());
 }
 
 typedef _DatiDaAbbinare = ({
@@ -43,17 +44,12 @@ class _DaAbbinare extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Da abbinare',
+              context.l.bnDaAbbinare,
               style: stile(dimensione: 18, peso: 700, titolo: true),
             ),
             const SizedBox(height: 4),
             Text(
-              'Movimenti della banca con lo stesso importo di più spese già '
-              'scritte a mano, a pochi giorni di distanza. Scegli quale spesa '
-              'è lo stesso movimento («Abbina a questa»: tiene categoria e '
-              'nota) oppure «Nuovo movimento» se non è nessuna; «Ignora» lo '
-              'lascia fuori. Finché non scegli, il movimento non entra nel '
-              'registro.',
+              context.l.bnDaAbbinareSpiega,
               style: stile(dimensione: 13, colore: Colori.testoTenue),
             ),
             const SizedBox(height: 8),
@@ -107,7 +103,7 @@ class _SchedaDaAbbinare extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'MOVIMENTO DELLA BANCA',
+              context.l.bnMovimentoDellaBanca,
               style: stile(
                 dimensione: 11,
                 peso: 700,
@@ -124,7 +120,7 @@ class _SchedaDaAbbinare extends StatelessWidget {
                 Expanded(
                   child: Text(
                     '${dataCompleta(m.data)} · '
-                    '${m.beneficiario ?? m.causale ?? 'Senza beneficiario'}',
+                    '${m.beneficiario ?? m.causale ?? context.l.bnSenzaBeneficiario}',
                     style: stile(peso: 600),
                   ),
                 ),
@@ -140,12 +136,14 @@ class _SchedaDaAbbinare extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Conto: ${conto == null ? '?' : nomeContoBanca(conto!)}',
+                    context.l.bnContoDi(
+                      conto == null ? '?' : nomeContoBanca(context.l, conto!),
+                    ),
                     style: tenue,
                   ),
                   if (m.causale != null && m.causale != m.beneficiario)
                     SelectableText(
-                      'Testo della banca: ${m.causale}',
+                      context.l.bnTestoBanca(m.causale!),
                       style: tenue,
                     ),
                 ],
@@ -154,11 +152,10 @@ class _SchedaDaAbbinare extends StatelessWidget {
             const Divider(height: 20),
             Text(
               candidate.isEmpty
-                  ? 'Le spese candidate non ci sono più: aggiungilo come '
-                        'movimento nuovo.'
+                  ? context.l.bnCandidateSparite
                   : candidate.length == 1
-                  ? 'È questa spesa già scritta?'
-                  : 'È una di queste ${candidate.length} spese già scritte?',
+                  ? context.l.bnEQuestaSpesa
+                  : context.l.bnEUnaDiQueste(candidate.length),
               style: stile(peso: 600),
             ),
             const SizedBox(height: 6),
@@ -178,18 +175,18 @@ class _SchedaDaAbbinare extends StatelessWidget {
               spacing: 8,
               children: [
                 Text(
-                  candidate.isEmpty ? '' : 'Non è nessuna di queste?',
+                  candidate.isEmpty ? '' : context.l.bnNonENessuna,
                   style: tenue,
                 ),
                 TextButton(
                   key: Key('ignora-${m.id}'),
                   onPressed: () => db.ignoraMovimento(m.id),
-                  child: const Text('Ignora'),
+                  child: Text(context.l.bnIgnora),
                 ),
                 OutlinedButton.icon(
                   onPressed: () => db.movimentoNuovo(m.id),
                   icon: const Icon(Icons.add, size: 18),
-                  label: const Text('Nuovo movimento'),
+                  label: Text(context.l.bnNuovoMovimento),
                 ),
               ],
             ),
@@ -223,9 +220,9 @@ class _Candidata extends StatelessWidget {
     final tenue = stile(dimensione: 13, colore: Colori.testoTenue);
     final dettagli = [
       if (t.trasferimentoId != null)
-        'Trasferimento'
+        context.l.tipoTrasferimento
       else
-        categoria ?? 'Senza categoria',
+        categoria ?? context.l.senzaCategoria,
       ?t.nota,
     ].join(' · ');
     return Container(
@@ -247,7 +244,7 @@ class _Candidata extends StatelessWidget {
               children: [
                 if (probabile)
                   Text(
-                    'Più probabile',
+                    context.l.bnPiuProbabile,
                     style: stile(
                       dimensione: 12,
                       peso: 700,
@@ -256,13 +253,13 @@ class _Candidata extends StatelessWidget {
                   ),
                 Text(
                   '${dataCompleta(t.data)} · '
-                  '${t.beneficiario ?? 'Senza beneficiario'}',
+                  '${t.beneficiario ?? context.l.bnSenzaBeneficiario}',
                   style: stile(peso: 600),
                 ),
                 Text(dettagli, style: tenue),
                 Text(
                   '${formattaImporto(t.importo, conValuta: true)} · '
-                  '${testoGiorni(giorni)}',
+                  '${testoGiorni(context.l, giorni)}',
                   style: stile(dimensione: 13, cifre: true),
                 ),
               ],
@@ -272,11 +269,11 @@ class _Candidata extends StatelessWidget {
           probabile
               ? FilledButton(
                   onPressed: abbina,
-                  child: const Text('Abbina a questa'),
+                  child: Text(context.l.bnAbbinaAQuesta),
                 )
               : OutlinedButton(
                   onPressed: abbina,
-                  child: const Text('Abbina a questa'),
+                  child: Text(context.l.bnAbbinaAQuesta),
                 ),
         ],
       ),

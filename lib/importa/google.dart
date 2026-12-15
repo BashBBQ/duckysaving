@@ -58,10 +58,7 @@ Future<({int stato, Uint8List corpo})> _scaricaReale(Uri uri) async {
     await for (final pezzo in risposta) {
       byte.add(pezzo);
       if (byte.length > dimensioneMassimaFoglio) {
-        throw FoglioNonValido(
-          'Il foglio è troppo grande (oltre 50 MB): copia in un foglio nuovo '
-          'solo le schede che servono.',
-        );
+        throw FoglioNonValido((l) => l.impErrGoogleTroppoGrande);
       }
     }
     return (stato: risposta.statusCode, corpo: byte.takeBytes());
@@ -81,29 +78,19 @@ Future<Uint8List> scaricaFoglioGoogle(
 }) async {
   final uri = linkEsportazioneGoogle(link);
   if (uri == null) {
-    throw FoglioNonValido(
-      'Il link non sembra di un foglio Google: copialo dalla barra del '
-      'browser mentre il foglio è aperto.',
-    );
+    throw FoglioNonValido((l) => l.impErrLinkNonGoogle);
   }
   try {
     final risposta = await scarica(uri);
     final contenuto = risposta.corpo;
     if (risposta.stato == 200 && sembraXlsx(contenuto)) return contenuto;
     if (risposta.stato == 404) {
-      throw FoglioNonValido('Il foglio non esiste o il link è sbagliato.');
+      throw FoglioNonValido((l) => l.impErrGoogleNonEsiste);
     }
-    throw FoglioNonValido(
-      'Google non ha dato il foglio: in Google Fogli scegli Condividi > '
-      'Accesso generale > "Chiunque abbia il link", oppure scarica il '
-      'foglio (File > Scarica > Microsoft Excel) e scegli il file.',
-    );
+    throw FoglioNonValido((l) => l.impErrGoogleNonDato);
   } on SocketException {
-    throw FoglioNonValido(
-      'Non riesco a collegarmi a Google: controlla la connessione, oppure '
-      'scarica il foglio come .xlsx e scegli il file.',
-    );
+    throw FoglioNonValido((l) => l.impErrGoogleRete);
   } on HttpException catch (e) {
-    throw FoglioNonValido('Scaricamento non riuscito: ${e.message}');
+    throw FoglioNonValido((l) => l.impErrScaricamento(e.message));
   }
 }

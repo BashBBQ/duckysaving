@@ -11,20 +11,20 @@ Future<void> _chiediEliminazione(BuildContext context, RigaRegistro r) async {
   final conferma = await showDialog<bool>(
     context: context,
     builder: (c) => AlertDialog(
-      title: const Text('Eliminare la transazione?'),
+      title: Text(context.l.eliminareTransazione),
       content: Text(
         r.trasferimento
-            ? 'Il trasferimento viene eliminato da entrambi i conti.'
-            : 'La transazione viene eliminata definitivamente.',
+            ? context.l.trasferimentoEliminato
+            : context.l.transazioneEliminata,
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(c, false),
-          child: const Text('Annulla'),
+          child: Text(context.l.annulla),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(c, true),
-          child: const Text('Elimina'),
+          child: Text(context.l.elimina),
         ),
       ],
     ),
@@ -58,9 +58,9 @@ class _Beneficiario extends StatelessWidget {
     return Row(
       children: [
         if (trasferimento) ...[
-          const Tooltip(
-            message: 'Trasferimento tra conti: non è né entrata né uscita',
-            child: Icon(
+          Tooltip(
+            message: context.l.trasferimentoTooltip,
+            child: const Icon(
               Icons.swap_horiz,
               key: Key('icona-trasferimento'),
               size: 16,
@@ -72,16 +72,16 @@ class _Beneficiario extends StatelessWidget {
         Flexible(child: nome),
         if (ricorrente) ...[
           const SizedBox(width: 6),
-          const Tooltip(
-            message: 'Inserita da una transazione ricorrente',
-            child: Icon(Icons.repeat, size: 14, color: Colori.testoTenue),
+          Tooltip(
+            message: context.l.inseritaDaRicorrente,
+            child: const Icon(Icons.repeat, size: 14, color: Colori.testoTenue),
           ),
         ],
         if (banca) ...[
           const SizedBox(width: 6),
-          const Tooltip(
-            message: 'Confermata dalla banca',
-            child: Icon(
+          Tooltip(
+            message: context.l.confermataDallaBanca,
+            child: const Icon(
               Icons.account_balance,
               key: Key('icona-banca'),
               size: 14,
@@ -106,7 +106,7 @@ class _Categoria extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!senza) return Text(testo);
     return Semantics(
-      label: 'Uscita senza categoria',
+      label: context.l.uscitaSenzaCategoria,
       excludeSemantics: true,
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -146,7 +146,7 @@ class _PartiRiga extends StatelessWidget {
       children: [
         for (final v in riga.voci)
           Text(
-            '${riga.nomiParti[v.categoriaId] ?? 'Senza categoria'} · '
+            '${riga.nomiParti[v.categoriaId] ?? context.l.senzaCategoria} · '
             '${formattaImporto(segno * v.importo, conValuta: true)}',
             style: tenue,
           ),

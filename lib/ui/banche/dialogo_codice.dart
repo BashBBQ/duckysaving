@@ -33,23 +33,19 @@ class _DialogoCodiceState extends State<_DialogoCodice> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Incolla il codice'),
+    title: Text(context.l.bnIncollaCodice),
     content: SizedBox(
       width: 480,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Nel browser accedi a ${widget.banca} e autorizza. Alla fine si '
-            'apre una pagina di DuckySaving con un codice: copialo e '
-            'incollalo qui (va bene anche l\'indirizzo intero della pagina).',
-          ),
+          Text(context.l.bnIncollaCodiceSpiega(widget.banca)),
           const SizedBox(height: 12),
           TextField(
             controller: _campo,
             autofocus: true,
-            decoration: const InputDecoration(labelText: 'Codice'),
+            decoration: InputDecoration(labelText: context.l.bnCodice),
           ),
         ],
       ),
@@ -57,11 +53,11 @@ class _DialogoCodiceState extends State<_DialogoCodice> {
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('Annulla'),
+        child: Text(context.l.annulla),
       ),
       FilledButton(
         onPressed: () => Navigator.pop(context, _campo.text),
-        child: const Text('Continua'),
+        child: Text(context.l.bnContinua),
       ),
     ],
   );

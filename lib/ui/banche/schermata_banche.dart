@@ -21,6 +21,8 @@ import '../../core/movimenti_banca.dart'
         giorniTra,
         testoInSospeso;
 import '../../dati/database.dart';
+import '../../l10n/app_localizations.dart';
+import '../../l10n/contesto.dart';
 import '../formati.dart';
 import '../stato_app.dart';
 import '../tema.dart';
@@ -46,11 +48,14 @@ Trasporto trasportoBanca = trasportoHttp;
 const bancheCollegabili = ['ING', 'Webank', 'N26', 'HYPE'];
 
 /// Colore di una riga del confronto saldi sotto un conto collegato.
-Color coloreRigaConfronto(String riga) => riga == 'I saldi coincidono.'
+Color coloreRigaConfronto(AppLocalizations l, String riga) =>
+    riga == l.bnSaldiCoincidono
     ? Colori.positivo
-    : riga.startsWith('Differenza')
+    : riga.startsWith(l.bnEtichettaDifferenza)
     ? Colori.avviso
-    : riga.startsWith('In attesa di') || riga.startsWith('In sospeso')
+    : riga.startsWith(l.bnInAttesaAccredito) ||
+          riga.startsWith(l.bnInAttesaAddebito) ||
+          riga.startsWith(l.bnInSospesoBanca)
     ? Colori.accento
     : Colori.testoTenue;
 
@@ -63,8 +68,8 @@ const giorniSovrapposizione = 5;
 
 /// Nome del conto dell'app nelle scelte delle banche: i conti fuori budget
 /// lo dicono.
-String nomeContoBanca(Conto c) =>
-    c.fuoriBudget ? '${c.nome} (fuori budget)' : c.nome;
+String nomeContoBanca(AppLocalizations l, Conto c) =>
+    c.fuoriBudget ? l.bnNomeFuoriBudget(c.nome) : c.nome;
 
 class SchermataBanche extends StatefulWidget {
   const SchermataBanche({super.key});
@@ -137,26 +142,26 @@ class _SchermataBancheState extends State<SchermataBanche> {
     } on ErroreBanca catch (e) {
       await _errore(e.messaggio);
     } catch (e) {
-      await _errore('Non riuscito: $e');
+      if (mounted) await _errore(context.l.bnNonRiuscito('$e'));
     } finally {
       if (mounted) setState(() => _occupato = null);
     }
   }
 
-  Future<void> _salvaIdApp() => _lavora('Salvo…', () async {
+  Future<void> _salvaIdApp() => _lavora(context.l.bnSalvo, () async {
+    final l = context.l;
     final id = _idApp.text.trim();
     if (!RegExp(r'^[0-9a-fA-F-]{36}$').hasMatch(id)) {
-      throw const ErroreBanca(
-        'L\'Application ID è un codice come 1a2b3c4d-5e6f-…: controllalo.',
-      );
+      throw ErroreBanca(l.bnAppIdNonValido);
     }
     await segretiBanca.salvaIdApp(id);
-    _avvisa('Application ID salvato nel portachiavi.');
+    _avvisa(l.bnAppIdSalvato);
   });
 
-  Future<void> _importaChiave() => _lavora('Importo la chiave…', () async {
+  Future<void> _importaChiave() => _lavora(context.l.bnImportoChiave, () async {
+    final l = context.l;
     final file = await FilePicker.pickFiles(
-      dialogTitle: 'Scegli la chiave privata (.pem) di Enable Banking',
+      dialogTitle: l.bnScegliChiave,
       type: FileType.any,
     );
     if (file.isEmpty) return;
@@ -174,16 +179,17 @@ class _SchermataBancheState extends State<SchermataBanche> {
       await segretiBanca.salvaIdApp(nome);
     }
     setState(() => _chiavePresente = true);
-    _avvisa('Chiave salvata nel portachiavi. Il file si può togliere dal PC.');
+    _avvisa(l.bnChiaveSalvata);
   });
 
-  Future<void> _rimuoviCredenziali() => _lavora('Rimuovo…', () async {
+  Future<void> _rimuoviCredenziali() => _lavora(context.l.bnRimuovo, () async {
+    final l = context.l;
     await segretiBanca.eliminaCredenziali();
     setState(() {
       _idApp.clear();
       _chiavePresente = false;
     });
-    _avvisa('Credenziali tolte da questo dispositivo.');
+    _avvisa(l.bnCredenzialiTolte);
   });
 
   Future<EnableBanking> _client() => clientBanca();
@@ -192,7 +198,7 @@ class _SchermataBancheState extends State<SchermataBanche> {
   Future<String?> _scegliBanca() => showDialog<String>(
     context: context,
     builder: (context) => SimpleDialog(
-      title: const Text('Quale banca colleghi?'),
+      title: Text(context.l.bnQualeBanca),
       children: [
         for (final b in bancheCollegabili)
           SimpleDialogOption(
@@ -217,7 +223,8 @@ class _SchermataBancheState extends State<SchermataBanche> {
 
   /// Collega (o ricollega, per rinnovare il consenso) i conti della banca
   /// [nome].
-  Future<void> _collega(String nome) => _lavora('Collego…', () async {
+  Future<void> _collega(String nome) => _lavora(context.l.bnCollego, () async {
+    final l = context.l;
     final db = StatoApp.leggi(context).db;
     final client = await _client();
     final banca = await client.trovaBanca(nome);
@@ -239,7 +246,7 @@ class _SchermataBancheState extends State<SchermataBanche> {
     final codice = codiceDaIncollato(incollato, statoAtteso: stato);
     final sessione = await client.creaSessione(codice);
     if (sessione.conti.isEmpty) {
-      throw const ErroreBanca('La banca non ha restituito conti.');
+      throw ErroreBanca(l.bnNessunContoRestituito);
     }
     final esistenti = {
       for (final c in await db.elencoCollegamentiBanca()) c.id: c,
@@ -267,10 +274,7 @@ class _SchermataBancheState extends State<SchermataBanche> {
       collegati++;
     }
     _avvisa(
-      collegati == 0
-          ? 'Nessun conto collegato.'
-          : 'Collegat${collegati == 1 ? 'o 1 conto' : 'i $collegati conti'}: '
-                'premi «Aggiorna dalla banca» per scaricare i movimenti.',
+      collegati == 0 ? l.bnNessunContoCollegato : l.bnCollegatiN(collegati),
     );
   });
 
@@ -295,7 +299,7 @@ class _SchermataBancheState extends State<SchermataBanche> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, aggiorna) => AlertDialog(
-          title: const Text('A quale conto corrispondono?'),
+          title: Text(context.l.bnACheContoCorrispondono),
           content: SizedBox(
             width: 480,
             child: Column(
@@ -309,14 +313,14 @@ class _SchermataBancheState extends State<SchermataBanche> {
                       isExpanded: true,
                       decoration: InputDecoration(labelText: c.descrizione),
                       items: [
-                        const DropdownMenuItem(
+                        DropdownMenuItem(
                           value: null,
-                          child: Text('Non collegare'),
+                          child: Text(context.l.bnNonCollegare),
                         ),
                         for (final conto in conti)
                           DropdownMenuItem(
                             value: conto.id,
-                            child: Text(nomeContoBanca(conto)),
+                            child: Text(nomeContoBanca(context.l, conto)),
                           ),
                       ],
                       onChanged: (v) => aggiorna(() => scelte[c.hash] = v),
@@ -328,11 +332,11 @@ class _SchermataBancheState extends State<SchermataBanche> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Annulla'),
+              child: Text(context.l.annulla),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, scelte),
-              child: const Text('Collega'),
+              child: Text(context.l.bnCollega),
             ),
           ],
         ),
@@ -370,14 +374,15 @@ class _SchermataBancheState extends State<SchermataBanche> {
 
   Future<void> _scarica(List<CollegamentoBanca> collegamenti) async {
     var daRinnovare = const <String>[];
-    await _lavora('Scarico i movimenti…', () async {
+    await _lavora(context.l.bnScaricoMovimenti, () async {
+      final l = context.l;
       final esito = await StatoApp.leggi(context).aggiornatoreBanche
-          .scarica(StatoApp.leggi(context).db, collegamenti);
+          .scarica(StatoApp.leggi(context).db, collegamenti, l);
       if (esito == null) return;
       if (esito.problemi.isEmpty) {
-        _avvisa(esito.riepilogo);
+        _avvisa(esito.riepilogo(l));
       } else if (await _errore(
-        esito.riepilogo,
+        esito.riepilogo(l),
         daRinnovare: esito.daRinnovare,
       )) {
         daRinnovare = esito.daRinnovare;
@@ -404,8 +409,9 @@ class _SchermataBancheState extends State<SchermataBanche> {
       {c.id: c},
     );
     final contoId = scelte?[c.id];
-    if (contoId == null || contoId == c.contoId) return;
-    await _lavora('Salvo…', () async {
+    if (contoId == null || contoId == c.contoId || !mounted) return;
+    await _lavora(context.l.bnSalvo, () async {
+      final l = context.l;
       await db.salvaCollegamentoBanca(
         uid: c.id,
         contoId: contoId,
@@ -414,10 +420,7 @@ class _SchermataBancheState extends State<SchermataBanche> {
         scadenzaConsenso: c.scadenzaConsenso,
       );
       final nome = conti.firstWhere((x) => x.id == contoId).nome;
-      _avvisa(
-        '${c.descrizione} ora va in $nome: al prossimo scarico scegli da '
-        'quando importare.',
-      );
+      _avvisa(l.bnContoCambiato(c.descrizione, nome));
     });
   }
 
@@ -430,7 +433,7 @@ class _SchermataBancheState extends State<SchermataBanche> {
     ];
     if (!mounted) return;
     if (altri.isEmpty) {
-      _avvisa('Non ci sono altri conti aperti in DuckySaving.');
+      _avvisa(context.l.bnNessunAltroConto);
       return;
     }
     final scelti = {...await segretiBanca.accantonati(c.id)};
@@ -439,7 +442,7 @@ class _SchermataBancheState extends State<SchermataBanche> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, aggiorna) => AlertDialog(
-          title: const Text('Conti di accantonamento'),
+          title: Text(context.l.bnContiAccantonamento),
           content: SizedBox(
             width: 480,
             child: SingleChildScrollView(
@@ -447,11 +450,7 @@ class _SchermataBancheState extends State<SchermataBanche> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Segna i conti di DuckySaving che sulla banca sono '
-                    'portafogli dentro questo conto: il loro saldo si somma '
-                    'nel confronto.',
-                  ),
+                  Text(context.l.bnAccantonamentoSpiega),
                   for (final conto in altri)
                     CheckboxListTile(
                       contentPadding: EdgeInsets.zero,
@@ -472,11 +471,11 @@ class _SchermataBancheState extends State<SchermataBanche> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Annulla'),
+              child: Text(context.l.annulla),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, scelti),
-              child: const Text('Salva'),
+              child: Text(context.l.salva),
             ),
           ],
         ),
@@ -489,37 +488,41 @@ class _SchermataBancheState extends State<SchermataBanche> {
   }
 
   Future<void> _cambiaInizio(CollegamentoBanca c) async {
-    if (await _chiediInizio(c)) {
-      _avvisa('Data di partenza salvata: vale dal prossimo scarico.');
+    if (await _chiediInizio(c) && mounted) {
+      _avvisa(context.l.bnDataPartenzaSalvata);
     }
   }
 
-  Future<void> _scollega(CollegamentoBanca c) => _lavora('Scollego…', () async {
-    final db = StatoApp.leggi(context).db;
-    final s = await segretiBanca.sessione(c.id);
-    await segretiBanca.eliminaSessione(c.id);
-    await segretiBanca.eliminaSaldi(c.id);
-    await segretiBanca.salvaSospesi(c.id, const []);
-    await segretiBanca.salvaAccantonati(c.id, const []);
-    await segretiBanca.impostaDaRinnovare(c.id, false);
-    await db.eliminaCollegamentoBanca(c.id);
-    // Gli altri conti della stessa banca possono usare la stessa sessione:
-    // si chiude solo se non serve più.
-    var condivisa = false;
-    for (final altro in await db.elencoCollegamentiBanca()) {
-      if ((await segretiBanca.sessione(altro.id))?.sessione == s?.sessione) {
-        condivisa = true;
+  Future<void> _scollega(CollegamentoBanca c) => _lavora(
+    context.l.bnScollego,
+    () async {
+      final l = context.l;
+      final db = StatoApp.leggi(context).db;
+      final s = await segretiBanca.sessione(c.id);
+      await segretiBanca.eliminaSessione(c.id);
+      await segretiBanca.eliminaSaldi(c.id);
+      await segretiBanca.salvaSospesi(c.id, const []);
+      await segretiBanca.salvaAccantonati(c.id, const []);
+      await segretiBanca.impostaDaRinnovare(c.id, false);
+      await db.eliminaCollegamentoBanca(c.id);
+      // Gli altri conti della stessa banca possono usare la stessa sessione:
+      // si chiude solo se non serve più.
+      var condivisa = false;
+      for (final altro in await db.elencoCollegamentiBanca()) {
+        if ((await segretiBanca.sessione(altro.id))?.sessione == s?.sessione) {
+          condivisa = true;
+        }
       }
-    }
-    if (s != null && !condivisa) {
-      try {
-        await (await _client()).chiudiSessione(s.sessione);
-      } catch (_) {
-        // Senza rete o sessione già chiusa: scade da sola.
+      if (s != null && !condivisa) {
+        try {
+          await (await _client()).chiudiSessione(s.sessione);
+        } catch (_) {
+          // Senza rete o sessione già chiusa: scade da sola.
+        }
       }
-    }
-    _avvisa('${c.descrizione} scollegato. Le transazioni restano.');
-  });
+      _avvisa(l.bnScollegato(c.descrizione));
+    },
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -533,14 +536,14 @@ class _SchermataBancheState extends State<SchermataBanche> {
               ? null
               : AppBar(
                   title: Text(
-                    'Banche',
+                    context.l.sezioneBanche,
                     style: stile(dimensione: 20, peso: 700, titolo: true),
                   ),
                 ),
           body: !_pronto
-              ? const Center(
+              ? Center(
                   child: CircularProgressIndicator(
-                    semanticsLabel: 'Caricamento in corso',
+                    semanticsLabel: context.l.caricamentoInCorso,
                   ),
                 )
               : ListView(
@@ -550,7 +553,7 @@ class _SchermataBancheState extends State<SchermataBanche> {
                   children: [
                     if (largo) ...[
                       Text(
-                        'Banche',
+                        context.l.sezioneBanche,
                         style: stile(dimensione: 26, peso: 700, titolo: true),
                       ),
                       const SizedBox(height: 16),
@@ -597,10 +600,9 @@ class _SchermataBancheState extends State<SchermataBanche> {
   Widget _credenziali() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      _titolo('Credenziali di Enable Banking'),
+      _titolo(context.l.bnCredenzialiTitolo),
       Text(
-        'Restano nel portachiavi di questo dispositivo: non vanno nel budget '
-        'né su Dropbox.',
+        context.l.bnCredenzialiSpiega,
         style: stile(dimensione: 13, colore: Colori.testoTenue),
       ),
       const SizedBox(height: 12),
@@ -614,7 +616,7 @@ class _SchermataBancheState extends State<SchermataBanche> {
             ),
           ),
           const SizedBox(width: 8),
-          TextButton(onPressed: _salvaIdApp, child: const Text('Salva')),
+          TextButton(onPressed: _salvaIdApp, child: Text(context.l.salva)),
         ],
       ),
       const SizedBox(height: 12),
@@ -625,8 +627,8 @@ class _SchermataBancheState extends State<SchermataBanche> {
         children: [
           Text(
             _chiavePresente
-                ? 'Chiave privata: presente'
-                : 'Chiave privata: manca',
+                ? context.l.bnChiavePresente
+                : context.l.bnChiaveManca,
             style: _chiavePresente
                 ? null
                 : const TextStyle(color: Colori.errore),
@@ -634,13 +636,15 @@ class _SchermataBancheState extends State<SchermataBanche> {
           OutlinedButton(
             onPressed: _importaChiave,
             child: Text(
-              _chiavePresente ? 'Sostituisci la chiave' : 'Importa chiave .pem',
+              _chiavePresente
+                  ? context.l.bnSostituisciChiave
+                  : context.l.bnImportaChiavePem,
             ),
           ),
           if (_chiavePresente || _idApp.text.isNotEmpty)
             TextButton(
               onPressed: _rimuoviCredenziali,
-              child: const Text('Rimuovi le credenziali'),
+              child: Text(context.l.bnRimuoviCredenziali),
             ),
         ],
       ),
@@ -702,12 +706,9 @@ class _SchermataBancheState extends State<SchermataBanche> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _titolo('Conti collegati'),
+          _titolo(context.l.bnContiCollegati),
           if (collegamenti.isEmpty)
-            const Text(
-              'Nessun conto collegato. Collega una banca (ING, Webank…) per '
-              'scaricare i movimenti nel conto che scegli.',
-            ),
+            Text(context.l.bnNessunContoCollegatoSpiega),
           if (collegamenti.isNotEmpty)
             ReorderableListView(
               shrinkWrap: true,
@@ -725,8 +726,12 @@ class _SchermataBancheState extends State<SchermataBanche> {
                     key: ValueKey('collegamento-${c.id}'),
                     posizione: i,
                     collegamento: c,
-                    sospesi: testoInSospeso(dati.sospesi[c.id] ?? const []),
+                    sospesi: testoInSospeso(
+                      context.l,
+                      dati.sospesi[c.id] ?? const [],
+                    ),
                     confronto: testoConfrontoSaldo(
+                      context.l,
                       dati.saldiBanca[c.id],
                       dati.saldiApp[c.contoId] ?? 0,
                       inAttesa: dati.inAttesa[c.contoId] ?? const [],
@@ -742,7 +747,7 @@ class _SchermataBancheState extends State<SchermataBanche> {
                     ),
                     nomeConto: conti[c.contoId] == null
                         ? '?'
-                        : nomeContoBanca(conti[c.contoId]!),
+                        : nomeContoBanca(context.l, conti[c.contoId]!),
                     sessionePresente: dati.sessioni[c.id] ?? false,
                     consensoRifiutato: dati.daRinnovare[c.id] ?? false,
                     nonInEuro: dati.nonInEuro[c.id] ?? 0,
@@ -763,12 +768,12 @@ class _SchermataBancheState extends State<SchermataBanche> {
             children: [
               FilledButton(
                 onPressed: _collegaBanca,
-                child: const Text('Collega banca'),
+                child: Text(context.l.bnCollegaBanca),
               ),
               if (collegamenti.isNotEmpty)
                 OutlinedButton(
                   onPressed: () => _aggiorna(collegamenti),
-                  child: const Text('Aggiorna dalla banca'),
+                  child: Text(context.l.bnAggiornaDallaBanca),
                 ),
             ],
           ),

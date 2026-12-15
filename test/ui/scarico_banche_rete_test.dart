@@ -1,3 +1,5 @@
+import 'dart:ui' show Locale;
+
 // Scarico dalle banche con portachiavi e rete finti: credenziali mancanti,
 // consenso scaduto, una banca che fallisce mentre un'altra riesce.
 import 'dart:async';
@@ -6,6 +8,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:duckysaving/banche/enable_banking.dart';
+import 'package:duckysaving/l10n/app_localizations.dart';
 import 'package:duckysaving/banche/portachiavi.dart';
 import 'package:duckysaving/dati/database.dart';
 import 'package:duckysaving/ui/banche/aggiorna_banche.dart';
@@ -15,12 +18,13 @@ import 'package:flutter_test/flutter_test.dart';
 import '../banche/enable_banking_test.dart' show chiavePkcs1;
 
 void main() {
+  final l = lookupAppLocalizations(const Locale('it'));
   test('riepilogo: riga vuota dopo il sommario e un blocco per conto', () {
     const esito = EsitoScarico(
       problemi: ['HYPE · …5341\nConsenso scaduto: premi «Rinnova».'],
     );
     expect(
-      esito.riepilogo,
+      esito.riepilogo(l),
       'Nuove: 0, confermate dalla banca: 0.\n\n'
       'Conti non aggiornati: 1\n\n'
       'HYPE · …5341\nConsenso scaduto: premi «Rinnova».',
@@ -32,8 +36,8 @@ void main() {
       avvisi: ['HYPE · …5341\n1 movimento non in euro non importato.'],
     );
     expect(esito.problemi, isEmpty);
-    expect(esito.riepilogo, isNot(contains('Conti non aggiornati')));
-    expect(esito.riepilogo, contains('Da sapere'));
+    expect(esito.riepilogo(l), isNot(contains('Conti non aggiornati')));
+    expect(esito.riepilogo(l), contains('Da sapere'));
   });
 
   late DatabaseDuckySaving db;
@@ -118,6 +122,7 @@ void main() {
     final esito = await AggiornatoreBanche().scarica(
       db,
       await db.elencoCollegamentiBanca(),
+      l,
     );
     expect(esito!.nuove, 1);
     expect(esito.problemi.single, startsWith('ING'));
@@ -135,6 +140,7 @@ void main() {
     final esito = await AggiornatoreBanche().scarica(
       db,
       await db.elencoCollegamentiBanca(),
+      l,
     );
 
     expect(chiamate, isEmpty);
@@ -152,6 +158,7 @@ void main() {
     final esito = await AggiornatoreBanche().scarica(
       db,
       await db.elencoCollegamentiBanca(),
+      l,
     );
 
     expect(esito!.nuove, 0);
@@ -177,7 +184,7 @@ void main() {
       }),
     );
     final c = await db.elencoCollegamentiBanca();
-    final esito = await AggiornatoreBanche().scarica(db, c);
+    final esito = await AggiornatoreBanche().scarica(db, c, l);
     expect(esito!.nuove, 0);
     expect(await db.select(db.transazioni).get(), isEmpty);
     expect((await segretiBanca.sospesi('h1')).single.importo, -199);
@@ -185,10 +192,10 @@ void main() {
     // Un saldo o uno scarico fallito non li cancella; uno scarico senza
     // sospesi sì.
     risposte['u-h1'] = (stato: 500, corpo: '{}');
-    await AggiornatoreBanche().scarica(db, c);
+    await AggiornatoreBanche().scarica(db, c, l);
     expect(await segretiBanca.sospesi('h1'), hasLength(1));
     risposte.remove('u-h1');
-    await AggiornatoreBanche().scarica(db, c);
+    await AggiornatoreBanche().scarica(db, c, l);
     expect(await segretiBanca.sospesi('h1'), isEmpty);
   });
 
@@ -196,7 +203,7 @@ void main() {
     await collega('h1', 'ING');
     final c = await db.elencoCollegamentiBanca();
     await expectLater(
-      AggiornatoreBanche().scarica(db, c),
+      AggiornatoreBanche().scarica(db, c, l),
       throwsA(
         isA<ErroreBanca>().having(
           (e) => e.messaggio,
@@ -214,7 +221,7 @@ void main() {
     await collega('h1', 'ING');
     final c = await db.elencoCollegamentiBanca();
     await expectLater(
-      AggiornatoreBanche().scarica(db, c),
+      AggiornatoreBanche().scarica(db, c, l),
       throwsA(isA<ErroreBanca>()),
     );
   });
@@ -226,6 +233,7 @@ void main() {
     final esito = await AggiornatoreBanche().scarica(
       db,
       await db.elencoCollegamentiBanca(),
+      l,
     );
     expect(chiamate, isEmpty);
     expect(esito!.nuove, 0);
@@ -237,6 +245,7 @@ void main() {
     final ancora = await AggiornatoreBanche().scarica(
       db,
       await db.elencoCollegamentiBanca(),
+      l,
     );
     expect(ancora!.daRinnovare, ['ING', 'N26']);
   });
@@ -251,7 +260,7 @@ void main() {
     );
     risposte['u-h2'] = (stato: 200, corpo: movimento('m1', '12.50'));
     final a = AggiornatoreBanche();
-    final esito = await a.scarica(db, await db.elencoCollegamentiBanca());
+    final esito = await a.scarica(db, await db.elencoCollegamentiBanca(), l);
     expect(esito!.nuove, 1);
     expect(esito.problemi.single, allOf(contains('ING'), contains('Rinnova')));
     expect(esito.daRinnovare, ['ING']);
@@ -267,7 +276,7 @@ void main() {
       'Nessuna connessione: riprova quando c\'è rete.',
     );
     final a = AggiornatoreBanche();
-    final esito = await a.scarica(db, await db.elencoCollegamentiBanca());
+    final esito = await a.scarica(db, await db.elencoCollegamentiBanca(), l);
     expect(esito!.nuove, 0);
     expect(esito.problemi.single, contains('Nessuna connessione'));
     expect(a.inCorso, isFalse);
@@ -278,8 +287,8 @@ void main() {
     await collega('h1', 'ING');
     risposte['u-h1'] = (stato: 200, corpo: movimento('m1', '19.99'));
     final a = AggiornatoreBanche();
-    final primo = await a.scarica(db, await db.elencoCollegamentiBanca());
-    final secondo = await a.scarica(db, await db.elencoCollegamentiBanca());
+    final primo = await a.scarica(db, await db.elencoCollegamentiBanca(), l);
+    final secondo = await a.scarica(db, await db.elencoCollegamentiBanca(), l);
     expect(primo!.nuove, 1);
     expect(secondo!.nuove, 0);
     final importi = await db
@@ -294,9 +303,9 @@ void main() {
     await collega('h1', 'ING');
     final a = AggiornatoreBanche();
     final collegamenti = await db.elencoCollegamentiBanca();
-    final primo = a.scarica(db, collegamenti);
+    final primo = a.scarica(db, collegamenti, l);
     expect(a.inCorso, isTrue);
-    expect(await a.scarica(db, collegamenti), isNull);
+    expect(await a.scarica(db, collegamenti, l), isNull);
     expect(await primo, isNotNull);
   });
 }

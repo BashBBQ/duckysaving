@@ -4,6 +4,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../dati/dropbox.dart';
+import '../../l10n/contesto.dart';
 
 /// Nome di una sottocartella di budget: l'id, da solo o seguito dal nome.
 final _cartellaDiBudget = RegExp(
@@ -77,7 +78,7 @@ class _SfogliaDropboxState extends State<_SfogliaDropbox> {
       setState(
         () => _errore = e is ErroreDropbox
             ? e.messaggio
-            : 'Non riesco a leggere Dropbox: controlla la rete e riprova.',
+            : context.l.sncNonRiescoLeggereDropbox,
       );
       return;
     }
@@ -119,29 +120,25 @@ class _SfogliaDropboxState extends State<_SfogliaDropbox> {
       child: Scaffold(
         appBar: AppBar(
           leading: IconButton(
-            tooltip: 'Chiudi',
+            tooltip: context.l.chiudi,
             icon: const Icon(Icons.close),
             // pop e non maybePop: chiude anche da una sottocartella.
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text('Scegli la cartella'),
+          title: Text(context.l.sncScegliCartella),
         ),
         body: Column(
           children: [
             ListTile(
               leading: IconButton(
-                tooltip: 'Cartella superiore',
+                tooltip: context.l.sncCartellaSuperiore,
                 icon: const Icon(Icons.arrow_upward),
                 onPressed: inCima ? null : _su,
               ),
               title: Text(inCima ? 'Dropbox' : 'Dropbox$_percorso'),
               subtitle: _budget == 0
                   ? null
-                  : Text(
-                      _budget == 1
-                          ? 'Contiene 1 budget condiviso'
-                          : 'Contiene $_budget budget condivisi',
-                    ),
+                  : Text(context.l.sncContieneBudget(_budget)),
             ),
             const Divider(height: 1),
             Expanded(child: _elenco(context)),
@@ -154,7 +151,7 @@ class _SfogliaDropboxState extends State<_SfogliaDropbox> {
               onPressed: inCima || _errore != null || _cartelle == null
                   ? null
                   : () => Navigator.pop(context, _percorso),
-              child: const Text('Scegli questa cartella'),
+              child: Text(context.l.sncScegliQuesta),
             ),
           ),
         ),
@@ -173,14 +170,11 @@ class _SfogliaDropboxState extends State<_SfogliaDropbox> {
             children: [
               Text(errore, textAlign: TextAlign.center),
               const SizedBox(height: 8),
-              const Text(
-                'Puoi chiudere e scrivere il percorso a mano.',
-                textAlign: TextAlign.center,
-              ),
+              Text(context.l.sncPuoiChiudere, textAlign: TextAlign.center),
               const SizedBox(height: 12),
               OutlinedButton(
                 onPressed: () => _apri(_percorso),
-                child: const Text('Riprova'),
+                child: Text(context.l.sncRiprova),
               ),
             ],
           ),
@@ -192,7 +186,7 @@ class _SfogliaDropboxState extends State<_SfogliaDropbox> {
       return const Center(child: CircularProgressIndicator());
     }
     if (cartelle.isEmpty) {
-      return const Center(child: Text('Nessuna sottocartella.'));
+      return Center(child: Text(context.l.sncNessunaSottocartella));
     }
     final colore = Theme.of(context).colorScheme.primary;
     return ListView.builder(
@@ -211,7 +205,7 @@ class _SfogliaDropboxState extends State<_SfogliaDropbox> {
           ),
           subtitle: piena
               ? Text(
-                  'Contiene budget condivisi',
+                  context.l.sncContieneBudgetCondivisi,
                   style: TextStyle(color: colore),
                 )
               : null,

@@ -5,6 +5,8 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../dati/registro_errori.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/contesto.dart';
 import 'formati.dart';
 import 'stato_app.dart';
 import 'tema.dart';
@@ -14,8 +16,10 @@ Future<void> mostraCopieBudget(BuildContext context) =>
     showDialog<void>(context: context, builder: (_) => const _CopieBudget());
 
 /// Giorno e ora di una copia, per esempio «01/12/2026 alle 10:30».
-String momentoCopia(DateTime m) =>
-    '${dataCompleta(m)} alle ${dueCifre(m.hour)}:${dueCifre(m.minute)}';
+String momentoCopia(AppLocalizations l, DateTime m) => l.momentoCopia(
+  dataCompleta(m),
+  '${dueCifre(m.hour)}:${dueCifre(m.minute)}',
+);
 
 class _CopieBudget extends StatefulWidget {
   const _CopieBudget();
@@ -44,13 +48,14 @@ class _CopieBudgetState extends State<_CopieBudget> {
   Future<void> _lavora(Future<String> Function() azione) async {
     if (_inCorso) return;
     setState(() => _inCorso = true);
+    final l = context.l;
     String messaggio;
     try {
       messaggio = await azione();
     } catch (e) {
       messaggio = spazioEsaurito(e)
-          ? 'Non ci sono riuscito: lo spazio su disco è esaurito.'
-          : 'Non ci sono riuscito: $e';
+          ? l.nonCiSonoRiuscitoDisco
+          : l.nonCiSonoRiuscito('$e');
     }
     if (!mounted) return;
     setState(() {
@@ -60,30 +65,30 @@ class _CopieBudgetState extends State<_CopieBudget> {
     await _ricarica();
   }
 
-  Future<void> _salva() => _lavora(() async {
-    final stato = StatoApp.leggi(context);
-    final m = await stato.archivio!.salvaCopia(stato.budget!, stato.db);
-    return 'Copia salvata: ${momentoCopia(m)}.';
-  });
+  Future<void> _salva() {
+    final l = context.l;
+    return _lavora(() async {
+      final stato = StatoApp.leggi(context);
+      final m = await stato.archivio!.salvaCopia(stato.budget!, stato.db);
+      return l.copiaSalvata(momentoCopia(l, m));
+    });
+  }
 
   Future<void> _ripristina(DateTime momento) async {
+    final l = context.l;
     final si = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('Tornare a questa copia?'),
-        content: Text(
-          'Il budget torna com\'era il ${momentoCopia(momento)}. '
-          'Prima salvo una copia di com\'è adesso, così puoi tornare '
-          'indietro.',
-        ),
+        title: Text(c.l.tornareCopiaTitolo),
+        content: Text(c.l.tornareCopiaTesto(momentoCopia(c.l, momento))),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c, false),
-            child: const Text('Annulla'),
+            child: Text(c.l.annulla),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(c, true),
-            child: const Text('Ripristina'),
+            child: Text(c.l.ripristina),
           ),
         ],
       ),
@@ -97,25 +102,28 @@ class _CopieBudgetState extends State<_CopieBudget> {
         momento,
         chiave: stato.chiave,
       );
-      return 'Budget riportato al ${momentoCopia(momento)}. Com\'era prima '
-          'è nella copia del ${momentoCopia(prima)}.';
+      return l.budgetRiportato(
+        momentoCopia(l, momento),
+        momentoCopia(l, prima),
+      );
     });
   }
 
   Future<void> _elimina(DateTime momento) async {
+    final l = context.l;
     final si = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('Eliminare la copia?'),
-        content: Text('La copia del ${momentoCopia(momento)} non si recupera.'),
+        title: Text(c.l.eliminareCopiaTitolo),
+        content: Text(c.l.eliminareCopiaTesto(momentoCopia(c.l, momento))),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c, false),
-            child: const Text('Annulla'),
+            child: Text(c.l.annulla),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(c, true),
-            child: const Text('Elimina'),
+            child: Text(c.l.elimina),
           ),
         ],
       ),
@@ -124,7 +132,7 @@ class _CopieBudgetState extends State<_CopieBudget> {
     await _lavora(() async {
       final stato = StatoApp.leggi(context);
       await stato.archivio!.eliminaCopia(stato.budget!, momento);
-      return 'Copia del ${momentoCopia(momento)} eliminata.';
+      return l.copiaEliminata(momentoCopia(l, momento));
     });
   }
 
@@ -133,7 +141,7 @@ class _CopieBudgetState extends State<_CopieBudget> {
     final copie = _copie;
     return AlertDialog(
       title: Text(
-        'Copie del budget',
+        context.l.copieBudget,
         style: stile(dimensione: 20, peso: 700, titolo: true),
       ),
       contentPadding: const EdgeInsets.fromLTRB(8, 16, 8, 0),
@@ -146,10 +154,7 @@ class _CopieBudgetState extends State<_CopieBudget> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Text(
-                'Salva una copia prima di un cambiamento grosso: se qualcosa '
-                'va storto, il budget torna com\'era. Le copie restano '
-                'finché non le elimini, sul dispositivo e fuori dalla '
-                'sincronizzazione.',
+                context.l.copieSpiega,
                 style: stile(dimensione: 13, colore: Colori.testoTenue),
               ),
             ),
@@ -160,7 +165,7 @@ class _CopieBudgetState extends State<_CopieBudget> {
                 child: FilledButton.icon(
                   onPressed: _inCorso ? null : _salva,
                   icon: const Icon(Icons.save_outlined),
-                  label: const Text('Salva una copia ora'),
+                  label: Text(context.l.salvaCopiaOra),
                 ),
               ),
             ),
@@ -174,11 +179,11 @@ class _CopieBudgetState extends State<_CopieBudget> {
               ),
             const SizedBox(height: 8),
             if (copie == null)
-              const Padding(
-                padding: EdgeInsets.all(16),
+              Padding(
+                padding: const EdgeInsets.all(16),
                 child: Center(
                   child: CircularProgressIndicator(
-                    semanticsLabel: 'Caricamento in corso',
+                    semanticsLabel: context.l.caricamentoInCorso,
                   ),
                 ),
               )
@@ -186,7 +191,7 @@ class _CopieBudgetState extends State<_CopieBudget> {
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Text(
-                  'Non ci sono ancora copie.',
+                  context.l.nessunaCopia,
                   style: stile(colore: Colori.testoTenue),
                 ),
               )
@@ -198,16 +203,16 @@ class _CopieBudgetState extends State<_CopieBudget> {
                     for (final m in copie)
                       ListTile(
                         leading: const Icon(Icons.history),
-                        title: Text(momentoCopia(m)),
+                        title: Text(momentoCopia(context.l, m)),
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             TextButton(
                               onPressed: _inCorso ? null : () => _ripristina(m),
-                              child: const Text('Ripristina'),
+                              child: Text(context.l.ripristina),
                             ),
                             IconButton(
-                              tooltip: 'Elimina la copia',
+                              tooltip: context.l.eliminaCopia,
                               onPressed: _inCorso ? null : () => _elimina(m),
                               icon: const Icon(Icons.delete_outline),
                             ),
@@ -223,7 +228,7 @@ class _CopieBudgetState extends State<_CopieBudget> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Chiudi'),
+          child: Text(context.l.chiudi),
         ),
       ],
     );

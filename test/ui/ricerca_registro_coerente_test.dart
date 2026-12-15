@@ -2,6 +2,7 @@ import 'package:drift/native.dart';
 import 'package:duckysaving/dati/database.dart';
 import 'package:duckysaving/ui/stato_app.dart';
 import 'package:duckysaving/ui/transazioni/schermata_transazioni.dart';
+import 'package:duckysaving/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,7 +22,12 @@ void main() {
     await tester.pumpWidget(
       AmbitoStato(
         stato: stato,
-        child: const MaterialApp(home: Scaffold(body: SchermataTransazioni())),
+        child: const MaterialApp(
+          locale: Locale('it'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: SchermataTransazioni()),
+        ),
       ),
     );
     for (var i = 0; i < 6; i++) {

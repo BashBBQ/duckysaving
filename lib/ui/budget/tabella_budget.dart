@@ -122,7 +122,7 @@ class _TabellaBudget extends StatelessWidget {
               children: [
                 Text(titoloMese(r.mese), style: stile(peso: 600)),
                 Text(
-                  '${negativo ? 'Assegnato in eccesso' : 'Da assegnare'} '
+                  '${negativo ? context.l.assegnatoInEccesso : context.l.daAssegnare} '
                   '${euro(r.daAssegnare)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -140,7 +140,7 @@ class _TabellaBudget extends StatelessWidget {
           ),
           if (d.tutte.isNotEmpty) ...[
             IconButton(
-              tooltip: 'Assegna a ${r.mese.nome}',
+              tooltip: context.l.assegnaAMese(r.mese.nome),
               icon: const Icon(
                 Icons.add_circle_outline,
                 size: 20,
@@ -150,7 +150,7 @@ class _TabellaBudget extends StatelessWidget {
             ),
             MenuStorico(
               categorie: d.tutte,
-              ambito: 'tutte le categorie',
+              ambito: context.l.ambitoTutteCategorie,
               mesi: [r.mese],
             ),
           ],
@@ -162,9 +162,9 @@ class _TabellaBudget extends StatelessWidget {
   /// Righe d'intestazione: mesi (se affiancati) e nomi delle colonne.
   Widget intestazione(BuildContext context) {
     final etichette = _celle([
-      Text('ASSEGNATO', style: stileIntestazione),
-      Text('SPESO', style: stileIntestazione),
-      Text('DISPONIBILE', style: stileIntestazione),
+      Text(context.l.colAssegnato.toUpperCase(), style: stileIntestazione),
+      Text(context.l.colSpeso.toUpperCase(), style: stileIntestazione),
+      Text(context.l.colDisponibile.toUpperCase(), style: stileIntestazione),
     ]);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -176,7 +176,10 @@ class _TabellaBudget extends StatelessWidget {
             altezzaMinima: 60,
           ),
         _riga(
-          nome: Text('CATEGORIA', style: stileIntestazione),
+          nome: Text(
+            context.l.categoria.toUpperCase(),
+            style: stileIntestazione,
+          ),
           blocchi: [for (final _ in mesi) etichette],
           altezzaMinima: 40,
         ),
@@ -185,7 +188,7 @@ class _TabellaBudget extends StatelessWidget {
           fondo: Colori.fondoTotale,
           altezzaMinima: _altezzaTotale,
           bordo: true,
-          nome: Text('TOTALE', style: stile(peso: 700)),
+          nome: Text(context.l.totale.toUpperCase(), style: stile(peso: 700)),
           blocchi: [
             for (final d in mesi)
               _celle([
@@ -221,7 +224,7 @@ class _TabellaBudget extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.all(24),
         child: Text(
-          'Non ci sono ancora categorie. Aggiungine una con "Nuova categoria".',
+          context.l.nessunaCategoriaAncora,
           style: stile(colore: Colori.testoTenue),
         ),
       );
@@ -239,11 +242,11 @@ class _TabellaBudget extends StatelessWidget {
             altezzaMinima: 44,
             maniglia: ReorderableDragStartListener(
               index: indice,
-              child: const MouseRegion(
+              child: MouseRegion(
                 cursor: SystemMouseCursors.grab,
                 child: Tooltip(
-                  message: 'Trascina per spostare il gruppo',
-                  child: Icon(
+                  message: context.l.trascinaSpostaGruppo,
+                  child: const Icon(
                     Icons.drag_indicator,
                     size: 18,
                     color: Colori.bordoCampo,
@@ -257,7 +260,7 @@ class _TabellaBudget extends StatelessWidget {
                 _quotaGruppo(categorie, dati, r, 13),
                 MenuStorico(
                   categorie: categorie,
-                  ambito: 'il gruppo ${g.nome}',
+                  ambito: context.l.ambitoGruppo(g.nome),
                   mesi: affiancati ? mesiMostrati : null,
                 ),
                 MenuGruppo(gruppo: g),
@@ -274,7 +277,7 @@ class _TabellaBudget extends StatelessWidget {
                         : ValueKey('assegnato-${g.id}'),
                     categorie: categorie,
                     riepilogo: d.riepilogo,
-                    ambito: 'il gruppo ${g.nome}',
+                    ambito: context.l.ambitoGruppo(g.nome),
                     child: Text(
                       euro(d.somma(categorie, (v) => v.assegnato)),
                       style: gruppo,
@@ -345,11 +348,11 @@ class _TabellaBudget extends StatelessWidget {
                 mostraAzioniCategoria(context, c, v, meseScelto: r.mese),
             maniglia: ReorderableDragStartListener(
               index: indice,
-              child: const MouseRegion(
+              child: MouseRegion(
                 cursor: SystemMouseCursors.grab,
                 child: Tooltip(
-                  message: 'Trascina per spostare',
-                  child: Icon(
+                  message: context.l.trascinaSposta,
+                  child: const Icon(
                     Icons.drag_indicator,
                     size: 18,
                     color: Colori.bordoCampo,
@@ -365,11 +368,11 @@ class _TabellaBudget extends StatelessWidget {
                   children: [
                     Flexible(child: Text(c.nome, style: stile(dimensione: 14))),
                     if (c.sforamento == GestioneSforamento.categoria)
-                      const Padding(
-                        padding: EdgeInsets.only(left: 6),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 6),
                         child: Tooltip(
-                          message: 'Lo sforamento passa alla categoria del mese successivo',
-                          child: Icon(
+                          message: context.l.sforamentoPassaTooltip,
+                          child: const Icon(
                             Icons.redo,
                             size: 14,
                             color: Colori.testoTenue,
@@ -392,7 +395,7 @@ class _TabellaBudget extends StatelessWidget {
                               minHeight: 6,
                               backgroundColor: Colori.bordo,
                               color: Colori.accento,
-                              semanticsLabel: 'Avanzamento dell\'obiettivo',
+                              semanticsLabel: context.l.avanzamentoObiettivo,
                               semanticsValue: '${v.obiettivo!.percentuale}%',
                             ),
                           ),
@@ -401,7 +404,7 @@ class _TabellaBudget extends StatelessWidget {
                       const SizedBox(width: 10),
                       Flexible(
                         child: Text(
-                          testoObiettivo(v, r.mese),
+                          testoObiettivo(context.l, v, r.mese),
                           maxLines: affiancati ? 1 : null,
                           overflow: affiancati ? TextOverflow.ellipsis : null,
                           style: stile(
@@ -453,7 +456,10 @@ class _TabellaBudget extends StatelessWidget {
         fondo: Colori.fondoGruppo,
         altezzaMinima: 40,
         bordo: true,
-        nome: Text('CATEGORIE NASCOSTE', style: stileIntestazione),
+        nome: Text(
+          context.l.categorieNascoste.toUpperCase(),
+          style: stileIntestazione,
+        ),
         blocchi: const [],
       ),
       for (final (g, c) in dati.nascoste)
@@ -478,7 +484,7 @@ class _TabellaBudget extends StatelessWidget {
               TextButton(
                 onPressed: () =>
                     StatoApp.leggi(context).db.impostaNascosta(c.id, false),
-                child: const Text('Ripristina'),
+                child: Text(context.l.ripristina),
               ),
             ],
           ),

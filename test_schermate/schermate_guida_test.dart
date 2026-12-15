@@ -3,7 +3,11 @@
 //
 //   flutter test test_schermate/schermate_guida_test.dart
 //
-// e riscrive le immagini in docs/guida/.
+// e riscrive le immagini in docs/guida/. Per la guida in inglese:
+//
+//   GUIDA_LINGUA=en flutter test test_schermate/schermate_guida_test.dart
+//
+// che scrive in docs/en/guide/.
 
 // ignore_for_file: invalid_use_of_visible_for_testing_member
 
@@ -13,13 +17,17 @@ import 'dart:ui' as ui;
 
 import 'package:drift/native.dart';
 import 'package:duckysaving/banche/portachiavi.dart';
+import 'package:duckysaving/core/lingua.dart';
 import 'package:duckysaving/core/ricorrenza.dart';
 import 'package:duckysaving/dati/database.dart';
 import 'package:duckysaving/dati/archivio_budget.dart';
 import 'package:duckysaving/dati/dati_esempio.dart';
+import 'package:duckysaving/dati/nomi_esempio.dart';
 import 'package:duckysaving/dati/dropbox.dart';
 import 'package:duckysaving/dati/sincronizzazione.dart';
 import 'package:duckysaving/main.dart';
+import 'package:duckysaving/l10n/app_localizations.dart';
+import 'package:duckysaving/l10n/lingua_scelta.dart';
 import 'package:duckysaving/ui/banche/schermata_banche.dart' show segretiBanca;
 import 'package:duckysaving/ui/sincronizzazione/schermata_sincronizzazione.dart'
     show forzaDropbox;
@@ -29,6 +37,18 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../test/dati/archivio_budget_test.dart' show archivioIn;
+
+/// Lingua delle immagini: `it` (predefinita) o `en`.
+final _lingua = Platform.environment['GUIDA_LINGUA'] ?? 'it';
+
+/// Cartella delle immagini nella lingua scelta.
+final _cartella = _lingua == 'it' ? 'docs/guida' : 'docs/$_lingua/guide';
+
+/// I testi dell'app nella lingua delle immagini.
+final _l = lookupAppLocalizations(Locale(_lingua));
+
+/// [it] o [en], secondo la lingua delle immagini.
+String _t(String it, String en) => _lingua == 'en' ? en : it;
 
 const desktop = Size(1280, 800);
 const telefono = Size(390, 844);
@@ -81,7 +101,7 @@ Future<void> _cattura(WidgetTester tester, String nome) async {
       Offset.zero & tester.view.physicalSize,
     );
     final png = await immagine.toByteData(format: ui.ImageByteFormat.png);
-    final file = File('docs/guida/$nome.png');
+    final file = File('$_cartella/$nome.png');
     await file.parent.create(recursive: true);
     await file.writeAsBytes(png!.buffer.asUint8List());
   });
@@ -105,6 +125,9 @@ void main() {
 
   setUpAll(_caricaCaratteri);
   setUp(() {
+    Lingua.imposta(_lingua);
+    ScelteLingua.provaSoloMemoria();
+    ScelteLingua.scelta.value = _lingua;
     db = DatabaseDuckySaving(NativeDatabase.memory());
     // Niente contorni dello stato attivo, come quando si usa il dito.
     FocusManager.instance.highlightStrategy =
@@ -121,7 +144,9 @@ void main() {
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
     if (esempio) await tester.runAsync(() => caricaDatiEsempio(db));
-    await tester.pumpWidget(DuckySavingApp(db: db, mese: meseEsempio));
+    await tester.pumpWidget(
+      DuckySavingApp(db: db, mese: meseEsempio, lingua: ScelteLingua.scelta),
+    );
     await _attendi(tester);
   }
 
@@ -133,13 +158,13 @@ void main() {
   schermata('budget su desktop', (tester) async {
     await avvia(tester, desktop);
     await _salva(tester, 'budget');
-    await tester.tap(find.text('Trasporti'));
+    await tester.tap(find.text(nomeEsempio('Trasporti')));
     await _salva(tester, 'categoria');
   });
 
   schermata('transazioni su desktop', (tester) async {
     await avvia(tester, desktop);
-    await tester.tap(find.text('Conto corrente').first);
+    await tester.tap(find.text(nomeEsempio('Conto corrente')).first);
     await _salva(tester, 'transazioni');
   });
 
@@ -154,8 +179,8 @@ void main() {
         tipo: TipoMovimento.uscita,
         importo: 75000,
         contoId: conto,
-        beneficiario: 'Proprietario',
-        categoriaId: categorie['Affitto'],
+        beneficiario: nomeEsempio('Proprietario'),
+        categoriaId: categorie[nomeEsempio('Affitto')],
         frequenza: Frequenza.mensile,
         prossima: DateTime(2026, 12, 3),
       );
@@ -163,7 +188,7 @@ void main() {
         tipo: TipoMovimento.entrata,
         importo: 225500,
         contoId: conto,
-        beneficiario: 'Stipendio',
+        beneficiario: nomeEsempio('Stipendio'),
         frequenza: Frequenza.mensile,
         prossima: DateTime(2026, 11, 27),
         meseSuccessivo: true,
@@ -172,34 +197,34 @@ void main() {
         tipo: TipoMovimento.uscita,
         importo: 2500,
         contoId: conto,
-        beneficiario: 'Palestra',
-        categoriaId: categorie['Abbonamenti'],
+        beneficiario: _t('Palestra', 'Gym'),
+        categoriaId: categorie[nomeEsempio('Abbonamenti')],
         frequenza: Frequenza.mensile,
         prossima: DateTime(2026, 11, 10),
         automatica: false,
       );
     });
     await avvia(tester, desktop, esempio: false);
-    await tester.tap(find.text('Ricorrenti').first);
+    await tester.tap(find.text(_l.sezioneRicorrenti).first);
     await _salva(tester, 'ricorrenti');
   });
 
   schermata('importa su desktop', (tester) async {
     await avvia(tester, desktop);
-    await tester.tap(find.text('Importa').first);
+    await tester.tap(find.text(_l.sezioneImporta).first);
     await _salva(tester, 'importa');
   });
 
   schermata('report su desktop', (tester) async {
     await avvia(tester, desktop);
-    await tester.tap(find.text('Report').first);
+    await tester.tap(find.text(_l.sezioneReport).first);
     await _salva(tester, 'report');
   });
 
   schermata('budget e nuova transazione sul telefono', (tester) async {
     await avvia(tester, telefono);
     await _salva(tester, 'budget_telefono');
-    await tester.tap(find.byTooltip('Aggiungi transazione').first);
+    await tester.tap(find.byTooltip(_l.aggiungiTransazione).first);
     await _salva(tester, 'nuova_transazione_telefono');
   });
 
@@ -233,9 +258,9 @@ void main() {
       final dbPrimo = archivio.apri(primo);
       await caricaDatiEsempio(dbPrimo);
       await dbPrimo.close();
-      final secondo = await archivio.crea('Casa al mare');
+      final secondo = await archivio.crea(_t('Casa al mare', 'Beach house'));
       final db = archivio.apri(secondo);
-      await db.creaConto('Cassa', TipoConto.contanti);
+      await db.creaConto(_t('Cassa', 'Cash box'), TipoConto.contanti);
       final registro = RegistroSinc(db);
       final info = await registro.attiva(radice.path);
       await registro.invia(
@@ -269,6 +294,7 @@ void main() {
         archivio: archivio,
         budget: voce,
         mese: meseEsempio,
+        lingua: ScelteLingua.scelta,
       ),
     );
     for (var i = 0; i < 3; i++) {
@@ -279,7 +305,7 @@ void main() {
   schermata('sincronizzazione con budget condiviso', (tester) async {
     final p = await archivioDiProva(tester);
     await avviaConArchivio(tester, desktop, p.archivio, p.secondo);
-    await tester.tap(find.text('Sincronizzazione').first);
+    await tester.tap(find.text(_l.sezioneSincronizzazione).first);
     for (var i = 0; i < 8; i++) {
       await _attendi(tester);
     }
@@ -292,10 +318,10 @@ void main() {
       forzaDropbox = null;
       DropboxSalvato.provaImposta(null);
     });
-    const albero = {
-      '': ['Documenti', 'DuckySaving', 'Foto'],
-      '/Documenti': <String>[],
-      '/Foto': <String>[],
+    final albero = {
+      '': [_t('Documenti', 'Documents'), 'DuckySaving', _t('Foto', 'Photos')],
+      '/${_t('Documenti', 'Documents')}': <String>[],
+      '/${_t('Foto', 'Photos')}': <String>[],
       '/DuckySaving': ['0f8fad5b-d9cb-469f-a165-70867728950e_casa'],
     };
     DropboxSalvato.provaImposta(
@@ -326,12 +352,12 @@ void main() {
       ),
     );
     await avvia(tester, telefono);
-    await tester.tap(find.text('Altro'));
+    await tester.tap(find.text(_l.schedaAltro));
     await _attendi(tester);
-    await tester.tap(find.text('Sincronizzazione'));
+    await tester.tap(find.text(_l.sezioneSincronizzazione));
     await _attendi(tester);
     await _salva(tester, 'sincronizzazione_telefono');
-    await tester.tap(find.text('Sfoglia Dropbox'));
+    await tester.tap(find.text(_l.sncSfogliaDropbox));
     await _attendi(tester);
     await _salva(tester, 'sfoglia_dropbox_telefono');
   });
@@ -341,9 +367,9 @@ void main() {
     await avviaConArchivio(tester, desktop, p.archivio, p.primo);
     await tester.tap(find.text(p.primo.nome));
     await _attendi(tester);
-    await tester.tap(find.byTooltip('Altre azioni').last);
+    await tester.tap(find.byTooltip(_l.altreAzioni).last);
     await _attendi(tester);
-    await tester.tap(find.text('Nuovo anno da questo budget'));
+    await tester.tap(find.text(_l.nuovoAnnoTitolo));
     await _salva(tester, 'nuovo_anno');
   });
 
@@ -356,12 +382,12 @@ void main() {
         uid: 'h1',
         contoId: conto,
         banca: 'Banca Esempio',
-        descrizione: 'Conto Corrente',
+        descrizione: _t('Conto Corrente', 'Checking account'),
         scadenzaConsenso: DateTime.now().add(const Duration(days: 60)),
       );
     });
     await avvia(tester, desktop, esempio: false);
-    await tester.tap(find.text('Banche').first);
+    await tester.tap(find.text(_l.sezioneBanche).first);
     await _salva(tester, 'banche');
   });
 
@@ -382,9 +408,9 @@ void main() {
     await avviaConArchivio(tester, desktop, p.archivio, p.primo);
     await tester.tap(find.text(p.primo.nome));
     await _attendi(tester);
-    await tester.tap(find.byTooltip('Altre azioni').first);
+    await tester.tap(find.byTooltip(_l.altreAzioni).first);
     await _attendi(tester);
-    await tester.tap(find.text('Elimina'));
+    await tester.tap(find.text(_l.elimina));
     await _salva(tester, 'elimina_budget');
   });
 }

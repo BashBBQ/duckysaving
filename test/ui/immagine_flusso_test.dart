@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:duckysaving/ui/report/immagine_flusso.dart';
+import 'package:duckysaving/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,7 +19,7 @@ void main() {
     Uint8List? ricevuto;
     String? nome;
     final vecchia = consegnaImmagineFlusso;
-    consegnaImmagineFlusso = (png, n) async {
+    consegnaImmagineFlusso = (png, n, _) async {
       ricevuto = png;
       nome = n;
       return true;
@@ -27,6 +28,9 @@ void main() {
 
     await tester.pumpWidget(
       const MaterialApp(
+        locale: Locale('it'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: DiagrammaConImmagine(
             titolo: 'Il flusso delle entrate',

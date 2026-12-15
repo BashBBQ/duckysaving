@@ -2,6 +2,9 @@
 /// scadenza di ognuna.
 library;
 
+import '../../l10n/app_localizations.dart';
+import '../../l10n/contesto.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/importo.dart';
@@ -17,22 +20,22 @@ import 'modulo_ricorrenza.dart';
 
 /// Titolo di una ricorrenza: il beneficiario, oppure da dove a dove per un
 /// trasferimento.
-String titoloRicorrenza(RigaRicorrenza r) {
+String titoloRicorrenza(AppLocalizations l, RigaRicorrenza r) {
   final ricorrenza = r.ricorrenza;
   if (ricorrenza.tipo == TipoMovimento.trasferimento) {
-    return 'Trasferimento a ${r.versoConto ?? 'conto eliminato'}';
+    return l.ricTrasferimentoA(r.versoConto ?? l.ricContoEliminato);
   }
   final beneficiario = ricorrenza.beneficiario ?? '';
   if (beneficiario.isNotEmpty) return beneficiario;
   return r.categoria ??
       (ricorrenza.tipo == TipoMovimento.entrata
-          ? nomeDaAssegnare(ricorrenza.meseSuccessivo)
+          ? nomeDaAssegnare(l, ricorrenza.meseSuccessivo)
           : '');
 }
 
 /// Importo da mostrare in elenco: con il segno, oppure "Variabile".
-String testoImportoRicorrenza(RigaRicorrenza r) {
-  if (r.ricorrenza.importo == 0) return 'Variabile';
+String testoImportoRicorrenza(AppLocalizations l, RigaRicorrenza r) {
+  if (r.ricorrenza.importo == 0) return l.ricVariabile;
   return formattaImporto(
     r.ricorrenza.tipo == TipoMovimento.trasferimento
         ? r.ricorrenza.importo
@@ -42,43 +45,47 @@ String testoImportoRicorrenza(RigaRicorrenza r) {
 }
 
 /// "Ogni mese · Conto corrente · Affitto · prossima 01/12/2026".
-String descrizioneRicorrenza(RigaRicorrenza r) {
+String descrizioneRicorrenza(AppLocalizations l, RigaRicorrenza r) {
   final ricorrenza = r.ricorrenza;
   final prossima = r.prossima;
   return [
-    nomeFrequenza(ricorrenza.frequenza),
+    nomeFrequenza(l, ricorrenza.frequenza),
     if (ricorrenza.tipo == TipoMovimento.trasferimento)
-      'dal ${r.conto}'
+      l.ricDalConto(r.conto)
     else ...[
       r.conto,
       if ((ricorrenza.beneficiario ?? '').isNotEmpty)
         r.categoria ??
             (ricorrenza.tipo == TipoMovimento.entrata
-                ? nomeDaAssegnare(ricorrenza.meseSuccessivo)
-                : 'Senza categoria'),
+                ? nomeDaAssegnare(l, ricorrenza.meseSuccessivo)
+                : l.senzaCategoria),
     ],
     if (prossima == null)
-      'conclusa'
+      l.ricConclusa
     else if (ricorrenza.inPausa)
-      'in pausa'
+      l.ricInPausa
     else ...[
-      'prossima ${dataCompleta(prossima)}',
-      if (ricorrenza.fine != null) 'fino al ${dataCompleta(ricorrenza.fine!)}',
+      l.ricProssima(dataCompleta(prossima)),
+      if (ricorrenza.fine != null) l.ricFinoAl(dataCompleta(ricorrenza.fine!)),
       if (ricorrenza.importoDaBanca)
-        'importo dalla banca'
+        l.ricImportoDallaBanca
       else if (!ricorrenza.automatica)
-        'da confermare',
+        l.ricDaConfermareMinuscolo,
     ],
   ].join(' · ');
 }
 
 /// Vero se [ricerca] compare nel nome (titolo), nel beneficiario, nella
 /// categoria o nella nota della ricorrenza.
-bool ricorrenzaCorrisponde(RigaRicorrenza r, String ricerca) {
+bool ricorrenzaCorrisponde(
+  AppLocalizations l,
+  RigaRicorrenza r,
+  String ricerca,
+) {
   final q = ricerca.trim().toLowerCase();
   if (q.isEmpty) return true;
   return [
-    titoloRicorrenza(r),
+    titoloRicorrenza(l, r),
     r.ricorrenza.beneficiario ?? '',
     r.categoria ?? '',
     r.ricorrenza.nota ?? '',
@@ -119,15 +126,15 @@ class _SchermataRicorrentiState extends State<SchermataRicorrenti> {
                       : BackButton(onPressed: alIndietro),
                   title: Text(
                     nomeConto == null
-                        ? 'Ricorrenti'
-                        : 'Ricorrenti · $nomeConto',
+                        ? context.l.ricTitolo
+                        : context.l.ricTitoloConto(nomeConto),
                     style: stile(dimensione: 20, peso: 700, titolo: true),
                   ),
                 ),
           floatingActionButton: largo
               ? null
               : FloatingActionButton(
-                  tooltip: 'Nuova ricorrente',
+                  tooltip: context.l.ricNuova,
                   backgroundColor: Colori.accento,
                   foregroundColor: Colori.bianco,
                   onPressed: () =>
@@ -145,7 +152,7 @@ class _SchermataRicorrentiState extends State<SchermataRicorrenti> {
               final dati = (
                 righe: [
                   for (final r in delConto)
-                    if (ricorrenzaCorrisponde(r, _ricerca)) r,
+                    if (ricorrenzaCorrisponde(context.l, r, _ricerca)) r,
                 ],
                 ordineConti: tutti.ordineConti,
                 daConfermare: [
@@ -166,7 +173,7 @@ class _SchermataRicorrentiState extends State<SchermataRicorrenti> {
                       runSpacing: 12,
                       children: [
                         Text(
-                          'Transazioni ricorrenti',
+                          context.l.transazioniRicorrenti,
                           style: stile(dimensione: 26, peso: 700, titolo: true),
                         ),
                         FilledButton.icon(
@@ -175,18 +182,14 @@ class _SchermataRicorrentiState extends State<SchermataRicorrenti> {
                             nomeConto: nomeConto,
                           ),
                           icon: const Icon(Icons.add, size: 18),
-                          label: const Text('Nuova ricorrente'),
+                          label: Text(context.l.ricNuova),
                         ),
                       ],
                     ),
                     const SizedBox(height: 8),
                   ],
                   Text(
-                    'Alla data prevista una ricorrente entra da sola nel '
-                    'registro. Quelle con "Inserisci da sola" spento compaiono '
-                    'invece qui tra quelle da confermare: confermata, entra nel '
-                    'registro; scartata, quella volta non avviene. Finché non è '
-                    'confermata non conta nei saldi né nel Budget.',
+                    context.l.ricSpiegazione,
                     style: stile(dimensione: 13, colore: Colori.testoTenue),
                   ),
                   const SizedBox(height: 20),
@@ -194,7 +197,9 @@ class _SchermataRicorrentiState extends State<SchermataRicorrenti> {
                     _DaConfermare(righe: dati.daConfermare),
                     const SizedBox(height: 24),
                     Text(
-                      nomeConto == null ? 'TUTTE LE RICORRENTI' : 'RICORRENTI',
+                      nomeConto == null
+                          ? context.l.ricTutteIntestazione
+                          : context.l.ricIntestazione,
                       style: stileIntestazione,
                     ),
                     const SizedBox(height: 8),
@@ -202,10 +207,9 @@ class _SchermataRicorrentiState extends State<SchermataRicorrenti> {
                   if (delConto.isNotEmpty) ...[
                     TextField(
                       key: const Key('cerca-ricorrenti'),
-                      decoration: const InputDecoration(
-                        prefixIcon: Icon(Icons.search),
-                        labelText:
-                            'Cerca per nome, beneficiario, categoria o nota',
+                      decoration: InputDecoration(
+                        prefixIcon: const Icon(Icons.search),
+                        labelText: context.l.ricCerca,
                       ),
                       onChanged: (t) => setState(() => _ricerca = t),
                     ),
@@ -216,7 +220,7 @@ class _SchermataRicorrentiState extends State<SchermataRicorrenti> {
                       child: Padding(
                         padding: const EdgeInsets.all(24),
                         child: Text(
-                          'Nessuna ricorrente corrisponde alla ricerca.',
+                          context.l.ricNessunaCorrisponde,
                           style: stile(colore: Colori.testoTenue),
                         ),
                       ),
@@ -227,10 +231,8 @@ class _SchermataRicorrentiState extends State<SchermataRicorrenti> {
                         padding: const EdgeInsets.all(24),
                         child: Text(
                           nomeConto == null
-                              ? 'Nessuna transazione ricorrente. Aggiungi '
-                                    "l'affitto, lo stipendio o un abbonamento: "
-                                    "l'app te li proporrà alla scadenza."
-                              : 'Nessuna ricorrente per questo conto.',
+                              ? context.l.ricNessunaTutte
+                              : context.l.ricNessunaConto,
                           style: stile(colore: Colori.testoTenue),
                         ),
                       ),
@@ -338,14 +340,14 @@ class _DaConfermare extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                'DA CONFERMARE (${righe.length})',
+                context.l.ricDaConfermareIntestazione(righe.length),
                 style: stileIntestazione.copyWith(color: Colori.accentoScuro),
               ),
             ),
             if (righe.length > 1)
               TextButton(
                 onPressed: () => db.confermaTutteLeScadenze(),
-                child: const Text('Conferma tutte'),
+                child: Text(context.l.ricConfermaTutte),
               ),
           ],
         ),
@@ -377,12 +379,12 @@ class _RigaDaConfermare extends StatelessWidget {
     final importo = r.importoConSegno;
     final dettagli = [
       dataCompleta(riga.scadenza.data),
-      if (trasferimento) 'dal ${r.conto}' else r.conto,
+      if (trasferimento) context.l.ricDalConto(r.conto) else r.conto,
       if (!trasferimento)
         r.categoria ??
             (r.ricorrenza.tipo == TipoMovimento.entrata
-                ? nomeDaAssegnare(r.ricorrenza.meseSuccessivo)
-                : 'Senza categoria'),
+                ? nomeDaAssegnare(context.l, r.ricorrenza.meseSuccessivo)
+                : context.l.senzaCategoria),
     ].join(' · ');
     return Container(
       decoration: prima
@@ -393,7 +395,7 @@ class _RigaDaConfermare extends StatelessWidget {
       child: ListTile(
         onTap: () => _chiediConferma(context, riga),
         contentPadding: const EdgeInsets.only(left: 16, right: 4),
-        title: Text(titoloRicorrenza(r), style: stile(peso: 500)),
+        title: Text(titoloRicorrenza(context.l, r), style: stile(peso: 500)),
         subtitle: Text(
           dettagli,
           style: stile(dimensione: 12, colore: Colori.testoTenue),
@@ -402,7 +404,7 @@ class _RigaDaConfermare extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              testoImportoRicorrenza(r),
+              testoImportoRicorrenza(context.l, r),
               style: stile(
                 peso: 600,
                 cifre: true,
@@ -413,13 +415,13 @@ class _RigaDaConfermare extends StatelessWidget {
             ),
             const SizedBox(width: 4),
             IconButton(
-              tooltip: 'Conferma',
+              tooltip: context.l.ricConferma,
               color: Colori.accento,
               icon: const Icon(Icons.check_circle_outline),
               onPressed: () => _chiediConferma(context, riga),
             ),
             IconButton(
-              tooltip: 'Scarta',
+              tooltip: context.l.ricScarta,
               color: Colori.testoTenue,
               icon: const Icon(Icons.close),
               onPressed: () => db.scartaScadenza(riga.scadenza.id),
@@ -446,7 +448,7 @@ Future<void> _chiediConferma(BuildContext context, RigaDaConfermare riga) {
     builder: (contesto) => StatefulBuilder(
       builder: (contesto, aggiorna) => AlertDialog(
         title: Text(
-          titoloRicorrenza(riga.ricorrenza),
+          titoloRicorrenza(contesto.l, riga.ricorrenza),
           style: stile(dimensione: 20, peso: 700, titolo: true),
         ),
         content: SizedBox(
@@ -464,11 +466,12 @@ Future<void> _chiediConferma(BuildContext context, RigaDaConfermare riga) {
                     controller: importo,
                     autofocus: previsto == 0,
                     keyboardType: tastiera,
-                    decoration: const InputDecoration(
-                      labelText: 'Importo in euro',
-                      helperText: 'Vuoto per confermarla senza importo',
+                    decoration: InputDecoration(
+                      labelText: contesto.l.importoInEuro,
+                      helperText: contesto.l.ricVuotoSenzaImporto,
                     ),
-                    validator: (t) => validaImporto(t, facoltativo: true),
+                    validator: (t) =>
+                        validaImporto(context, t, facoltativo: true),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -483,7 +486,7 @@ Future<void> _chiediConferma(BuildContext context, RigaDaConfermare riga) {
                     if (scelta != null) aggiorna(() => data = scelta);
                   },
                   child: InputDecorator(
-                    decoration: const InputDecoration(labelText: 'Data'),
+                    decoration: InputDecoration(labelText: contesto.l.data),
                     child: Text(dataCompleta(data)),
                   ),
                 ),
@@ -494,7 +497,7 @@ Future<void> _chiediConferma(BuildContext context, RigaDaConfermare riga) {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(contesto).pop(),
-            child: const Text('Annulla'),
+            child: Text(contesto.l.annulla),
           ),
           FilledButton(
             onPressed: () async {
@@ -506,7 +509,7 @@ Future<void> _chiediConferma(BuildContext context, RigaDaConfermare riga) {
               );
               if (contesto.mounted) Navigator.of(contesto).pop();
             },
-            child: const Text('Conferma'),
+            child: Text(contesto.l.ricConferma),
           ),
         ],
       ),
@@ -551,11 +554,11 @@ class _Riga extends StatelessWidget {
           color: spenta ? Colori.testoTenue : Colori.accento,
         ),
         title: Text(
-          titoloRicorrenza(riga),
+          titoloRicorrenza(context.l, riga),
           style: stile(peso: 500, colore: spenta ? Colori.testoTenue : null),
         ),
         subtitle: Text(
-          descrizioneRicorrenza(riga),
+          descrizioneRicorrenza(context.l, riga),
           style: stile(dimensione: 12, colore: Colori.testoTenue),
         ),
         trailing: Row(
@@ -566,7 +569,7 @@ class _Riga extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  testoImportoRicorrenza(riga),
+                  testoImportoRicorrenza(context.l, riga),
                   style: stile(
                     peso: 600,
                     cifre: true,
@@ -577,7 +580,15 @@ class _Riga extends StatelessWidget {
                 ),
                 if (alMese && !mensile && riga.ricorrenza.importo != 0)
                   Text(
-                    '${formattaImporto(centesimiAlMese(riga.ricorrenza.importo, riga.ricorrenza.frequenza), conValuta: true)} al mese',
+                    context.l.ricAlMese(
+                      formattaImporto(
+                        centesimiAlMese(
+                          riga.ricorrenza.importo,
+                          riga.ricorrenza.frequenza,
+                        ),
+                        conValuta: true,
+                      ),
+                    ),
                     style: stile(
                       dimensione: 12,
                       cifre: true,
@@ -587,7 +598,7 @@ class _Riga extends StatelessWidget {
               ],
             ),
             PopupMenuButton<_Azione>(
-              tooltip: 'Azioni',
+              tooltip: context.l.ricAzioni,
               onSelected: (a) => switch (a) {
                 _Azione.modifica => apriModuloRicorrenza(
                   context,
@@ -600,23 +611,27 @@ class _Riga extends StatelessWidget {
                 _Azione.elimina => _chiediEliminazione(context, riga),
               },
               itemBuilder: (_) => [
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: _Azione.modifica,
-                  child: Text('Modifica'),
+                  child: Text(context.l.ricModifica),
                 ),
                 if (!conclusa)
                   PopupMenuItem(
                     value: _Azione.pausa,
-                    child: Text(inPausa ? 'Riprendi' : 'Metti in pausa'),
+                    child: Text(
+                      inPausa
+                          ? context.l.ricRiprendi
+                          : context.l.ricMettiInPausa,
+                    ),
                   ),
                 if (riga.ricorrenza.categoriaId != null)
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: _Azione.sposta,
-                    child: Text('Sposta in un\'altra categoria'),
+                    child: Text(context.l.ricSpostaAltraCategoria),
                   ),
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: _Azione.elimina,
-                  child: Text('Elimina'),
+                  child: Text(context.l.elimina),
                 ),
               ],
             ),
@@ -632,19 +647,16 @@ Future<void> _chiediEliminazione(BuildContext context, RigaRicorrenza r) async {
   final conferma = await showDialog<bool>(
     context: context,
     builder: (c) => AlertDialog(
-      title: const Text('Eliminare la ricorrente?'),
-      content: Text(
-        '"${titoloRicorrenza(r)}" non verrà più proposta, e le sue volte da '
-        'confermare vengono tolte. Le transazioni già nel registro restano.',
-      ),
+      title: Text(c.l.ricEliminareTitolo),
+      content: Text(c.l.ricEliminareTesto(titoloRicorrenza(c.l, r))),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(c, false),
-          child: const Text('Annulla'),
+          child: Text(c.l.annulla),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(c, true),
-          child: const Text('Elimina'),
+          child: Text(c.l.elimina),
         ),
       ],
     ),
@@ -660,7 +672,7 @@ Future<void> _spostaDiCategoria(BuildContext context, RigaRicorrenza r) async {
   final scelta = await showDialog<String>(
     context: context,
     builder: (c) => SimpleDialog(
-      title: Text('Sposta «${titoloRicorrenza(r)}» in'),
+      title: Text(c.l.ricSpostaIn(titoloRicorrenza(c.l, r))),
       children: [
         SizedBox(
           width: 360,
@@ -694,7 +706,7 @@ Future<void> mostraRicorrentiCategoria(
   context: context,
   builder: (contesto) => AlertDialog(
     title: Text(
-      'Ricorrenti di ${categoria.nome}',
+      contesto.l.ricDiCategoria(categoria.nome),
       style: stile(dimensione: 20, peso: 700, titolo: true),
     ),
     contentPadding: const EdgeInsets.fromLTRB(0, 16, 0, 0),
@@ -732,10 +744,8 @@ Future<void> mostraRicorrentiCategoria(
                 padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
                 child: Text(
                   attive.isEmpty
-                      ? 'Nessuna ricorrente attiva: la categoria si può '
-                            'nascondere.'
-                      : 'Per nascondere la categoria metti in pausa, sposta '
-                            'o elimina le ricorrenti attive.',
+                      ? context.l.ricNessunaAttiva
+                      : context.l.ricPerNascondere,
                   style: stile(dimensione: 13, colore: Colori.testoTenue),
                 ),
               ),
@@ -757,14 +767,14 @@ Future<void> mostraRicorrentiCategoria(
                   children: [
                     Expanded(
                       child: Text(
-                        attive.length == 1
-                            ? '1 attiva'
-                            : '${attive.length} attive',
+                        context.l.ricAttive(attive.length),
                         style: stile(colore: Colori.testoTenue),
                       ),
                     ),
                     Text(
-                      'Al mese ${formattaImporto(totale, conValuta: true)}',
+                      context.l.ricAlMeseTotale(
+                        formattaImporto(totale, conValuta: true),
+                      ),
                       key: const Key('totale-ricorrenti-mese'),
                       style: stile(peso: 600, cifre: true),
                     ),
@@ -779,7 +789,7 @@ Future<void> mostraRicorrentiCategoria(
     actions: [
       TextButton(
         onPressed: () => Navigator.of(contesto).pop(),
-        child: const Text('Chiudi'),
+        child: Text(contesto.l.chiudi),
       ),
     ],
   ),

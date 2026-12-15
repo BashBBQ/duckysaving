@@ -27,6 +27,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/common.dart' show CommonDatabase;
 import 'package:uuid/uuid.dart';
 
+import '../l10n/contesto.dart';
 import 'database.dart';
 import 'registro_errori.dart';
 import 'protezione.dart';
@@ -75,7 +76,7 @@ class VoceBudget {
 
 /// Nome dato al budget che esisteva già, e al primo budget di chi parte da
 /// zero.
-const nomePrimoBudget = 'Il mio budget';
+String get nomePrimoBudget => lCorrente.nomePrimoBudget;
 
 /// File del database usato prima che i budget fossero più d'uno.
 const filePrimoBudget = 'duckysaving';
@@ -831,12 +832,14 @@ class ArchivioBudget {
 
   String _controllaNome(String nome, {String? tranne}) {
     nome = nome.trim();
-    if (nome.isEmpty) throw const NomeBudgetNonValido('Scrivi un nome.');
+    if (nome.isEmpty) {
+      throw NomeBudgetNonValido('${lCorrente.scriviNome}.');
+    }
     final doppio = _voci!.any(
       (v) => v.id != tranne && v.nome.toLowerCase() == nome.toLowerCase(),
     );
     if (doppio) {
-      throw const NomeBudgetNonValido('C\'è già un budget con questo nome.');
+      throw NomeBudgetNonValido(lCorrente.errNomeBudgetDoppio);
     }
     return nome;
   }
@@ -881,7 +884,7 @@ class ArchivioBudget {
   /// che esista già o no.
   List<VoceBudget> _dalleCartella() {
     final voci = [
-      const VoceBudget(
+      VoceBudget(
         id: filePrimoBudget,
         nome: nomePrimoBudget,
         file: filePrimoBudget,

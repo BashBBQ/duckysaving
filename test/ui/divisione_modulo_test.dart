@@ -11,6 +11,7 @@ import 'package:duckysaving/ui/stato_app.dart';
 import 'package:duckysaving/ui/transazioni/avviso_divisioni.dart';
 import 'package:duckysaving/ui/transazioni/modulo_transazione.dart';
 import 'package:duckysaving/ui/transazioni/schermata_transazioni.dart';
+import 'package:duckysaving/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -69,7 +70,12 @@ void main() {
     await tester.pumpWidget(
       AmbitoStato(
         stato: StatoApp(db),
-        child: MaterialApp(home: Scaffold(body: w)),
+        child: MaterialApp(
+          locale: Locale('it'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: w),
+        ),
       ),
     );
     await attendi(tester);

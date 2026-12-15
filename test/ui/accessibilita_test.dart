@@ -1,6 +1,7 @@
 import 'package:duckysaving/ui/ordine_spese.dart';
 import 'package:duckysaving/ui/tema.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:duckysaving/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -10,6 +11,9 @@ void main() {
     final h = tester.ensureSemantics();
     await tester.pumpWidget(
       const MaterialApp(
+        locale: Locale('it'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Column(
           children: [
             PastigliaImporto(testo: '-5,00 €', centesimi: -500),
@@ -30,6 +34,9 @@ void main() {
     OrdineSpese? scelto;
     await tester.pumpWidget(
       MaterialApp(
+        locale: Locale('it'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: IntestazioneOrdineSpese(
             ordine: const OrdineSpese(),

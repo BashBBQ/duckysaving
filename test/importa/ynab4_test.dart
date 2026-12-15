@@ -8,6 +8,7 @@ import 'package:duckysaving/dati/database.dart';
 import 'package:duckysaving/dati/dati_esempio.dart';
 import 'package:duckysaving/importa/importa_ynab4.dart';
 import 'package:duckysaving/importa/ynab4.dart';
+import 'package:duckysaving/l10n/contesto.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Righe di un CSV come lo scrive YNAB 4: tabulazioni, testi tra virgolette,
@@ -606,7 +607,7 @@ void main() {
     });
 
     test('quelle che non si possono importare dicono perché', () {
-      expect(piano.ricorrenzeScartate, [
+      expect(piano.ricorrenzeScartate.map((m) => m(lProvvisoria)), [
         'Conto sparito: il conto non è tra quelli importati',
       ]);
     });

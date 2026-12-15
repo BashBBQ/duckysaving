@@ -9,6 +9,7 @@ library;
 import '../core/budget.dart';
 import '../core/mese.dart';
 import 'database.dart';
+import 'nomi_esempio.dart';
 
 const meseEsempio = Mese(2026, 11);
 
@@ -31,7 +32,11 @@ Future<IdEsempio> caricaDatiEsempio(DatabaseDuckySaving db) {
       ('Contanti', TipoConto.contanti),
       ('Carta di credito', TipoConto.cartaDiCredito),
     ]) {
-      id.conti[nome] = await db.creaConto(nome, tipo, ordine: ordine++);
+      id.conti[nome] = await db.creaConto(
+        nomeEsempio(nome),
+        tipo,
+        ordine: ordine++,
+      );
     }
 
     // Gruppi e categorie, con assegnato di ottobre e di novembre.
@@ -71,12 +76,12 @@ Future<IdEsempio> caricaDatiEsempio(DatabaseDuckySaving db) {
     final gruppi = <String, String>{};
     for (final (gruppo, nome, ott, nov, obiettivo) in struttura) {
       final gruppoId = gruppi[gruppo] ??= await db.creaGruppo(
-        gruppo,
+        nomeEsempio(gruppo),
         ordine: gruppi.length,
       );
       final categoriaId = await db.creaCategoria(
         gruppoId,
-        nome,
+        nomeEsempio(nome),
         ordine: id.categorie.length,
         obiettivo: obiettivo,
         spesaFissa: gruppo == 'Spese fisse',
@@ -112,7 +117,7 @@ Future<IdEsempio> caricaDatiEsempio(DatabaseDuckySaving db) {
       contoId: corrente,
       data: DateTime(2026, 11, 2),
       importo: 225500,
-      beneficiario: 'Stipendio',
+      beneficiario: nomeEsempio('Stipendio'),
       riconciliata: true,
     );
     await db.aggiungiTrasferimento(
@@ -120,7 +125,7 @@ Future<IdEsempio> caricaDatiEsempio(DatabaseDuckySaving db) {
       aContoId: contanti,
       data: DateTime(2026, 11, 3),
       importo: 10000,
-      nota: 'Prelievo bancomat',
+      nota: nomeEsempio('Prelievo bancomat'),
     );
 
     // (conto, giorno, importo, beneficiario, categoria, riconciliata)
@@ -145,7 +150,7 @@ Future<IdEsempio> caricaDatiEsempio(DatabaseDuckySaving db) {
         contoId: conto,
         data: DateTime(2026, 11, giorno),
         importo: -importo,
-        beneficiario: beneficiario,
+        beneficiario: nomeEsempio(beneficiario),
         categoriaId: id.categorie[categoria],
         riconciliata: ok,
       );

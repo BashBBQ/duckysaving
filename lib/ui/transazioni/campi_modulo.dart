@@ -12,12 +12,18 @@ extension _CampiModulo on _ModuloTransazioneState {
     return [
       SegmentedButton<TipoTransazione>(
         showSelectedIcon: false,
-        segments: const [
-          ButtonSegment(value: TipoTransazione.uscita, label: Text('Uscita')),
-          ButtonSegment(value: TipoTransazione.entrata, label: Text('Entrata')),
+        segments: [
+          ButtonSegment(
+            value: TipoTransazione.uscita,
+            label: Text(context.l.tipoUscita),
+          ),
+          ButtonSegment(
+            value: TipoTransazione.entrata,
+            label: Text(context.l.tipoEntrata),
+          ),
           ButtonSegment(
             value: TipoTransazione.trasferimento,
-            label: Text('Trasferimento'),
+            label: Text(context.l.tipoTrasferimento),
           ),
         ],
         selected: {_tipo},
@@ -39,16 +45,16 @@ extension _CampiModulo on _ModuloTransazioneState {
           textAlign: TextAlign.end,
           keyboardType: tastiera,
           style: stile(dimensione: 48, peso: 700, titolo: true, cifre: true),
-          decoration: const InputDecoration(
-            labelText: 'Importo in euro',
+          decoration: InputDecoration(
+            labelText: context.l.importoInEuro,
             hintText: '0,00',
-            helperText: 'Vuoto per un promemoria senza importo',
+            helperText: context.l.vuotoPerPromemoria,
             filled: false,
             border: InputBorder.none,
             enabledBorder: InputBorder.none,
             floatingLabelAlignment: FloatingLabelAlignment.center,
           ),
-          validator: (t) => validaImporto(t, facoltativo: true),
+          validator: (t) => validaImporto(context, t, facoltativo: true),
           onChanged: (_) => _aggiorna(() {}),
           // Primo Invio: calcola; Invio senza calcoli in sospeso: salva.
           onEditingComplete: () {},
@@ -70,9 +76,10 @@ extension _CampiModulo on _ModuloTransazioneState {
                   key: ValueKey('categoria-$_tipo-$_versioneCategoria'),
                   initialValue: valoreCategoria(_categoriaId, _meseSuccessivo),
                   isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Categoria'),
+                  decoration: InputDecoration(labelText: context.l.categoria),
                   items: [
-                    if (_tipo == TipoTransazione.entrata) ...vociDaAssegnare,
+                    if (_tipo == TipoTransazione.entrata)
+                      ...vociDaAssegnare(context.l),
                     for (final (g, c) in dati.categorie)
                       DropdownMenuItem(
                         value: c.id,
@@ -84,7 +91,7 @@ extension _CampiModulo on _ModuloTransazioneState {
                       _tipo == TipoTransazione.uscita &&
                           v == null &&
                           _centesimi != 0
-                      ? 'Scegli una categoria'
+                      ? context.l.sceltaCategoria
                       : null,
                   onChanged: (v) => _aggiorna(() {
                     final scelta = daValoreCategoria(v);
@@ -96,7 +103,7 @@ extension _CampiModulo on _ModuloTransazioneState {
               if (_divisibile(dati))
                 IconButton(
                   key: const Key('dividi'),
-                  tooltip: 'Dividi tra più categorie',
+                  tooltip: context.l.dividiTraCategorie,
                   icon: const Icon(Icons.call_split),
                   onPressed: () => _aggiorna(_dividi),
                 ),
@@ -108,7 +115,7 @@ extension _CampiModulo on _ModuloTransazioneState {
               dati.categorie.firstWhere((r) => r.$2.id == _categoriaId).$2.nome,
             ),
           if (_tipo == TipoTransazione.entrata && _categoriaId == null)
-            avvisoMeseBudget(_data, _meseSuccessivo),
+            avvisoMeseBudget(context.l, _data, _meseSuccessivo),
         ] else
           ..._editorParti(dati, db),
         spazio,
@@ -122,8 +129,8 @@ extension _CampiModulo on _ModuloTransazioneState {
               isExpanded: true,
               decoration: InputDecoration(
                 labelText: _tipo == TipoTransazione.trasferimento
-                    ? 'Dal conto'
-                    : 'Conto',
+                    ? context.l.dalConto
+                    : context.l.conto,
               ),
               items: [
                 for (final s in dati.conti)
@@ -140,7 +147,7 @@ extension _CampiModulo on _ModuloTransazioneState {
             child: InkWell(
               onTap: _scegliData,
               child: InputDecorator(
-                decoration: const InputDecoration(labelText: 'Data'),
+                decoration: InputDecoration(labelText: context.l.data),
                 child: Text(dataCompleta(_data)),
               ),
             ),
@@ -153,12 +160,12 @@ extension _CampiModulo on _ModuloTransazioneState {
           key: ValueKey('verso-$_contoId'),
           initialValue: _versoContoId,
           isExpanded: true,
-          decoration: const InputDecoration(labelText: 'Verso il conto'),
+          decoration: InputDecoration(labelText: context.l.versoIlConto),
           items: [
             for (final c in altriConti)
               DropdownMenuItem(value: c.id, child: Text(c.nome)),
           ],
-          validator: (v) => v == null ? 'Scegli il conto di arrivo' : null,
+          validator: (v) => v == null ? context.l.scegliContoArrivo : null,
           onChanged: (v) => _aggiorna(() => _versoContoId = v),
         ),
       ],
@@ -168,13 +175,16 @@ extension _CampiModulo on _ModuloTransazioneState {
           key: const Key('ripeti'),
           initialValue: _ripeti,
           isExpanded: true,
-          decoration: const InputDecoration(labelText: 'Ripeti'),
+          decoration: InputDecoration(labelText: context.l.ripeti),
           items: [
-            const DropdownMenuItem(value: null, child: Text('Non si ripete')),
+            DropdownMenuItem(value: null, child: Text(context.l.nonSiRipete)),
             // "Una volta sola" qui sarebbe la transazione stessa.
             for (final f in Frequenza.values)
               if (f != Frequenza.unaVolta)
-                DropdownMenuItem(value: f, child: Text(nomeFrequenza(f))),
+                DropdownMenuItem(
+                  value: f,
+                  child: Text(nomeFrequenza(context.l, f)),
+                ),
           ],
           onChanged: (v) => _aggiorna(() => _ripeti = v),
         ),
@@ -186,9 +196,8 @@ extension _CampiModulo on _ModuloTransazioneState {
           ),
           Text(
             _automatica
-                ? 'Le prossime volte entreranno da sole nel registro.'
-                : 'Le prossime volte compariranno tra le transazioni '
-                      'ricorrenti da confermare.',
+                ? context.l.prossimeVolteAutomatiche
+                : context.l.prossimeVolteDaConfermare,
             style: stile(dimensione: 12, colore: Colori.testoTenue),
           ),
         ],
@@ -199,14 +208,16 @@ extension _CampiModulo on _ModuloTransazioneState {
         // Il primo Invio conferma la nota (il fuoco resta), il secondo salva.
         onEditingComplete: () {},
         onFieldSubmitted: (_) => _invioTesto(_nota, () => _salva(db)),
-        decoration: const InputDecoration(labelText: 'Nota (facoltativa)'),
+        decoration: InputDecoration(labelText: context.l.notaFacoltativa),
       ),
       const SizedBox(height: 24),
       SizedBox(
         height: 52,
         child: FilledButton(
           onPressed: _salvataggio ? null : () => _salva(db),
-          child: Text(_t == null ? 'Salva transazione' : 'Salva modifiche'),
+          child: Text(
+            _t == null ? context.l.salvaTransazione : context.l.salvaModifiche,
+          ),
         ),
       ),
     ];

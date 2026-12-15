@@ -18,7 +18,7 @@ class _Intestazione extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              dati.titolo,
+              dati.titolo(context.l),
               style: stile(dimensione: 26, peso: 700, titolo: true),
             ),
             const SizedBox(height: 8),
@@ -33,30 +33,30 @@ class _Intestazione extends StatelessWidget {
               OutlinedButton.icon(
                 onPressed: () => mostraModificaConto(context, conto.conto),
                 icon: const Icon(Icons.edit_outlined, size: 18),
-                label: const Text('Modifica conto'),
+                label: Text(context.l.modificaConto),
               ),
               if (conto.conto.chiuso)
                 FilledButton.tonal(
                   key: const Key('riapri-conto'),
                   onPressed: () => _riapri(context, conto.conto),
-                  child: const Text('Riapri conto'),
+                  child: Text(context.l.riapriConto),
                 ),
               OutlinedButton(
                 onPressed: () => mostraRiconcilia(context, conto),
-                child: const Text('Riconcilia'),
+                child: Text(context.l.riconcilia),
               ),
             ],
             FilledButton(
               onPressed: () =>
                   apriNuovaTransazione(context, contoId: conto?.conto.id),
-              child: const Text('Aggiungi transazione'),
+              child: Text(context.l.aggiungiTransazione),
             ),
             if (conto != null)
               OutlinedButton.icon(
                 onPressed: () =>
                     apriRicorrentiDelConto(context, conto.conto.nome),
                 icon: const Icon(Icons.autorenew, size: 18),
-                label: const Text('Transazioni ricorrenti'),
+                label: Text(context.l.transazioniRicorrenti),
               ),
           ],
         ),
@@ -84,7 +84,7 @@ class _Saldi extends StatelessWidget {
           TextSpan(
             style: tenue,
             children: [
-              const TextSpan(text: 'Riconciliato '),
+              TextSpan(text: '${context.l.riconciliato} '),
               TextSpan(text: euro(dati.riconciliato), style: forte),
             ],
           ),
@@ -94,7 +94,7 @@ class _Saldi extends StatelessWidget {
           TextSpan(
             style: tenue,
             children: [
-              const TextSpan(text: 'Da riconciliare '),
+              TextSpan(text: '${context.l.daRiconciliare} '),
               TextSpan(text: euro(dati.daRiconciliare), style: forte),
             ],
           ),
@@ -104,7 +104,10 @@ class _Saldi extends StatelessWidget {
           TextSpan(
             style: tenue,
             children: [
-              TextSpan(text: dati.conto == null ? 'Totale ' : 'Saldo '),
+              TextSpan(
+                text:
+                    '${dati.conto == null ? context.l.totale : context.l.saldo} ',
+              ),
               TextSpan(
                 text: euro(dati.riconciliato + dati.daRiconciliare),
                 style: forte.copyWith(fontSize: 18),
@@ -125,16 +128,16 @@ class _FiltroSenzaCategoria extends StatelessWidget {
     final stato = StatoApp.di(context);
     final mese = stato.meseSenzaCategoria;
     final testo = mese == null
-        ? 'Solo senza categoria'
-        : 'Senza categoria · ${mese.nome}';
+        ? context.l.soloSenzaCategoria
+        : context.l.senzaCategoriaMese(mese.nome);
     return FilterChip(
       key: const Key('filtro-senza-categoria'),
       label: Text(testo),
       selected: stato.soloSenzaCategoria,
       onSelected: stato.filtraSenzaCategoria,
       tooltip: stato.soloSenzaCategoria
-          ? 'Mostra tutte le transazioni'
-          : 'Mostra solo le uscite senza categoria',
+          ? context.l.mostraTutteTransazioni
+          : context.l.mostraSoloUsciteSenzaCategoria,
     );
   }
 }
@@ -154,10 +157,10 @@ class _CampoRicerca extends StatelessWidget {
         child: TextField(
           controller: controllo,
           onChanged: onChanged,
-          decoration: const InputDecoration(
-            labelText: 'Cerca tra le transazioni, anche per importo',
-            hintText: 'Beneficiario, categoria o nota',
-            prefixIcon: Icon(Icons.search),
+          decoration: InputDecoration(
+            labelText: context.l.cercaTraTransazioni,
+            hintText: context.l.cercaSuggerimento,
+            prefixIcon: const Icon(Icons.search),
           ),
         ),
       ),
@@ -175,7 +178,7 @@ class _Stato extends StatelessWidget {
   Widget build(BuildContext context) {
     final ok = transazione.riconciliata;
     return IconButton(
-      tooltip: ok ? 'Riconciliata' : 'Da riconciliare',
+      tooltip: ok ? context.l.riconciliata : context.l.daRiconciliare,
       onPressed: () =>
           StatoApp.leggi(context).db
               .segnaRiconciliata(transazione.id, valore: !ok),
@@ -205,13 +208,13 @@ class _BarraFiltri extends StatelessWidget {
       children: [
         PopupMenuButton<String?>(
           key: const Key('filtro-conto'),
-          tooltip: 'Filtra per conto',
+          tooltip: context.l.filtraPerConto,
           onSelected: (id) => StatoApp.leggi(context).filtraConto(id),
           itemBuilder: (_) => [
             CheckedPopupMenuItem<String?>(
               value: null,
               checked: conto == null,
-              child: const Text('Tutti i conti'),
+              child: Text(context.l.tuttiIConti),
             ),
             for (final s in dati.conti)
               CheckedPopupMenuItem<String?>(
@@ -222,7 +225,7 @@ class _BarraFiltri extends StatelessWidget {
           ],
           child: Chip(
             avatar: const Icon(Icons.account_balance_outlined, size: 18),
-            label: Text('Conto: ${conto?.nome ?? 'tutti'}'),
+            label: Text(context.l.contoFiltro(conto?.nome ?? context.l.tutti)),
           ),
         ),
         if (stato.registroPerMese)
@@ -230,7 +233,9 @@ class _BarraFiltri extends StatelessWidget {
         FilterChip(
           key: const Key('filtro-per-mese'),
           label: Text(
-            stato.registroPerMese ? 'Tutti i mesi' : 'Solo il mese scelto',
+            stato.registroPerMese
+                ? context.l.tuttiIMesi
+                : context.l.soloMeseScelto,
           ),
           selected: false,
           onSelected: (_) =>

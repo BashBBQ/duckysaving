@@ -56,3 +56,6 @@ key.properties
 .vs/
 /windows/.vs/
 /windows/out/
+
+# Tradotti da flutter gen-l10n (lib/l10n/*.arb)
+lib/l10n/app_localizations*.dart
