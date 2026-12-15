@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backup automatico, Android 12 e successivi. Nella cartella "file" stanno
+     il collegamento a Dropbox (dropbox.json) e i budget; "sharedpref" ha i
+     segreti del portachiavi, illeggibili su un altro dispositivo. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="."/>
+        <exclude domain="root" path="app_flutter"/>
+        <exclude domain="sharedpref" path="."/>
+    </cloud-backup>
+    <!-- Nel passaggio diretto a un telefono nuovo i budget si copiano. -->
+    <device-transfer>
+        <exclude domain="file" path="dropbox.json"/>
+        <exclude domain="sharedpref" path="."/>
+    </device-transfer>
+</data-extraction-rules>

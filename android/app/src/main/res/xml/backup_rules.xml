@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backup automatico fino ad Android 11 (vedi data_extraction_rules.xml):
+     esclusi collegamento a Dropbox, budget e segreti. -->
+<full-backup-content>
+    <exclude domain="file" path="."/>
+    <exclude domain="root" path="app_flutter"/>
+    <exclude domain="sharedpref" path="."/>
+</full-backup-content>

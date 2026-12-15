@@ -1,0 +1,97 @@
+part of 'schermata_transazioni.dart';
+
+/// L'elenco del registro sul telefono: `riga` costruisce una voce della lista
+/// pigra.
+class _Elenco {
+  const _Elenco({this.conConto = false});
+
+  final bool conConto;
+
+  Widget riga(BuildContext context, RigaRegistro r, int i) {
+    return Builder(
+      builder: (context) {
+        final t = r.transazione;
+        final testi = testiRiga(r);
+        final sottotitolo = [
+          dataBreve(t.data),
+          if (conConto) r.conto,
+          r.divisa ? 'Divisa' : testi.categoria,
+          if ((t.nota ?? '').isNotEmpty) t.nota!,
+        ].join(' · ');
+        return Container(
+          decoration: i == 0
+              ? null
+              : const BoxDecoration(
+                  border: Border(top: BorderSide(color: Colori.bordoLeggero)),
+                ),
+          child: ListTile(
+            onTap: _modificabile(r) ? () => _modifica(context, r) : null,
+            onLongPress: () => _chiediEliminazione(context, r),
+            contentPadding: const EdgeInsets.only(left: 16, right: 4),
+            title: _Beneficiario(
+              testo: testi.beneficiario.isEmpty
+                  ? testi.categoria
+                  : testi.beneficiario,
+              ricorrente: t.ricorrenzaId != null,
+              trasferimento: r.trasferimento,
+              banca: t.idEsterno != null,
+            ),
+            subtitle: !r.divisa
+                ? _sottotitolo(r, sottotitolo)
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [_sottotitolo(r, sottotitolo), _PartiRiga(r)],
+                  ),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  // Senza importo: un promemoria.
+                  t.importo == 0
+                      ? '—'
+                      : formattaImporto(t.importo, conValuta: true),
+                  style: stile(
+                    peso: 600,
+                    cifre: true,
+                    colore: t.importo > 0 ? Colori.accentoScuro : Colori.testo,
+                  ),
+                ),
+                _Stato(transazione: t),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _sottotitolo(RigaRegistro r, String sottotitolo) {
+    return eUscitaSenzaCategoria(r)
+        ? Semantics(
+            label: 'Uscita senza categoria. $sottotitolo',
+            excludeSemantics: true,
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  const WidgetSpan(
+                    alignment: PlaceholderAlignment.middle,
+                    child: Icon(
+                      Icons.warning_amber_rounded,
+                      size: 14,
+                      color: _avviso,
+                    ),
+                  ),
+                  TextSpan(
+                    text: ' $sottotitolo',
+                    style: stile(dimensione: 12, peso: 600, colore: _avviso),
+                  ),
+                ],
+              ),
+            ),
+          )
+        : Text(
+            sottotitolo,
+            style: stile(dimensione: 12, colore: Colori.testoTenue),
+          );
+  }
+}

@@ -1,0 +1,303 @@
+/// «Esporta in Excel» da Altro: tutto il budget in un file `.xlsx`, pensato
+/// anche per essere letto da un altro programma (per esempio un'IA).
+/// Fogli Transazioni, Budget per mese, Conti, Categorie, Ricorrenti e Info;
+/// importi numerici in euro con due decimali, date aaaa-mm-gg, nessuna
+/// cella unita. Tutto offline.
+library;
+
+import 'dart:typed_data';
+
+import '../../core/budget.dart';
+import '../../core/mese.dart';
+import '../../core/ricorrenza.dart';
+import '../../dati/database.dart';
+import '../../importa/tabella.dart';
+import '../dialoghi.dart' show nomeTipoConto;
+import '../formati.dart';
+import '../ricorrenti/modulo_ricorrenza.dart' show nomeFrequenza;
+import '../transazioni/schermata_transazioni.dart' show testiRiga;
+
+/// Data come testo aaaa-mm-gg.
+String dataIso(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-${dueCifre(d.month)}-'
+    '${dueCifre(d.day)}';
+
+/// Sostituisce i beneficiari con «Beneficiario 1», «Beneficiario 2»…,
+/// sempre lo stesso numero per lo stesso nome (maiuscole a parte).
+class _Anonimi {
+  final _codici = <String, String>{};
+
+  String beneficiario(String nome) {
+    if (nome.trim().isEmpty) return '';
+    return _codici.putIfAbsent(
+      nome.trim().toLowerCase(),
+      () => 'Beneficiario ${_codici.length + 1}',
+    );
+  }
+}
+
+/// Il file `.xlsx` con tutto il budget. Con [da] e [a] (giorni compresi)
+/// transazioni e mesi del Budget si limitano al periodo; senza, tutto.
+/// Con [anonimo] i beneficiari diventano «Beneficiario N» e le note si
+/// tolgono; conti e categorie restano.
+Future<Uint8List> esportaTuttoInExcel(
+  DatabaseDuckySaving db, {
+  required String nomeBudget,
+  DateTime? da,
+  DateTime? a,
+  bool anonimo = false,
+  DateTime? adesso,
+}) async {
+  final ora = adesso ?? DateTime.now();
+  final anonimi = _Anonimi();
+  String beneficiario(String nome) =>
+      anonimo ? anonimi.beneficiario(nome) : nome;
+  String nota(String? n) => anonimo ? '' : (n ?? '');
+
+  final gruppi = {
+    for (final g in await db.select(db.gruppiCategorie).get()) g.id: g,
+  };
+  final tutteCategorie = await db.select(db.categorie).get();
+  final categoriePerId = {for (final c in tutteCategorie) c.id: c};
+  String gruppoDi(String? categoriaId) {
+    final c = categoriePerId[categoriaId];
+    return c == null ? '' : gruppi[c.gruppoId]?.nome ?? '';
+  }
+
+  // Transazioni, dalla più vecchia.
+  final inizioGiorno = da == null ? null : DateTime(da.year, da.month, da.day);
+  final dopoFine = a == null ? null : DateTime(a.year, a.month, a.day + 1);
+  final registro = [
+    for (final r in await db.registroConto(null))
+      if ((inizioGiorno == null ||
+              !r.transazione.data.toLocal().isBefore(inizioGiorno)) &&
+          (dopoFine == null || r.transazione.data.toLocal().isBefore(dopoFine)))
+        r,
+  ]..sort((x, y) => x.transazione.data.compareTo(y.transazione.data));
+  final transazioni = <List<Object>>[
+    [
+      'Data',
+      'Conto',
+      'Beneficiario',
+      'Categoria',
+      'Gruppo',
+      'Nota',
+      'Entrata',
+      'Uscita',
+      'Stato',
+    ],
+    for (final r in registro.expand((r) => r.perCategoria()))
+      () {
+        final t = r.transazione;
+        final testi = testiRiga(r);
+        return <Object>[
+          DataCella(t.data.toLocal(), iso: true),
+          r.conto,
+          r.trasferimento
+              ? testi.beneficiario
+              : beneficiario(testi.beneficiario),
+          testi.categoria,
+          r.trasferimento ? '' : gruppoDi(t.categoriaId),
+          nota(t.nota),
+          if (t.importo > 0) ImportoCella(t.importo) else '',
+          if (t.importo < 0) ImportoCella(-t.importo) else '',
+          t.riconciliata ? 'Riconciliata' : 'Da riconciliare',
+        ];
+      }(),
+  ];
+
+  // Budget per mese: una riga per categoria e mese.
+  final oggi = Mese.di(ora);
+  Mese? primoMese;
+  if (da != null) {
+    primoMese = Mese.di(da);
+  } else if (registro.isNotEmpty) {
+    primoMese = Mese.di(registro.first.transazione.data.toLocal());
+  }
+  final assegnazioni = await db.select(db.assegnazioni).get();
+  if (da == null && assegnazioni.isNotEmpty) {
+    final primaAssegnazione = Mese.daChiave(
+      assegnazioni.map((x) => x.mese).reduce((x, y) => x < y ? x : y),
+    );
+    if (primoMese == null || primaAssegnazione < primoMese) {
+      primoMese = primaAssegnazione;
+    }
+  }
+  final ultimoMese = a != null ? Mese.di(a) : oggi;
+  primoMese ??= ultimoMese;
+  final ordinate = await db.categorieOrdinate();
+  final budget = <List<Object>>[
+    ['Mese', 'Gruppo', 'Categoria', 'Assegnato', 'Speso', 'Disponibile'],
+  ];
+  for (var m = primoMese; m <= ultimoMese; m = m.successivo) {
+    final riepilogo = await db.budgetDelMese(m);
+    final nome = '${m.anno}-${dueCifre(m.numero)}';
+    for (final (g, c) in ordinate) {
+      final v = riepilogo.voce(c.id);
+      if (v == null) continue;
+      budget.add([
+        nome,
+        g.nome,
+        c.nome,
+        ImportoCella(v.assegnato),
+        ImportoCella(v.speso),
+        ImportoCella(v.disponibile),
+      ]);
+    }
+    budget.add([
+      nome,
+      '',
+      'Da assegnare',
+      '',
+      '',
+      ImportoCella(riepilogo.daAssegnare),
+    ]);
+  }
+
+  // Conti: aperti nell'ordine scelto, poi i chiusi.
+  final conti = <List<Object>>[
+    ['Conto', 'Tipo', 'Budget', 'Stato', 'Saldo'],
+    for (final (chiuso, elenco) in [
+      (false, await db.saldiConti()),
+      (true, await db.saldiConti(chiusi: true)),
+    ])
+      for (final s in elenco)
+        [
+          s.conto.nome,
+          nomeTipoConto(s.conto.tipo),
+          s.conto.fuoriBudget ? 'Fuori budget' : 'Nel budget',
+          chiuso ? 'Chiuso' : 'Aperto',
+          ImportoCella(s.saldo),
+        ],
+  ];
+
+  // Categorie, anche quelle nascoste.
+  final ordineGruppi = gruppi.values.toList()
+    ..sort((x, y) => x.ordine.compareTo(y.ordine));
+  final categorie = <List<Object>>[
+    [
+      'Gruppo',
+      'Categoria',
+      'Obiettivo',
+      'Scadenza obiettivo',
+      'Sforamento',
+      'Spesa fissa',
+      'Nascosta',
+    ],
+    for (final g in ordineGruppi)
+      for (final c
+          in tutteCategorie.where((c) => c.gruppoId == g.id).toList()
+            ..sort((x, y) => x.ordine.compareTo(y.ordine)))
+        [
+          g.nome,
+          c.nome,
+          if (c.obiettivoImporto case final o?) ImportoCella(o) else '',
+          if (c.obiettivoScadenza case final s?)
+            '${Mese.daChiave(s).anno}-${dueCifre(Mese.daChiave(s).numero)}'
+          else
+            '',
+          c.sforamento == GestioneSforamento.categoria
+              ? 'Sulla categoria del mese dopo'
+              : 'Su Da assegnare del mese dopo',
+          c.spesaFissa ? 'Sì' : 'No',
+          c.nascosta ? 'Sì' : 'No',
+        ],
+  ];
+
+  // Ricorrenti.
+  final ricorrenti = <List<Object>>[
+    [
+      'Tipo',
+      'Beneficiario',
+      'Conto',
+      'Verso conto',
+      'Categoria',
+      'Frequenza',
+      'Importo',
+      'Inizio',
+      'Fine',
+      'Prossima',
+      'Inserisci da sola',
+      'Nota',
+    ],
+    for (final r in await db.elencoRicorrenze())
+      [
+        switch (r.ricorrenza.tipo) {
+          TipoMovimento.uscita => 'Uscita',
+          TipoMovimento.entrata => 'Entrata',
+          TipoMovimento.trasferimento => 'Trasferimento',
+        },
+        beneficiario(r.ricorrenza.beneficiario ?? ''),
+        r.conto,
+        r.versoConto ?? '',
+        r.categoria ?? '',
+        nomeFrequenza(r.ricorrenza.frequenza),
+        ImportoCella(r.ricorrenza.importo),
+        DataCella(r.ricorrenza.inizio.toLocal(), iso: true),
+        if (r.ricorrenza.fine case final f?)
+          DataCella(f.toLocal(), iso: true)
+        else
+          '',
+        if (r.prossima case final p?) DataCella(p.toLocal(), iso: true) else '',
+        r.ricorrenza.automatica ? 'Sì' : 'No',
+        nota(r.ricorrenza.nota),
+      ],
+  ];
+
+  final info = <List<Object>>[
+    ['Voce', 'Valore'],
+    ['Budget', nomeBudget],
+    [
+      'Esportato il',
+      '${dataIso(ora)} ${dueCifre(ora.hour)}:${dueCifre(ora.minute)}',
+    ],
+    [
+      'Periodo',
+      da == null && a == null
+          ? 'Tutto'
+          : '${da == null ? 'dall\'inizio' : dataIso(da)} – '
+                '${a == null ? dataIso(ora) : dataIso(a)}',
+    ],
+    ['Beneficiari e note anonimizzati', anonimo ? 'Sì' : 'No'],
+    [
+      'Importi',
+      'In euro con due decimali; entrate e uscite in colonne separate, '
+          'sempre positive. Date nel formato aaaa-mm-gg.',
+    ],
+    [
+      'Budget per mese',
+      'Una riga per categoria e mese (aaaa-mm), più «Da assegnare» del mese.',
+    ],
+    ['Transazioni', '${registro.length}'],
+  ];
+
+  return scriviXlsx([
+    (
+      nome: 'Transazioni',
+      righe: transazioni,
+      larghezze: const [12, 20, 28, 26, 22, 30, 12, 12, 16],
+    ),
+    (
+      nome: 'Budget per mese',
+      righe: budget,
+      larghezze: const [10, 22, 26, 14, 14, 14],
+    ),
+    (nome: 'Conti', righe: conti, larghezze: const [24, 18, 14, 10, 14]),
+    (
+      nome: 'Categorie',
+      righe: categorie,
+      larghezze: const [22, 26, 12, 18, 30, 12, 10],
+    ),
+    (
+      nome: 'Ricorrenti',
+      righe: ricorrenti,
+      larghezze: const [14, 26, 20, 20, 24, 22, 12, 12, 12, 12, 16, 30],
+    ),
+    (nome: 'Info', righe: info, larghezze: const [32, 70]),
+  ]);
+}
+
+/// Nome proposto per il file.
+String nomeFileTutto(String? budget, DateTime oggi) =>
+    'DuckySaving${budget == null ? '' : ' - $budget'} - tutto - '
+    '${dataIso(oggi)}.xlsx';

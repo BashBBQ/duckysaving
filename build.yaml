@@ -1,0 +1,8 @@
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          # Date salvate come testo ISO 8601: leggibili aprendo il database e
+          # indipendenti dal fuso orario del dispositivo.
+          store_date_time_values_as_text: true

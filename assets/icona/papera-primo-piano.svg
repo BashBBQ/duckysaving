@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Primo piano dell'icona adattiva di Android: la papera nella zona sicura, fondo trasparente. -->
+  <g transform="translate(512 512) scale(0.72) translate(-552 -540)">
+  <g id="papera">
+    <!-- moneta -->
+    <circle cx="250" cy="300" r="80" fill="#F6D365" stroke="#C98A12" stroke-width="16"/>
+    <rect x="238" y="256" width="24" height="88" rx="12" fill="#C98A12"/>
+    <!-- coda e dorso scuri -->
+    <path d="M190 560 C200 520 240 500 300 505 L600 505 L600 600 L260 620 Z" fill="#3A2E55"/>
+    <!-- vele arancio sul dorso -->
+    <path d="M440 560 C440 460 470 390 540 350 C565 420 575 500 570 560 Z" fill="#F08A24"/>
+    <path d="M470 550 C475 480 500 425 535 390" stroke="#C9601A" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <!-- fianco -->
+    <path d="M230 600 C260 540 360 520 470 525 L700 530 C800 540 840 620 820 700 C800 780 700 820 570 820 L420 820 C300 820 220 720 230 600 Z" fill="#E9C79B"/>
+    <path d="M300 760 C380 790 500 795 600 785" stroke="#C9A06E" stroke-width="14" fill="none" stroke-linecap="round"/>
+    <!-- petto -->
+    <path d="M700 520 C790 530 850 610 830 700 C815 760 770 790 720 800 C690 720 680 610 700 520 Z" fill="#7B3550"/>
+    <!-- righe bianche e nere tra petto e fianco -->
+    <path d="M668 545 C650 620 655 710 690 790" stroke="#FFFFFF" stroke-width="22" fill="none" stroke-linecap="round"/>
+    <path d="M640 550 C622 625 628 715 660 795" stroke="#1C1A2B" stroke-width="16" fill="none" stroke-linecap="round"/>
+    <!-- collo -->
+    <path d="M570 430 L600 540 L760 540 L720 450 Z" fill="#3A2E55"/>
+    <!-- testa: base arancio (guance) -->
+    <circle cx="690" cy="400" r="125" fill="#F2902A"/>
+    <!-- cresta scura spinta all'indietro -->
+    <path d="M810 375 C800 300 740 268 680 275 C620 280 570 320 540 380 C560 420 575 470 600 520 C640 450 700 410 810 375 Z" fill="#3A2E55"/>
+    <!-- mezzaluna bianca dall'occhio alla nuca -->
+    <path d="M770 380 C700 370 630 400 585 470 C600 490 610 505 620 515 C650 450 710 410 775 405 Z" fill="#FFF4E0"/>
+    <!-- viso chiaro attorno all'occhio -->
+    <circle cx="768" cy="392" r="34" fill="#FFF4E0"/>
+    <!-- piume arancio sul collo -->
+    <path d="M630 500 L640 580 L668 530 L690 590 L705 530 L735 575 L740 510 Z" fill="#F2902A"/>
+    <!-- becco rosso -->
+    <path d="M800 405 C845 400 885 413 905 438 C885 463 845 473 802 463 Z" fill="#D9342B"/>
+    <circle cx="895" cy="438" r="10" fill="#FFE2C2"/>
+    <!-- occhio -->
+    <circle cx="768" cy="392" r="20" fill="#13302A"/>
+    <circle cx="775" cy="385" r="6" fill="#FFFFFF"/>
+  </g>
+  </g>
+</svg>

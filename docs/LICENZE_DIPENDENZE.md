@@ -1,0 +1,146 @@
+# Licenze delle dipendenze
+
+DuckySaving è distribuito con licenza GPL-3.0 (vedi `LICENSE`). Pacchetti
+Dart usati (diretti e transitivi, compresi gli strumenti di sviluppo),
+tutti con licenze compatibili con la GPL-3.0. I font in `assets/fonts/`
+sono sotto SIL Open Font License (`OFL-*.txt`). Elenco generato con
+`dart run tool/licenze_dipendenze.dart`.
+
+| Pacchetto | Versione | Licenza |
+| --- | --- | --- |
+| _fe_analyzer_shared | 111.0.0 | BSD-3-Clause |
+| analyzer | 14.7.0 | BSD-3-Clause |
+| android_file_picker | 2.3.0 | MIT |
+| archive | 4.7.1 | MIT |
+| args | 2.7.0 | BSD-3-Clause |
+| async | 2.13.1 | BSD-3-Clause |
+| boolean_selector | 2.1.2 | BSD-3-Clause |
+| build | 5.0.0 | BSD-3-Clause |
+| build_config | 1.4.0 | BSD-3-Clause |
+| build_daemon | 4.1.7 | BSD-3-Clause |
+| build_runner | 2.17.1 | BSD-3-Clause |
+| built_collection | 6.0.0 | BSD-3-Clause |
+| built_value | 8.13.1 | BSD-3-Clause |
+| characters | 1.4.1 | BSD-3-Clause |
+| charcode | 1.4.0 | BSD-3-Clause |
+| checked_yaml | 2.0.4 | BSD-3-Clause |
+| cli_util | 0.6.2 | BSD-3-Clause |
+| clock | 1.1.3 | Apache-2.0 |
+| code_assets | 2.2.0 | BSD-3-Clause |
+| collection | 1.19.1 | BSD-3-Clause |
+| convert | 3.1.2 | BSD-3-Clause |
+| cross_file | 0.3.5+5 | BSD-3-Clause |
+| crypto | 3.0.8 | BSD-3-Clause |
+| cryptography | 2.9.0 | Apache-2.0 |
+| cupertino_ui | 1.1.7 | BSD-3-Clause |
+| dart_style | 3.1.14 | BSD-3-Clause |
+| dbus | 0.8.1 | MPL-2.0 |
+| drift | 2.35.4 | MIT |
+| drift_dev | 2.35.3 | MIT |
+| drift_flutter | 0.3.1 | MIT |
+| fake_async | 1.3.3 | Apache-2.0 |
+| ffi | 2.2.0 | BSD-3-Clause |
+| ffi_leak_tracker | 0.1.2 | BSD-3-Clause |
+| file | 7.0.1 | BSD-3-Clause |
+| file_picker | 13.5.0 | MIT |
+| file_picker_darwin | 2.6.0 | MIT |
+| file_picker_linux | 2.0.6 | MIT |
+| file_picker_platform_interface | 4.4.0 | MIT |
+| file_picker_web | 4.2.3 | MIT |
+| fixnum | 1.1.1 | BSD-3-Clause |
+| flutter |  | BSD-3-Clause |
+| flutter_lints | 6.0.0 | BSD-3-Clause |
+| flutter_localizations |  | BSD-3-Clause |
+| flutter_secure_storage | 11.2.0 | BSD-3-Clause |
+| flutter_secure_storage_darwin | 0.4.3 | BSD-3-Clause |
+| flutter_secure_storage_linux | 3.0.3 | BSD-3-Clause |
+| flutter_secure_storage_platform_interface | 2.1.1 | BSD-3-Clause |
+| flutter_secure_storage_web | 2.1.1 | BSD-3-Clause |
+| flutter_secure_storage_windows | 4.2.2 | BSD-3-Clause |
+| flutter_test |  | BSD-3-Clause |
+| flutter_web_plugins |  | BSD-3-Clause |
+| glob | 2.2.0 | BSD-3-Clause |
+| graphs | 2.3.2 | BSD-3-Clause |
+| hooks | 2.2.0 | BSD-3-Clause |
+| http | 1.6.0 | BSD-3-Clause |
+| http_multi_server | 3.2.3 | BSD-3-Clause |
+| http_parser | 4.1.2 | BSD-3-Clause |
+| intl | 0.20.3 | BSD-3-Clause |
+| io | 1.1.0 | BSD-3-Clause |
+| jni | 1.2.1 | BSD-3-Clause |
+| jni_flutter | 1.1.0 | BSD-3-Clause |
+| jni_util | 1.0.0 | BSD-3-Clause |
+| json_annotation | 4.12.0 | BSD-3-Clause |
+| leak_tracker | 11.0.2 | BSD-3-Clause |
+| leak_tracker_flutter_testing | 3.0.10 | BSD-3-Clause |
+| leak_tracker_testing | 3.0.2 | BSD-3-Clause |
+| lints | 6.1.0 | BSD-3-Clause |
+| listen | 1.0.1 | BSD-3-Clause |
+| logging | 1.3.0 | BSD-3-Clause |
+| matcher | 0.12.20 | BSD-3-Clause |
+| material_color_utilities | 0.13.0 | Apache-2.0 |
+| material_ui | 1.12.0 | BSD-3-Clause |
+| meta | 1.19.0 | BSD-3-Clause |
+| mime | 2.1.0 | BSD-3-Clause |
+| native_toolchain_c | 0.19.6 | BSD-3-Clause |
+| objective_c | 9.6.4 | BSD-3-Clause |
+| package_config | 3.0.0 | BSD-3-Clause |
+| package_info_plus | 10.2.2 | BSD-3-Clause |
+| package_info_plus_platform_interface | 4.1.0 | BSD-3-Clause |
+| path | 1.9.1 | BSD-3-Clause |
+| path_provider | 2.1.6 | BSD-3-Clause |
+| path_provider_android | 2.3.1 | BSD-3-Clause |
+| path_provider_foundation | 2.6.0 | BSD-3-Clause |
+| path_provider_linux | 2.2.2 | BSD-3-Clause |
+| path_provider_platform_interface | 2.1.3 | BSD-3-Clause |
+| path_provider_windows | 2.3.0 | BSD-3-Clause |
+| petitparser | 7.3.0 | MIT |
+| platform | 3.2.0 | BSD-3-Clause |
+| plugin_platform_interface | 2.1.8 | BSD-3-Clause |
+| pointycastle | 4.0.0 | MIT |
+| pool | 1.5.3 | BSD-3-Clause |
+| posix | 6.5.4 | MIT |
+| process | 5.0.6 | BSD-3-Clause |
+| pub_semver | 2.2.1 | BSD-3-Clause |
+| pubspec_parse | 1.7.0 | BSD-3-Clause |
+| recase | 4.1.0 | BSD-2-Clause |
+| record_use | 1.1.1 | BSD-3-Clause |
+| share_plus | 13.3.1 | BSD-3-Clause |
+| share_plus_platform_interface | 7.2.0 | BSD-3-Clause |
+| shelf | 1.4.3 | BSD-3-Clause |
+| shelf_web_socket | 3.0.0 | BSD-3-Clause |
+| sky_engine |  | Apache-2.0 |
+| source_gen | 4.3.1 | BSD-3-Clause |
+| source_span | 1.10.2 | BSD-3-Clause |
+| sqlcipher_flutter_libs | 0.7.0+eol | Apache-2.0 |
+| sqlite3 | 3.9.3 | MIT |
+| sqlite3_flutter_libs | 0.6.0+eol | MIT |
+| sqlparser | 0.45.1 | MIT |
+| stack_trace | 1.12.2 | BSD-3-Clause |
+| stream_channel | 2.1.4 | BSD-3-Clause |
+| stream_transform | 2.1.2 | BSD-3-Clause |
+| string_scanner | 1.4.1 | BSD-3-Clause |
+| term_glyph | 1.2.2 | BSD-3-Clause |
+| test_api | 0.7.14 | BSD-3-Clause |
+| typed_data | 1.4.0 | BSD-3-Clause |
+| url_launcher | 6.3.3 | BSD-3-Clause |
+| url_launcher_android | 6.3.35 | BSD-3-Clause |
+| url_launcher_ios | 6.4.2 | BSD-3-Clause |
+| url_launcher_linux | 3.2.3 | BSD-3-Clause |
+| url_launcher_macos | 3.2.6 | BSD-3-Clause |
+| url_launcher_platform_interface | 2.3.2 | BSD-3-Clause |
+| url_launcher_web | 2.4.3 | BSD-3-Clause |
+| url_launcher_windows | 3.1.7 | BSD-3-Clause |
+| uuid | 4.6.0 | MIT |
+| vector_math | 2.4.4 | BSD-3-Clause |
+| vm_service | 15.4.0 | BSD-3-Clause |
+| watcher | 1.2.1 | BSD-3-Clause |
+| web | 1.1.2 | BSD-3-Clause |
+| web_socket | 1.0.1 | BSD-3-Clause |
+| web_socket_channel | 3.0.3 | BSD-3-Clause |
+| win32 | 6.4.0 | BSD-3-Clause |
+| windows_file_picker | 2.1.0 | MIT |
+| xdg_directories | 1.1.0 | BSD-3-Clause |
+| xml | 7.2.0 | MIT |
+| yaml | 3.1.4 | MIT |
+| yaml_edit | 2.2.4 | BSD-3-Clause |

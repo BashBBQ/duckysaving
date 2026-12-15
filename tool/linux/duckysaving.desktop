@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=DuckySaving
+Comment=Budget personale a base zero
+Exec=duckysaving
+Icon=duckysaving
+Terminal=false
+Categories=Office;Finance;
+StartupWMClass=io.github.bashbbq.duckysaving

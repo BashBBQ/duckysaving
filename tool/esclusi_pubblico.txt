@@ -1,0 +1,9 @@
+# Percorsi (relativi alla radice) che NON vanno nel repository pubblico.
+# Un percorso che finisce con / è una cartella. Usato da tool/allinea_pubblico.sh.
+CLAUDE.md
+docs/STATO.md
+docs/LOG.md
+docs/AUDIT.md
+docs/PIANO_DATE.md
+docs/IDEE.md
+.github/workflows/release.yml
