@@ -13,7 +13,7 @@ Repository secrets (Settings → Secrets → Actions) the workflow expects:
 
 AppImage: `tool/crea_appimage.sh <version>` after `flutter build linux --release` (also locally; downloads `appimagetool` if missing). It contains the bundle in `usr/bin`, the icon `assets/icona/icona.png` and the menu entry `tool/linux/duckysaving.desktop` (Office/Finance). It uses the system GTK libraries, like the tar.gz. If the menu entry does not appear, `Integrate and run` (AppImageLauncher) or `chmod +x` and double click.
 
-Manual steps to publish a new version (rules in `DECISIONI.md`, entries 30 and 36). The code repository is private: the files to download must also go in a release of the public repository `BashBBQ/bashbbq.github.io`, which is the page opened by «Download».
+Manual steps to publish a new version (rules in `DECISIONS.md`, entries 30 and 36). The code repository is private: the files to download must also go in a release of the public repository `BashBBQ/bashbbq.github.io`, which is the page opened by «Download».
 
 1. Bump `version:` in `pubspec.yaml` (e.g. `0.1.3+4`) and the current version in both READMEs, with clean `flutter analyze` and `flutter test`.
 2. Build: signed APK and Linux bundle on Linux, Windows zip on the Windows PC (`duckysaving-<version>-windows-x64.zip`, with `sqlite3mc.dll`). On Windows: `flutter clean`, `flutter pub get`, `flutter build windows --release`, then zip the content of `build\windows\x64\runner\Release`. Without `flutter clean` old files remain (`sqlite3.dll`, `native_assets.json`), which are not needed.

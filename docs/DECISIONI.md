@@ -1,5 +1,7 @@
 # Decisioni tecniche
 
+[English version](en/DECISIONS.md)
+
 Ogni voce riporta la scelta, il motivo e le alternative scartate.
 
 ## 1. Flutter per tutte le piattaforme

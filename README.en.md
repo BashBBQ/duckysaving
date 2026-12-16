@@ -63,7 +63,7 @@ The [user guide](docs/en/GUIDE.md) briefly explains the zero-based method and th
 |---|---|
 | [docs/en/GUIDE.md](docs/en/GUIDE.md) | User guide, with pictures |
 | [docs/GUIDA.md](docs/GUIDA.md) | The same guide in Italian |
-| [docs/DECISIONI.md](docs/DECISIONI.md) | Technical choices and reasons (Italian) |
+| [docs/en/DECISIONS.md](docs/en/DECISIONS.md) | Technical choices and reasons |
 | [docs/en/FEATURES.md](docs/en/FEATURES.md) | Planned features, screens and sample data |
 | [docs/en/SETUP.md](docs/en/SETUP.md) | What to install to build on Windows, Linux and Android |
 | [docs/en/BANKS.md](docs/en/BANKS.md) | Bank connection with Enable Banking |

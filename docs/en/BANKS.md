@@ -2,7 +2,7 @@
 
 [Versione italiana](../BANCHE.md)
 
-Research and proposal of 30 November 2026; the code supports ING, Webank, N26 and HYPE on desktop (`DECISIONI.md` entries 41-43). Android is not supported; automatic download at startup is not done yet. Sources: official documentation at enablebanking.com/docs (API reference, Control Panel, quick start, linked accounts, Italy market page).
+Research and proposal of 30 November 2026; the code supports ING, Webank, N26 and HYPE on desktop (`DECISIONS.md` entries 41-43). Android is not supported; automatic download at startup is not done yet. Sources: official documentation at enablebanking.com/docs (API reference, Control Panel, quick start, linked accounts, Italy market page).
 
 ## What the documentation says
 
@@ -26,13 +26,13 @@ Research and proposal of 30 November 2026; the code supports ING, Webank, N26 an
 
 **N26 and HYPE.** The first tries gave an `AUTHORIZED` session with 0 accounts; after fixing the consent they have worked since 30 November. If a bank returns accounts without a `uid`, the app re-reads the session (`GET /sessions/{id}`) and, if they are still missing, shows the session state and how many accounts the bank returned without access. The return code works only once (`ALREADY_AUTHORIZED`): press «Connect bank» again. Payees: same rules as the other banks; to be tuned after the first real downloads if the descriptions are long.
 
-**Off-budget accounts.** ING can return several accounts (for example the current account and Conto Arancio): each one is linked to an app account, which may be off budget, when connecting or with «Change app account…» in the ⋮ menu. Movements of off-budget accounts stay without a category and do not touch the budget; a transfer to an in-budget account becomes a transfer, with the category on the in-budget half (`DECISIONI.md` entry 43).
+**Off-budget accounts.** ING can return several accounts (for example the current account and Conto Arancio): each one is linked to an app account, which may be off budget, when connecting or with «Change app account…» in the ⋮ menu. Movements of off-budget accounts stay without a category and do not touch the budget; a transfer to an in-budget account becomes a transfer, with the category on the in-budget half (`DECISIONS.md` entry 43).
 
 **To match.** For each bank movement with several possible hand-entered expenses (same amount, within 5 days) you see the movement (date, payee, amount, account, bank text) and the candidate expenses (date, payee, category, note, amount, days of difference) with «Match this one»; the most likely is highlighted. «New transaction» adds it as is, «Ignore» leaves it out.
 
-**Wording and reconciliation.** Transactions created or matched from a bank movement are reconciled; on matched ones the bank text is appended to the note (`DECISIONI.md` entry 46).
+**Wording and reconciliation.** Transactions created or matched from a bank movement are reconciled; on matched ones the bank text is appended to the note (`DECISIONS.md` entry 46).
 
-**Downloaded movements.** In Banks, «See downloaded movements» lists every movement received from the banks with date, amount, payee, account, bank and outcome (matched to a hand-entered expense, to a recurring one, new transaction with category, to match, ignored). Filters by outcome, bank and period; a tap opens the linked transaction, or restores an ignored one (`DECISIONI.md` entry 45).
+**Downloaded movements.** In Banks, «See downloaded movements» lists every movement received from the banks with date, amount, payee, account, bank and outcome (matched to a hand-entered expense, to a recurring one, new transaction with category, to match, ignored). Filters by outcome, bank and period; a tap opens the linked transaction, or restores an ignored one (`DECISIONS.md` entry 45).
 
 Check of 30 November on the public list `https://enablebanking.com/api/aspsps?country=IT` (391 entries; it also includes Banco BPM, Banca Sella and illimity).
 
