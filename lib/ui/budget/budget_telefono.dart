@@ -71,8 +71,8 @@ class _BudgetTelefonoState extends State<_BudgetTelefono>
     final l = context.l;
     if (v.obiettivo != null) return testoObiettivo(l, v, mese);
     return l.budgetSpesoDi(
-      formattaImporto(v.speso),
-      formattaImporto(v.assegnato),
+      formattaImporto(v.speso, conValuta: Lingua.inglese),
+      formattaImporto(v.assegnato, conValuta: Lingua.inglese),
     );
   }
 
@@ -174,18 +174,25 @@ class _BudgetTelefonoState extends State<_BudgetTelefono>
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
               child: Row(
                 children: [
-                  Flexible(
-                    child: Text(
-                      g.nome,
-                      style: stile(dimensione: 17, peso: 700),
+                  // Expanded, senza Spacer: al nome va tutto lo spazio libero,
+                  // non la metà, e non si spezza a metà parola.
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            g.nome,
+                            style: stile(dimensione: 17, peso: 700),
+                          ),
+                        ),
+                        MenuStorico(
+                          categorie: categorie,
+                          ambito: context.l.ambitoGruppo(g.nome),
+                        ),
+                        MenuGruppo(gruppo: g),
+                      ],
                     ),
                   ),
-                  MenuStorico(
-                    categorie: categorie,
-                    ambito: context.l.ambitoGruppo(g.nome),
-                  ),
-                  MenuGruppo(gruppo: g),
-                  const Spacer(),
                   _quotaGruppo(categorie, dati, r, 11),
                   MenuAssegnato(
                     key: ValueKey('assegnato-${g.id}'),

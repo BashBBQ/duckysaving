@@ -1,4 +1,5 @@
 import 'package:drift/native.dart';
+import 'package:duckysaving/l10n/contesto.dart';
 import 'package:duckysaving/banche/portachiavi.dart';
 import 'package:duckysaving/dati/database.dart';
 import 'package:duckysaving/ui/banche/schermata_banche.dart';
@@ -49,7 +50,7 @@ void main() {
             stato: stato,
             child: const MaterialApp(
               locale: Locale('it'),
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              localizationsDelegates: delegatiLocalizzazione,
               supportedLocales: AppLocalizations.supportedLocales,
               home: Scaffold(body: SchermataBudget()),
             ),

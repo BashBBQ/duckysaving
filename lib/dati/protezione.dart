@@ -440,14 +440,15 @@ class CartellaCifrata implements CartellaSinc {
     if (letto != null && letto.cifrato == testo) return letto.chiaro;
     final out = StringBuffer();
     var completo = true;
-    // Una riga che non si decifra (di solito scritta a metà) ferma la
-    // lettura, come una riga di JSON incompleta.
+    // Una riga che non si decifra si salta: quella scritta a metà si rilegge
+    // al giro dopo (il file non va in cache), una rovinata non deve
+    // nascondere le successive.
     for (final r in const LineSplitter().convert(testo)) {
       if (r.trim().isEmpty) continue;
       final chiaro = await cifrario.decifra(r, _contesto(budget, nome));
       if (chiaro == null) {
         completo = false;
-        break;
+        continue;
       }
       out.writeln(chiaro);
     }

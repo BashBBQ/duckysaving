@@ -89,7 +89,7 @@ Future<void> mostraNuovoConto(BuildContext context) {
   final l = AppLocalizations.of(context);
   final db = StatoApp.leggi(context).db;
   final nome = TextEditingController();
-  final saldo = TextEditingController(text: '0,00');
+  final saldo = TextEditingController(text: formattaImporto(0));
   var tipo = TipoConto.corrente;
   var fuoriBudget = false;
   var data = DateTime.now();

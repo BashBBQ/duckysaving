@@ -1,3 +1,4 @@
+import 'package:duckysaving/l10n/contesto.dart';
 import 'package:duckysaving/ui/report/grafici_report.dart';
 import 'package:duckysaving/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,7 +15,7 @@ void main() {
       await tester.pumpWidget(
         const MaterialApp(
           locale: Locale('it'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: delegatiLocalizzazione,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: PulsanteFlussoPienoSchermo(

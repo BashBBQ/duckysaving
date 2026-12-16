@@ -26,7 +26,7 @@ Personal zero-based budgeting app (the envelope method): every euro you have get
 
 ## Status
 
-Current version: **0.1.25**, for Windows, Linux and Android.
+Current version: **0.1.26**, for Windows, Linux and Android.
 
 The Flutter project contains the core (amounts in cents, local database, budget logic) and the Budget, Transactions, Reports, Recurring and Import (from YNAB 4 and from spreadsheets) screens, with automated tests. Dropbox sync and the bank connection (desktop) work.
 

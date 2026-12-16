@@ -1,4 +1,5 @@
 import 'package:drift/native.dart';
+import 'package:duckysaving/l10n/contesto.dart';
 import 'package:duckysaving/core/mese.dart';
 import 'package:duckysaving/dati/database.dart';
 import 'package:duckysaving/ui/report/calendario_giorni.dart';
@@ -32,7 +33,7 @@ void main() {
           stato: stato,
           child: MaterialApp(
             locale: Locale('it'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: delegatiLocalizzazione,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
               body: SingleChildScrollView(

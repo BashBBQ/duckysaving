@@ -101,7 +101,10 @@ Future<_DatiRegistro?> _carica(
     );
   }
   return (
-    beneficiario: t.beneficiario ?? '',
+    // Il nome del saldo iniziale è salvato in italiano: si traduce a video.
+    beneficiario: t.saldoIniziale && t.beneficiario == 'Saldo iniziale'
+        ? l.saldoIniziale
+        : t.beneficiario ?? '',
     categoria:
         r.categoria ??
         (t.importo == 0

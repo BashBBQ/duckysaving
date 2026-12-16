@@ -765,6 +765,10 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
         await aggiungi(collegamentiBanca, collegamentiBanca.dataInizio);
         await aggiungi(collegamentiBanca, collegamentiBanca.inizioScelto);
       }
+      // Lo storico legge i collegamenti, che devono avere già tutte le colonne.
+      if (da >= 10 && da < 18) {
+        await aggiungi(collegamentiBanca, collegamentiBanca.ordine);
+      }
       if (da < 13) {
         await m.createTable(storicoBanca);
         await _ricostruisciStorico();
@@ -1935,10 +1939,23 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
     }
     for (final n in nuove) {
       if (riuso.containsKey(n)) continue;
-      riuso[n] = libere.isEmpty ? null : libere.removeAt(0);
+      // Di un trasferimento, un movimento della banca non passa a un altro
+      // conto: la riga nuova ne usa una senza id, o nasce da zero.
+      final i = libere.indexWhere(
+        (v) => vecchie.length == 1 || v.idEsterno == null,
+      );
+      riuso[n] = i < 0 ? null : libere.removeAt(i);
     }
     for (final v in libere) {
-      await (delete(transazioni)..where((x) => x.id.equals(v.id))).go();
+      if (v.idEsterno == null) {
+        await (delete(transazioni)..where((x) => x.id.equals(v.id))).go();
+      } else {
+        // Un movimento scaricato dalla banca non si cancella: non tornerebbe
+        // più. Resta una transazione normale.
+        await (update(transazioni)..where((x) => x.id.equals(v.id))).write(
+          const TransazioniCompanion(trasferimentoId: Value(null)),
+        );
+      }
     }
     for (final MapEntry(key: n, value: v) in riuso.entries) {
       if (v == null) {
@@ -2711,11 +2728,13 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
   /// inserita per ultima (invece di quella con l'importo maggiore).
   ///
   /// Con [senzaChiusi], il registro di tutti i conti salta quelli chiusi.
+  /// Con [mese] solo quelle di quel mese, o da [mese] a [finoA] compresi.
   Future<List<RigaRegistro>> registroConto(
     String? contoId, {
     bool perInserimento = false,
     bool senzaChiusi = false,
     Mese? mese,
+    Mese? finoA,
     String? categoriaId,
     bool soloDivise = false,
   }) async {
@@ -2739,9 +2758,7 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
                         ? t.data.isBiggerOrEqualValue(
                                 DateTime(mese.anno, mese.numero),
                               ) &
-                              t.data.isSmallerThanValue(
-                                DateTime(mese.anno, mese.numero + 1),
-                              )
+                              t.data.isSmallerThanValue((finoA ?? mese).fine)
                         : const Constant(true)) &
                     (categoriaId != null
                         ? t.categoriaId.equals(categoriaId) |
@@ -2992,6 +3009,17 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
     Mese fine, {
     FiltroReport filtro = const FiltroReport(),
   }) async {
+    final movimenti = await _movimentiReport(inizio, fine, filtro);
+    return _report(inizio, fine, filtro, movimenti);
+  }
+
+  /// [reportPeriodo] con i [movimenti] del periodo già letti.
+  Future<DatiReport> _report(
+    Mese inizio,
+    Mese fine,
+    FiltroReport filtro,
+    List<Transazione> movimenti,
+  ) async {
     final elenco = await categorieOrdinate();
     final elencoGruppi = await (select(
       gruppiCategorie,
@@ -3008,7 +3036,6 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
               )
               ..groupBy([assegnazioni.categoriaId]))
             .get();
-    final movimenti = await _movimentiReport(inizio, fine, filtro);
     final regole = await _regoleBudget();
     final senzaFiltri =
         filtro.conti == null &&
@@ -3069,8 +3096,8 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
       final primoMese = Mese.di(prima.toLocal());
       if (primoMese > inizio) inizio = primoMese > fine ? fine : primoMese;
     }
-    final dati = await reportPeriodo(inizio, fine, filtro: filtro);
     final movimenti = await _movimentiReport(inizio, fine, filtro);
+    final dati = await _report(inizio, fine, filtro, movimenti);
     final regole = await _regoleBudget();
     final tutti = await (select(
       transazioni,
@@ -3119,11 +3146,8 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
     final regole = await _regoleBudget();
     final righe = <String, List<RigaRegistro>>{};
     final movimenti = <({String nome, int importo})>[];
-    for (final r in await registroConto(null)) {
+    for (final r in await registroConto(null, mese: inizio, finoA: fine)) {
       final t = r.transazione;
-      if (t.data.isBefore(inizio.inizio) || !t.data.isBefore(fine.fine)) {
-        continue;
-      }
       final m = regole.movimento(t);
       if (m == null || m.trasferimento || t.saldoIniziale || t.importo == 0) {
         continue;
@@ -4188,6 +4212,8 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
         final t = await (select(
           transazioni,
         )..where((t) => t.id.equals(transazioneId))).getSingleOrNull();
+        // Sparita nel frattempo, o già di un altro movimento: resta in lista.
+        if (t == null || t.idEsterno != null) return;
         await (update(
           transazioni,
         )..where((t) => t.id.equals(transazioneId))).write(
@@ -4196,16 +4222,16 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
             riconciliata: const Value(true),
             nota: Value(
               notaConDicitura(
-                t?.nota,
+                t.nota,
                 m.causale ?? m.beneficiario,
-                beneficiario: t?.beneficiario,
+                beneficiario: t.beneficiario,
               ),
             ),
           ),
         );
         await _registraStoricoDa(
           m,
-          t?.ricorrenzaId == null
+          t.ricorrenzaId == null
               ? EsitoBanca.abbinataManuale
               : EsitoBanca.abbinataRicorrente,
           transazioneId,

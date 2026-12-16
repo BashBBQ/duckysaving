@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:duckysaving/l10n/contesto.dart';
 import 'package:duckysaving/dati/archivio_budget.dart';
 import 'package:duckysaving/dati/database.dart';
 import 'package:duckysaving/ui/password.dart';
@@ -100,7 +101,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         locale: Locale('it'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: delegatiLocalizzazione,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(
           builder: (context) => TextButton(

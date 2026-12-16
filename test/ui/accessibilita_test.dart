@@ -1,3 +1,4 @@
+import 'package:duckysaving/l10n/contesto.dart';
 import 'package:duckysaving/ui/ordine_spese.dart';
 import 'package:duckysaving/ui/tema.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,7 +13,7 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(
         locale: Locale('it'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: delegatiLocalizzazione,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Column(
           children: [
@@ -35,7 +36,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         locale: Locale('it'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: delegatiLocalizzazione,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: IntestazioneOrdineSpese(

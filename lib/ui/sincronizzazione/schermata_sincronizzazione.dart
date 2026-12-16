@@ -372,6 +372,7 @@ class _NonAttivaDropboxState extends State<_NonAttivaDropbox> {
         decoration: InputDecoration(
           labelText: etichetta,
           helperText: aiuto,
+          helperMaxLines: 2,
           border: const OutlineInputBorder(),
         ),
       );
@@ -962,6 +963,7 @@ class _DialogoCartellaDropboxState extends State<DialogoCartellaDropbox> {
           controller: _campo,
           decoration: InputDecoration(
             helperText: context.l.sncCartellaBudgetCondivisi,
+            helperMaxLines: 2,
           ),
           onSubmitted: (v) => Navigator.pop(context, v),
         ),

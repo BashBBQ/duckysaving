@@ -197,6 +197,26 @@ void main() {
     });
   }
 
+  for (var versione = 10; versione <= 12; versione++) {
+    test('dalla versione $versione con un conto banca collegato', () async {
+      final file = creaVersione(versione);
+      final s = sqlite.sqlite3.open(file.path);
+      s.execute('''
+        INSERT INTO collegamenti_banca
+          (id, conto_id, banca, descrizione, scadenza_consenso)
+          VALUES ('h1', 'c1', 'ING', 'Corrente', '$dataTesto');
+        UPDATE transazioni SET id_esterno = 'ext-1' WHERE id = 't1';
+      ''');
+      s.close();
+
+      final db = DatabaseDuckySaving(NativeDatabase(file));
+      await controllaDati(db, versione);
+      expect((await db.select(db.collegamentiBanca).getSingle()).ordine, 0);
+      expect((await db.select(db.storicoBanca).getSingle()).banca, 'ING');
+      await db.close();
+    });
+  }
+
   test('rifare la migrazione 13 non duplica lo storico', () async {
     final file = creaVersione(12);
     final s = sqlite.sqlite3.open(file.path);

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:drift/native.dart';
+import 'package:duckysaving/l10n/contesto.dart';
 import 'package:duckysaving/dati/dropbox.dart';
 import 'package:duckysaving/ui/sincronizzazione/schermata_sincronizzazione.dart';
 import 'package:duckysaving/core/importo.dart';
@@ -125,7 +126,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         locale: Locale('it'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: delegatiLocalizzazione,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(
           builder: (context) => TextButton(

@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 
 import '../core/lingua.dart';
 import 'app_localizations.dart';
@@ -34,3 +35,13 @@ class AmbitoLingua extends StatelessWidget {
 /// Provvisorio: testi di funzioni senza contesto ancora da migrare (passi
 /// 3-7 di `docs/IDEE.md`); restano in italiano finché non ricevono la lingua.
 AppLocalizations get lProvvisoria => lookupAppLocalizations(const Locale('it'));
+
+/// I delegati delle traduzioni: i nostri testi più quelli di material_ui e dei
+/// widget. Non si usa `AppLocalizations.localizationsDelegates`: il file
+/// generato dalle versioni recenti di Flutter punta ai delegati vecchi di
+/// `flutter_localizations`, che non servono i widget di material_ui.
+const List<LocalizationsDelegate<dynamic>> delegatiLocalizzazione =
+    <LocalizationsDelegate<dynamic>>[
+      AppLocalizations.delegate,
+      ...GlobalMaterialLocalizations.delegates,
+    ];

@@ -37,10 +37,11 @@ while IFS= read -r riga; do
 done < "$RADICE/tool/esclusi_pubblico.txt"
 
 # 3. Toglie dal README le righe che rimandano a file esclusi.
-if [ -f "$TMP/README.md" ]; then
-  grep -vE 'STATO\.md|CLAUDE\.md|LOG\.md|AUDIT\.md|PIANO_DATE|IDEE\.md' "$TMP/README.md" > "$TMP/README.tmp"
-  mv "$TMP/README.tmp" "$TMP/README.md"
-fi
+for LEGGIMI in "$TMP/README.md" "$TMP/README.en.md"; do
+  [ -f "$LEGGIMI" ] || continue
+  grep -vE 'STATO\.md|CLAUDE\.md|LOG\.md|AUDIT\.md|PIANO_DATE|IDEE\.md' "$LEGGIMI" > "$TMP/README.tmp"
+  mv "$TMP/README.tmp" "$LEGGIMI"
+done
 
 # 4. Controlli: se trova qualcosa, si ferma senza toccare il repository pubblico.
 PROBLEMI=0

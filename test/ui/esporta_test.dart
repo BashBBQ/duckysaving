@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:archive/archive.dart';
 
 import 'package:drift/native.dart';
+import 'package:duckysaving/l10n/contesto.dart';
 import 'package:duckysaving/core/importo.dart';
 import 'package:duckysaving/core/mese.dart';
 import 'package:duckysaving/core/report.dart';
@@ -357,7 +358,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         locale: Locale('it'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: delegatiLocalizzazione,
         supportedLocales: AppLocalizations.supportedLocales,
         home: AmbitoStato(
           stato: stato,

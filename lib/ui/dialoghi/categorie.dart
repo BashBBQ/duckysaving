@@ -502,7 +502,7 @@ Future<void> mostraEliminaGruppo(
                 DropdownMenuItem(
                   value: c.id,
                   child: Text(
-                    '${g.nome} › ${c.nome}',
+                    '${g.nome}: ${c.nome}',
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),

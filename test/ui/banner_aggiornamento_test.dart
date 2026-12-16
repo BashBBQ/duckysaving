@@ -1,3 +1,4 @@
+import 'package:duckysaving/l10n/contesto.dart';
 import 'package:duckysaving/aggiornamento/aggiornamento.dart';
 import 'package:duckysaving/ui/banner_aggiornamento.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,7 +9,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 Widget _app(ControlloAggiornamento? c, {Future<void> Function()? piuTardi}) =>
     MaterialApp(
       locale: Locale('it'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: delegatiLocalizzazione,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: BannerAggiornamento(
@@ -83,7 +84,7 @@ void main() {
     await t.pumpWidget(
       const MaterialApp(
         locale: Locale('it'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: delegatiLocalizzazione,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(body: InterruttoreAggiornamenti()),
       ),
@@ -106,7 +107,7 @@ void main() {
     await t.pumpWidget(
       const MaterialApp(
         locale: Locale('it'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: delegatiLocalizzazione,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(body: VersioneApp()),
       ),

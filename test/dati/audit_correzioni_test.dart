@@ -173,7 +173,7 @@ void main() {
       chiave: chiave,
       protezione: p,
     );
-    expect(await cartella.leggi('b', 'x.jsonl'), 'uno\n');
+    expect(await cartella.leggi('b', 'x.jsonl'), 'uno\ndue\n');
 
     cifrario.rifiutaRotta = false;
 

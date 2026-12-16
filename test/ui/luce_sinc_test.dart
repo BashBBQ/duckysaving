@@ -2,6 +2,7 @@
 import 'dart:io';
 
 import 'package:drift/native.dart';
+import 'package:duckysaving/l10n/contesto.dart';
 import 'package:duckysaving/dati/database.dart';
 import 'package:duckysaving/dati/sincronizzazione.dart';
 import 'package:duckysaving/ui/sincronizzazione/luce_sinc.dart';
@@ -37,7 +38,7 @@ void main() {
         stato: stato,
         child: MaterialApp(
           locale: Locale('it'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: delegatiLocalizzazione,
           supportedLocales: AppLocalizations.supportedLocales,
           theme: temaDuckySaving(),
           home: const Scaffold(body: LuceSincronizzazione()),

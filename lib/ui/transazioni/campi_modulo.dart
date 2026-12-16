@@ -47,7 +47,7 @@ extension _CampiModulo on _ModuloTransazioneState {
           style: stile(dimensione: 48, peso: 700, titolo: true, cifre: true),
           decoration: InputDecoration(
             labelText: context.l.importoInEuro,
-            hintText: '0,00',
+            hintText: formattaImporto(0),
             helperText: context.l.vuotoPerPromemoria,
             filled: false,
             border: InputBorder.none,
@@ -136,7 +136,7 @@ extension _CampiModulo on _ModuloTransazioneState {
                 for (final s in dati.conti)
                   DropdownMenuItem(
                     value: s.conto.id,
-                    child: Text(s.conto.nome),
+                    child: Text(s.conto.nome, overflow: TextOverflow.ellipsis),
                   ),
               ],
               onChanged: (v) => _aggiorna(() => _contoId = v),

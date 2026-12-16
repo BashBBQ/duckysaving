@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:duckysaving/l10n/contesto.dart';
 import 'package:duckysaving/dati/sincronizzazione.dart';
 import 'package:duckysaving/ui/sincronizzazione/ricerca_budget.dart';
 import 'package:duckysaving/l10n/app_localizations.dart';
@@ -15,7 +16,7 @@ Future<Future<List<BudgetCondiviso>?>> _apri(
   await tester.pumpWidget(
     MaterialApp(
       locale: Locale('it'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: delegatiLocalizzazione,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Builder(
         builder: (c) {

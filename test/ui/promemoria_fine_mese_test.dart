@@ -2,6 +2,7 @@
 import 'dart:io';
 
 import 'package:drift/native.dart';
+import 'package:duckysaving/l10n/contesto.dart';
 import 'package:duckysaving/core/budget.dart';
 import 'package:duckysaving/core/mese.dart';
 import 'package:duckysaving/dati/archivio_budget.dart';
@@ -76,7 +77,7 @@ void main() {
         stato: stato,
         child: MaterialApp(
           locale: Locale('it'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: delegatiLocalizzazione,
           supportedLocales: AppLocalizations.supportedLocales,
           theme: temaDuckySaving(),
           home: Scaffold(

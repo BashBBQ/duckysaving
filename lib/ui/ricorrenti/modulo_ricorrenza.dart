@@ -250,8 +250,9 @@ class _ModuloRicorrenzaState extends State<ModuloRicorrenza> {
     final trasferimento = _tipo == TipoMovimento.trasferimento;
     if (_versoContoId == _contoId) _versoContoId = null;
     // Se la categoria è stata nascosta nel frattempo, va scelta di nuovo.
-    final categorie = [for (final (_, c) in dati.categorie) c];
-    if (_categoriaId != null && !categorie.any((c) => c.id == _categoriaId)) {
+    final categorie = dati.categorie;
+    if (_categoriaId != null &&
+        !categorie.any((r) => r.$2.id == _categoriaId)) {
       _categoriaId = null;
     }
 
@@ -291,7 +292,7 @@ class _ModuloRicorrenzaState extends State<ModuloRicorrenza> {
           style: stile(dimensione: 40, peso: 700, titolo: true, cifre: true),
           decoration: InputDecoration(
             labelText: context.l.importoInEuro,
-            hintText: '0,00',
+            hintText: formattaImporto(0),
             filled: false,
             border: InputBorder.none,
             enabledBorder: InputBorder.none,
@@ -335,8 +336,11 @@ class _ModuloRicorrenzaState extends State<ModuloRicorrenza> {
           decoration: InputDecoration(labelText: context.l.categoria),
           items: [
             if (_tipo == TipoMovimento.entrata) ...vociDaAssegnare(context.l),
-            for (final c in categorie)
-              DropdownMenuItem(value: c.id, child: Text(c.nome)),
+            for (final (g, c) in categorie)
+              DropdownMenuItem(
+                value: c.id,
+                child: Text('${g.nome}: ${c.nome}'),
+              ),
           ],
           validator: (v) => _tipo == TipoMovimento.uscita && v == null
               ? context.l.sceltaCategoria

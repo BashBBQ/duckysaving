@@ -2,6 +2,7 @@
 // conti collegati con l'avviso di scadenza, da categorizzare e regole.
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
+import 'package:duckysaving/l10n/contesto.dart';
 import 'package:duckysaving/banche/portachiavi.dart';
 import 'package:duckysaving/core/movimenti_banca.dart';
 import 'package:duckysaving/dati/database.dart';
@@ -81,7 +82,7 @@ void main() {
         stato: StatoApp(db),
         child: const MaterialApp(
           locale: Locale('it'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: delegatiLocalizzazione,
           supportedLocales: AppLocalizations.supportedLocales,
           home: SchermataBanche(),
         ),
@@ -177,7 +178,7 @@ void main() {
         stato: StatoApp(db),
         child: const MaterialApp(
           locale: Locale('it'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: delegatiLocalizzazione,
           supportedLocales: AppLocalizations.supportedLocales,
           home: SchermataBanche(),
         ),
@@ -288,7 +289,7 @@ void main() {
         stato: StatoApp(db),
         child: const MaterialApp(
           locale: Locale('it'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: delegatiLocalizzazione,
           supportedLocales: AppLocalizations.supportedLocales,
           home: SchermataBanche(),
         ),
@@ -360,7 +361,7 @@ void main() {
         stato: StatoApp(db),
         child: const MaterialApp(
           locale: Locale('it'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: delegatiLocalizzazione,
           supportedLocales: AppLocalizations.supportedLocales,
           home: SchermataBanche(),
         ),
@@ -421,7 +422,7 @@ void main() {
         stato: StatoApp(db),
         child: const MaterialApp(
           locale: Locale('it'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: delegatiLocalizzazione,
           supportedLocales: AppLocalizations.supportedLocales,
           home: SchermataBanche(),
         ),
@@ -476,7 +477,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         locale: Locale('it'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: delegatiLocalizzazione,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(
           builder: (context) => TextButton(
@@ -514,7 +515,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         locale: Locale('it'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: delegatiLocalizzazione,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(
           builder: (context) => TextButton(
@@ -568,7 +569,7 @@ void mainOrdineConti() {
         stato: StatoApp(db),
         child: const MaterialApp(
           locale: Locale('it'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: delegatiLocalizzazione,
           supportedLocales: AppLocalizations.supportedLocales,
           home: SchermataBanche(),
         ),

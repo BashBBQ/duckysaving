@@ -694,6 +694,29 @@ void main() {
     expect(b.voci.any((v) => v.nome == 'Stipendio'), isFalse);
   });
 
+  test('spesa per beneficiario: contano i giorni del periodo, estremi '
+      'compresi', () async {
+    final conto = await db.creaConto('Estremi', TipoConto.corrente);
+    for (final (data, importo) in [
+      (DateTime(2027, 2, 28, 23, 59), -1),
+      (DateTime(2027, 3, 1), -10),
+      (DateTime(2027, 4, 30, 23, 59), -100),
+      (DateTime(2027, 5, 1), -1000),
+    ]) {
+      await db.aggiungiTransazione(
+        contoId: conto,
+        data: data,
+        importo: importo,
+        beneficiario: 'Estremo',
+      );
+    }
+    final b = await db.beneficiariPeriodo(
+      const Mese(2027, 3),
+      const Mese(2027, 4),
+    );
+    expect(b.totale, 110);
+  });
+
   test('report di ottobre e novembre insieme', () async {
     final r = (await db.reportPeriodo(
       meseEsempio.precedente,
@@ -1373,6 +1396,20 @@ void main() {
     );
     expect(beneficiari.voci.first.nome, 'Supermercato');
     expect(formattaImporto(beneficiari.totale), '312,40');
+
+    // L'andamento, con lo stesso filtro, conta le stesse uscite del report.
+    final andamento = await db.andamentoMesi(
+      meseEsempio,
+      meseEsempio,
+      filtro: FiltroReport(conti: {carta}),
+    );
+    final report = await db.reportPeriodo(
+      meseEsempio,
+      meseEsempio,
+      filtro: FiltroReport(conti: {carta}),
+    );
+    expect(andamento.tabella.uscite.valori, [report.report.uscite]);
+    expect(report.report.uscite, isPositive);
 
     final calendario = await db.calendarioDelMese(
       meseEsempio,

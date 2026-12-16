@@ -446,7 +446,7 @@ class _DuckySavingAppState extends State<DuckySavingApp>
           locale: locale,
           localeResolutionCallback: risolvi,
           supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: delegatiLocalizzazione,
           builder: (context, child) => AmbitoLingua(child: child!),
           // Senza conti si propone il primo avvio; il primo conto creato porta
           // automaticamente alle schermate normali.

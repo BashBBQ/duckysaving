@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart' hide isNull, isNotNull, Column;
 import 'package:drift/native.dart';
+import 'package:duckysaving/l10n/contesto.dart';
 import 'package:duckysaving/core/budget.dart';
 import 'package:duckysaving/core/filtro_report.dart';
 import 'package:duckysaving/core/mese.dart';
@@ -72,7 +73,7 @@ void main() {
         stato: StatoApp(db),
         child: MaterialApp(
           locale: Locale('it'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: delegatiLocalizzazione,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(body: w),
         ),

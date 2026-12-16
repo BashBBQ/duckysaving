@@ -4,10 +4,10 @@ part of '../dialoghi.dart';
 Future<void> mostraAssegna(
   BuildContext context,
   RiepilogoBudget riepilogo,
-  List<Categoria> categorie,
+  List<(GruppoCategorie, Categoria)> categorie,
 ) {
   final db = StatoApp.leggi(context).db;
-  var categoriaId = categorie.first.id;
+  var categoriaId = categorie.first.$2.id;
   final importo = TextEditingController(
     text: riepilogo.daAssegnare > 0
         ? formattaImporto(riepilogo.daAssegnare)
@@ -31,10 +31,17 @@ Future<void> mostraAssegna(
         _spazio,
         DropdownButtonFormField<String>(
           initialValue: categoriaId,
+          isExpanded: true,
           decoration: InputDecoration(labelText: l.categoria),
           items: [
-            for (final c in categorie)
-              DropdownMenuItem(value: c.id, child: Text(c.nome)),
+            for (final (g, c) in categorie)
+              DropdownMenuItem(
+                value: c.id,
+                child: Text(
+                  '${g.nome}: ${c.nome}',
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
           ],
           onChanged: (v) => categoriaId = v!,
         ),

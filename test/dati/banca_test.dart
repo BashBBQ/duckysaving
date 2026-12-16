@@ -232,6 +232,18 @@ void main() {
     expect(di2.saltate, 2);
     expect(await db.daAbbinare(), hasLength(1));
 
+    // Una transazione già della banca o sparita: il movimento resta in lista.
+    final d2 = await (db.select(
+      db.transazioni,
+    )..where((t) => t.idEsterno.equals('d2'))).getSingle();
+    await db.abbinaMovimento(lista.single.movimento.id, d2.id);
+    await db.abbinaMovimento(lista.single.movimento.id, 'sparita');
+    expect(await db.daAbbinare(), hasLength(1));
+    expect(
+      (await db.select(db.transazioni).get()).map((t) => t.idEsterno),
+      contains('d2'),
+    );
+
     await db.abbinaMovimento(lista.single.movimento.id, a);
     expect(await db.daAbbinare(), isEmpty);
     final pizza = await (db.select(
@@ -668,6 +680,89 @@ void main() {
     expect([for (final t in await db.daCategorizzare()) t.importo], [-1500]);
     // Una seconda volta non cambia nulla.
     expect(await db.unisciTrasferimentiBanca(a.idNuove), 0);
+  });
+
+  test('trasferimento trasformato in spesa: l\'altra metà della banca '
+      'resta', () async {
+    final webank = await db.creaConto('Webank', TipoConto.corrente);
+    for (final (uid, c) in [('h-ing', conto), ('h-wb', webank)]) {
+      await db.salvaCollegamentoBanca(
+        uid: uid,
+        contoId: c,
+        banca: uid,
+        descrizione: uid,
+        scadenzaConsenso: DateTime(2027, 5, 1),
+      );
+    }
+    final a = await db.importaMovimentiBanca(conto, [
+      mov('i1', DateTime(2026, 11, 10), -30000, 'Mario Rossi'),
+    ], uid: 'h-ing');
+    final b = await db.importaMovimentiBanca(webank, [
+      mov('w1', DateTime(2026, 11, 11), 30000, 'Mario Rossi'),
+    ], uid: 'h-wb');
+    await db.unisciTrasferimentiBanca([...a.idNuove, ...b.idNuove]);
+
+    await db.modificaTransazione(
+      a.idNuove.single,
+      tipo: TipoMovimento.uscita,
+      importo: 30000,
+      contoId: conto,
+      categoriaId: bar,
+      data: DateTime(2026, 11, 10),
+    );
+
+    final righe = {
+      for (final t in await db.select(db.transazioni).get()) t.idEsterno: t,
+    };
+    expect(righe.keys, unorderedEquals(['i1', 'w1']));
+    expect(righe['i1']!.categoriaId, bar);
+    expect(righe['i1']!.trasferimentoId, isNull);
+    final altra = righe['w1']!;
+    expect((altra.contoId, altra.importo), (webank, 30000));
+    expect(altra.trasferimentoId, isNull);
+    expect(altra.categoriaId, isNull);
+    expect(altra.riconciliata, isTrue);
+  });
+
+  test('cambiando conto a un trasferimento, il movimento della banca resta '
+      'sul suo', () async {
+    final webank = await db.creaConto('Webank', TipoConto.corrente);
+    final cassa = await db.creaConto('Cassa', TipoConto.contanti);
+    for (final (uid, c) in [('h-ing', conto), ('h-wb', webank)]) {
+      await db.salvaCollegamentoBanca(
+        uid: uid,
+        contoId: c,
+        banca: uid,
+        descrizione: uid,
+        scadenzaConsenso: DateTime(2027, 5, 1),
+      );
+    }
+    final a = await db.importaMovimentiBanca(conto, [
+      mov('i1', DateTime(2026, 11, 10), -30000, 'Mario Rossi'),
+    ], uid: 'h-ing');
+    final b = await db.importaMovimentiBanca(webank, [
+      mov('w1', DateTime(2026, 11, 11), 30000, 'Mario Rossi'),
+    ], uid: 'h-wb');
+    await db.unisciTrasferimentiBanca([...a.idNuove, ...b.idNuove]);
+
+    await db.modificaTransazione(
+      a.idNuove.single,
+      tipo: TipoMovimento.trasferimento,
+      importo: 30000,
+      contoId: conto,
+      versoContoId: cassa,
+      data: DateTime(2026, 11, 10),
+    );
+
+    final righe = await db.select(db.transazioni).get();
+    final banca = righe.singleWhere((t) => t.idEsterno == 'w1');
+    expect((banca.contoId, banca.importo), (webank, 30000));
+    expect(banca.trasferimentoId, isNull);
+    final uscita = righe.singleWhere((t) => t.idEsterno == 'i1');
+    final entrata = righe.singleWhere((t) => t.contoId == cassa);
+    expect((entrata.importo, entrata.idEsterno), (30000, null));
+    expect(entrata.trasferimentoId, uscita.trasferimentoId);
+    expect(uscita.trasferimentoId, isNotNull);
   });
 
   test(

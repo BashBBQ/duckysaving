@@ -486,7 +486,7 @@ class _SbloccoAvvioState extends State<SbloccoAvvio> {
         locale: locale,
         localeResolutionCallback: risolvi,
         supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: delegatiLocalizzazione,
         builder: (context, child) => AmbitoLingua(child: child!),
         home: Builder(
           builder: (context) => Scaffold(

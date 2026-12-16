@@ -70,7 +70,7 @@ extension _EditorParti on _ModuloTransazioneState {
                   style: stile(cifre: true, peso: 600),
                   decoration: InputDecoration(
                     labelText: context.l.importoParte(i + 1),
-                    hintText: '0,00',
+                    hintText: formattaImporto(0),
                     prefixIcon: resto > 0 && p.importo.text.trim().isEmpty
                         ? IconButton(
                             key: Key('parte-resto-$i'),

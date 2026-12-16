@@ -435,7 +435,11 @@ class _RiquadroDaAssegnare extends StatelessWidget {
             ),
             onPressed: dati.tutte.isEmpty
                 ? null
-                : () => mostraAssegna(context, dati.riepilogo, dati.tutte),
+                : () => mostraAssegna(
+                    context,
+                    dati.riepilogo,
+                    dati.tutteConGruppo,
+                  ),
             child: Text(context.l.assegnaTitolo),
           ),
           if (dati.tutte.isNotEmpty)

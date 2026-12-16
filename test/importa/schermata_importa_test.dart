@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:drift/native.dart';
+import 'package:duckysaving/l10n/contesto.dart';
 import 'package:duckysaving/core/mese.dart';
 import 'package:duckysaving/importa/tabella.dart';
 import 'package:duckysaving/dati/database.dart';
@@ -59,7 +60,7 @@ void main() {
         stato: stato,
         child: MaterialApp(
           locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: delegatiLocalizzazione,
           supportedLocales: AppLocalizations.supportedLocales,
           theme: temaDuckySaving(),
           home: SchermataImporta(
@@ -95,7 +96,7 @@ void main() {
         stato: stato,
         child: MaterialApp(
           locale: Locale('it'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: delegatiLocalizzazione,
           supportedLocales: AppLocalizations.supportedLocales,
           theme: temaDuckySaving(),
           home: SchermataImporta(
@@ -151,7 +152,7 @@ void main() {
         stato: stato,
         child: MaterialApp(
           locale: Locale('it'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: delegatiLocalizzazione,
           supportedLocales: AppLocalizations.supportedLocales,
           home: SchermataImporta(
             scegliFile: () async => [(nome: 'spese.csv', testo: 'a,b\n1,2\n')],
@@ -187,7 +188,7 @@ void main() {
           stato: stato,
           child: MaterialApp(
             locale: Locale('it'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: delegatiLocalizzazione,
             supportedLocales: AppLocalizations.supportedLocales,
             theme: temaDuckySaving(),
             home: SchermataImporta(

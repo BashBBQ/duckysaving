@@ -63,7 +63,7 @@ class _Tabella {
       0.0,
       100.0,
       100.0,
-      44.0,
+      64.0,
     ];
     final primaColonnaImporti = conColonnaConto ? 5 : 4;
     final colonnaStato = flessi.length - 1;

@@ -9,6 +9,7 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/lingua.dart';
 import '../../core/mese.dart';
 import '../../core/report.dart';
 import '../../dati/database.dart';
@@ -458,7 +459,9 @@ class _ContenutoReport extends StatelessWidget {
     final d = soloUscite
         ? Distribuzione(entrate: completa.totale, gruppi: completa.gruppi)
         : completa;
-    final periodo = titoloPeriodo(r.inizio, r.fine).toLowerCase();
+    // In inglese i mesi restano maiuscoli.
+    final titolo = titoloPeriodo(r.inizio, r.fine);
+    final periodo = Lingua.inglese ? titolo : titolo.toLowerCase();
     final assegnato = misura == MisuraReport.assegnato;
     final dimensione = telefono ? 22.0 : 26.0;
     final conGia = d.giaDisponibili != 0;

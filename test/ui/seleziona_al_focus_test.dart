@@ -1,3 +1,4 @@
+import 'package:duckysaving/l10n/contesto.dart';
 import 'package:duckysaving/ui/barra_operatori.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:duckysaving/l10n/app_localizations.dart';
@@ -12,7 +13,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           locale: Locale('it'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: delegatiLocalizzazione,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: CampoConOperatori(

@@ -1,4 +1,5 @@
 import 'package:drift/native.dart';
+import 'package:duckysaving/l10n/contesto.dart';
 import 'package:duckysaving/dati/database.dart';
 import 'package:duckysaving/ui/stato_app.dart';
 import 'package:duckysaving/l10n/app_localizations.dart';
@@ -22,7 +23,7 @@ void main() {
         stato: stato,
         child: MaterialApp(
           locale: Locale('it'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: delegatiLocalizzazione,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Osserva<int>(
             carica: (db) async {

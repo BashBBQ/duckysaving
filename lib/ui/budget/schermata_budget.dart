@@ -5,6 +5,7 @@ import 'package:flutter/gestures.dart'
     show DragStartBehavior, PointerDeviceKind;
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/lingua.dart';
 import '../../core/budget.dart';
 import '../../core/importo.dart';
 import '../../core/mese.dart';
@@ -51,6 +52,12 @@ class DatiBudget {
   VoceBudget? voceNascosta(String categoriaId) =>
       riepilogoNascoste?.voce(categoriaId);
   final List<({GruppoCategorie gruppo, List<Categoria> categorie})> gruppi;
+
+  /// Come [tutte], con il gruppo di ciascuna categoria.
+  List<(GruppoCategorie, Categoria)> get tutteConGruppo => [
+    for (final g in gruppi)
+      for (final c in g.categorie) (g.gruppo, c),
+  ];
 
   List<Categoria> get tutte => [for (final g in gruppi) ...g.categorie];
 
@@ -167,7 +174,7 @@ String testoObiettivo(AppLocalizations l, VoceBudget voce, Mese mese) {
   final o = stato.obiettivo;
   final scadenza = o.scadenza;
   final quota = stato.quotaMensile;
-  return '${l.obiettivoDiTotale(formattaImportoBreve(voce.disponibile), formattaImportoBreve(o.importo))}'
+  return '${l.obiettivoDiTotale(formattaImportoBreve(voce.disponibile, conValuta: Lingua.inglese), formattaImportoBreve(o.importo, conValuta: Lingua.inglese))}'
       '${scadenza == null ? '' : l.obiettivoEntroData(scadenzaBreve(scadenza, mese))}'
       '${stato.raggiunto
           ? l.obiettivoRaggiuntoInline

@@ -209,23 +209,10 @@ class ArchivioBudget {
   File _fileProtezione(VoceBudget voce, [String suffisso = '']) =>
       File('${cartella.path}/${voce.file}.chiave$suffisso');
 
-  /// Vero se il file del database comincia con l'intestazione di SQLite in
-  /// chiaro, falso se è cifrato, `null` se non c'è ancora (budget nuovo).
-  bool? _databaseInChiaro(VoceBudget voce) {
-    final f = File('${cartella.path}/${voce.file}.sqlite');
-    if (!f.existsSync() || f.lengthSync() < 16) return null;
-    final r = f.openSync();
-    try {
-      return String.fromCharCodes(r.readSync(15)) == 'SQLite format 3';
-    } finally {
-      r.closeSync();
-    }
-  }
-
   /// Rimette in ordine i file della protezione dopo un'interruzione a metà
   /// di [proteggi] o [togliPassword]: conta come è davvero il database.
   void _sistemaProtezione(VoceBudget voce) {
-    final inChiaro = _databaseInChiaro(voce);
+    final inChiaro = _inChiaro(File('${cartella.path}/${voce.file}.sqlite'));
     if (inChiaro == null) return;
     final nuova = _fileProtezione(voce, '.nuova');
     final attuale = _fileProtezione(voce);
@@ -620,7 +607,8 @@ class ArchivioBudget {
     sorgente.copySync('${cartella.path}/${nuova.file}.sqlite');
     final p = protezione(voce);
     String? chiaveDb;
-    if (p != null && _databaseInChiaro(nuova) == false) {
+    if (p != null &&
+        _inChiaro(File('${cartella.path}/${nuova.file}.sqlite')) == false) {
       if (chiave == null) {
         throw StateError('Serve la password per aprire questo backup.');
       }
@@ -820,6 +808,8 @@ class ArchivioBudget {
     return prima;
   }
 
+  /// Vero se il file del database comincia con l'intestazione di SQLite in
+  /// chiaro, falso se è cifrato, `null` se non c'è ancora (budget nuovo).
   static bool? _inChiaro(File f) {
     if (!f.existsSync() || f.lengthSync() < 16) return null;
     final r = f.openSync();

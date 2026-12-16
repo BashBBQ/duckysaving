@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
+import 'package:duckysaving/l10n/contesto.dart';
 import 'package:duckysaving/core/mese.dart';
 import 'package:duckysaving/dati/database.dart';
 import 'package:duckysaving/ui/stato_app.dart';
@@ -205,7 +206,7 @@ void main() {
           stato: stato,
           child: const MaterialApp(
             locale: Locale('it'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: delegatiLocalizzazione,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(body: SchermataTransazioni()),
           ),

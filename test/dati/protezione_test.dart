@@ -335,6 +335,37 @@ void main() {
       },
     );
 
+    test('una riga rovinata non nasconde le successive; quella a metà si '
+        'rilegge', () async {
+      final (p, chiave) = await ProtezioneBudget.nuova(
+        'password-lunga',
+        memoria: 8192,
+        iterazioni: 1,
+      );
+      final cartella = CartellaCifrata(
+        locale,
+        cifrario: await Cifrario.da(chiave),
+        chiave: chiave,
+        protezione: p,
+      );
+      await cartella.scrivi('b', 'd.jsonl', 'uno\ndue\ntre\n');
+      final righe = (await locale.leggi('b', 'd.jsonl'))!.trim().split('\n');
+
+      await locale.scrivi(
+        'b',
+        'd.jsonl',
+        '${righe[0]}\nrovinata\n${righe[2]}\n',
+      );
+      expect(await cartella.leggi('b', 'd.jsonl'), 'uno\ntre\n');
+
+      // L'ultima arriva a metà dalla sincronizzazione, poi intera.
+      final meta = righe[2].substring(0, righe[2].length ~/ 2);
+      await locale.scrivi('b', 'd.jsonl', '${righe[0]}\n${righe[1]}\n$meta');
+      expect(await cartella.leggi('b', 'd.jsonl'), 'uno\ndue\n');
+      await locale.scrivi('b', 'd.jsonl', righe.map((r) => '$r\n').join());
+      expect(await cartella.leggi('b', 'd.jsonl'), 'uno\ndue\ntre\n');
+    });
+
     test('ricomincia dà al budget un id nuovo con tutte le righe', () async {
       await caricaDatiEsempio(a);
       final ra = RegistroSinc(a);

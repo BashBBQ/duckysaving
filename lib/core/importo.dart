@@ -40,8 +40,9 @@ String formattaImporto(int centesimi, {bool conValuta = false}) {
 
 /// Come [formattaImporto], ma senza i decimali quando sono zero: "6.200",
 /// "1.350,50". Serve nei testi brevi, come gli obiettivi.
-String formattaImportoBreve(int centesimi) {
-  final testo = formattaImporto(centesimi);
+String formattaImportoBreve(int centesimi, {bool conValuta = false}) {
+  // Con la valuta solo in inglese, dove il simbolo sta davanti.
+  final testo = formattaImporto(centesimi, conValuta: conValuta);
   final zeri = Lingua.inglese ? '.00' : ',00';
   return testo.endsWith(zeri) ? testo.substring(0, testo.length - 3) : testo;
 }

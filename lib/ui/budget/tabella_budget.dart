@@ -146,7 +146,7 @@ class _TabellaBudget extends StatelessWidget {
                 size: 20,
                 color: Colori.accento,
               ),
-              onPressed: () => mostraAssegna(context, r, d.tutte),
+              onPressed: () => mostraAssegna(context, r, d.tutteConGruppo),
             ),
             MenuStorico(
               categorie: d.tutte,
