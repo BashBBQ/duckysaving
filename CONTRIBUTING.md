@@ -1,5 +1,7 @@
 # Come contribuire
 
+[English version](CONTRIBUTING.en.md)
+
 Segnalazioni e proposte sono benvenute, tramite le issue del repository.
 
 Per una modifica al codice:

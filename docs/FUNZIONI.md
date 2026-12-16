@@ -1,5 +1,7 @@
 # Funzioni e schermate
 
+[English version](en/FEATURES.md)
+
 ## Il metodo
 
 DuckySaving segue il budget a base zero: il denaro presente nei conti viene assegnato alle categorie finché la voce "Da assegnare" arriva a zero. Ogni spesa riduce il disponibile della sua categoria; ciò che avanza resta nella categoria e passa al mese successivo.

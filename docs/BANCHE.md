@@ -1,5 +1,7 @@
 # Collegamento alle banche con Enable Banking
 
+[English version](en/BANKS.md)
+
 Ricerca e proposta del 30 novembre 2026; nel codice ING, Webank, N26 e HYPE su desktop (`DECISIONI.md` voci 41-43). Android non supportato; scarico automatico all'apertura non ancora fatto. Fonti: documentazione ufficiale su enablebanking.com/docs (reference API, Control Panel, quick start, linked accounts, pagina Italia dei mercati).
 
 ## Cosa dice la documentazione

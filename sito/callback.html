@@ -38,10 +38,25 @@
     <p class="errore" id="messaggio"></p>
   </div>
 
-  <p>Questa pagina legge i dati solo dall'indirizzo e non li invia né li salva da nessuna parte. Il codice vale pochi minuti e una sola volta.</p>
+  <p id="nota">Questa pagina legge i dati solo dall'indirizzo e non li invia né li salva da nessuna parte. Il codice vale pochi minuti e una sola volta.</p>
 </main>
 <script>
 (function () {
+  var en = !(navigator.language || 'it').startsWith('it');
+  function t(it, ing) { return en ? ing : it; }
+  if (en) {
+    document.documentElement.lang = 'en';
+    document.title = 'DuckySaving - Bank connection';
+    var testi = {
+      'h1': 'Bank connection',
+      '#intro': 'Copy the code below and paste it into DuckySaving to finish linking the account.',
+      'label': 'Code',
+      '#copia': 'Copy',
+      '#nota': 'This page reads the data only from the address and does not send or save it anywhere. The code is valid for a few minutes and only once.'
+    };
+    for (var s in testi) { document.querySelector(s).textContent = testi[s]; }
+    document.getElementById('stato-riga').firstChild.textContent = 'State: ';
+  }
   var q = new URLSearchParams(window.location.search);
   var code = q.get('code'), state = q.get('state'), error = q.get('error');
   if (error) {
@@ -49,14 +64,14 @@
     document.getElementById('problema').hidden = false;
     var d = q.get('error_description');
     document.getElementById('messaggio').textContent =
-      'Il collegamento non è riuscito: ' + error + (d ? ' (' + d + ')' : '') + '. Torna in DuckySaving e riprova.';
+      t('Il collegamento non è riuscito: ', 'The connection failed: ') + error + (d ? ' (' + d + ')' : '') + t('. Torna in DuckySaving e riprova.', '. Go back to DuckySaving and try again.');
     return;
   }
   if (!code) {
     document.getElementById('intro').hidden = true;
     document.getElementById('problema').hidden = false;
     document.getElementById('messaggio').textContent =
-      'Nessun codice nell\'indirizzo. Avvia il collegamento da DuckySaving.';
+      t('Nessun codice nell\'indirizzo. Avvia il collegamento da DuckySaving.', 'No code in the address. Start the connection from DuckySaving.');
     return;
   }
   var testo = code;
@@ -68,7 +83,7 @@
   }
   var btn = document.getElementById('copia');
   btn.addEventListener('click', function () {
-    var fatto = function () { btn.textContent = 'Copiato'; setTimeout(function () { btn.textContent = 'Copia'; }, 2000); };
+    var fatto = function () { btn.textContent = t('Copiato', 'Copied'); setTimeout(function () { btn.textContent = t('Copia', 'Copy'); }, 2000); };
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(testo).then(fatto, function () { seleziona(); });
     } else { seleziona(); }
@@ -76,7 +91,7 @@
   function seleziona() {
     var r = document.createRange(); r.selectNodeContents(document.getElementById('valore'));
     var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
-    try { if (document.execCommand('copy')) { btn.textContent = 'Copiato'; } } catch (e) {}
+    try { if (document.execCommand('copy')) { btn.textContent = t('Copiato', 'Copied'); } } catch (e) {}
   }
 })();
 </script>

@@ -1,5 +1,7 @@
 # Preparare i computer per compilare
 
+[English version](en/SETUP.md)
+
 Serve il Flutter SDK su entrambi i computer, più gli strumenti specifici di ciascun sistema. È tutto gratuito. Nomi dei pacchetti e versioni richieste cambiano nel tempo: in caso di dubbio vale la guida ufficiale su <https://docs.flutter.dev> e quello che dice `flutter doctor`.
 
 Ogni versione desktop si compila sul proprio sistema: quella Windows su Windows, quella Linux su Linux. La versione Android si compila da uno qualsiasi dei due.

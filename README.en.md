@@ -64,9 +64,11 @@ The [user guide](docs/en/GUIDE.md) briefly explains the zero-based method and th
 | [docs/en/GUIDE.md](docs/en/GUIDE.md) | User guide, with pictures |
 | [docs/GUIDA.md](docs/GUIDA.md) | The same guide in Italian |
 | [docs/DECISIONI.md](docs/DECISIONI.md) | Technical choices and reasons (Italian) |
-| [docs/FUNZIONI.md](docs/FUNZIONI.md) | Planned features, screens and sample data (Italian) |
-| [docs/SETUP.md](docs/SETUP.md) | What to install to build on Windows, Linux and Android (Italian) |
+| [docs/en/FEATURES.md](docs/en/FEATURES.md) | Planned features, screens and sample data |
+| [docs/en/SETUP.md](docs/en/SETUP.md) | What to install to build on Windows, Linux and Android |
+| [docs/en/BANKS.md](docs/en/BANKS.md) | Bank connection with Enable Banking |
+| [docs/en/RELEASE.md](docs/en/RELEASE.md) | How releases are published |
 
 ## License
 
-DuckySaving is free software, distributed under the [GNU GPL version 3](LICENSE) (version 3 only). Dependency licenses are listed in [docs/LICENZE_DIPENDENZE.md](docs/LICENZE_DIPENDENZE.md); the Inter and Space Grotesk fonts are under the SIL Open Font License (`assets/fonts/OFL-*.txt`). To contribute see [CONTRIBUTING.md](CONTRIBUTING.md).
+DuckySaving is free software, distributed under the [GNU GPL version 3](LICENSE) (version 3 only). Dependency licenses are listed in [docs/LICENZE_DIPENDENZE.md](docs/LICENZE_DIPENDENZE.md); the Inter and Space Grotesk fonts are under the SIL Open Font License (`assets/fonts/OFL-*.txt`). To contribute see [CONTRIBUTING.en.md](CONTRIBUTING.en.md).
