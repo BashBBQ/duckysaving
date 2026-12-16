@@ -131,7 +131,7 @@ class _SchedaGruppo extends StatelessWidget {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      const ColoredBox(color: Colori.bordo),
+                      ColoredBox(color: Colori.bordo),
                       FractionallySizedBox(
                         alignment: Alignment.centerLeft,
                         widthFactor: massimo == 0

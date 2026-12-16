@@ -28,9 +28,6 @@ import 'grafici_report.dart';
 import 'immagine_flusso.dart';
 import 'report_mensili.dart';
 
-/// Colore del testo per gli importi negativi (come la pastiglia arancione).
-const _arancioneTesto = Color(0xFF8F3A0B);
-
 /// "+703,97 €", "−120,00 €", "0,00 €".
 String _conSegno(int centesimi) =>
     centesimi > 0 ? '+${euro(centesimi)}' : euro(centesimi);
@@ -201,7 +198,7 @@ class _SchermataReportState extends State<SchermataReport> {
             showSelectedIcon: false,
             style: SegmentedButton.styleFrom(
               minimumSize: const Size(44, 44),
-              selectedBackgroundColor: const Color(0xFFDCE8FB),
+              selectedBackgroundColor: Colori.fondoSelezione,
               selectedForegroundColor: Colori.accentoScuro,
             ),
             segments: [
@@ -318,7 +315,7 @@ class _Schede extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: Colori.bordo)),
       ),
       child: Wrap(
@@ -492,7 +489,7 @@ class _ContenutoReport extends StatelessWidget {
           colore: d.resto > 0
               ? Colori.accentoScuro
               : d.resto < 0
-              ? _arancioneTesto
+              ? Colori.avviso
               : null,
           dimensione: dimensione,
         ),

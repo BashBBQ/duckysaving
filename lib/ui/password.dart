@@ -12,9 +12,8 @@ import '../dati/protezione.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/contesto.dart';
 import '../l10n/lingua_scelta.dart';
+import 'aspetto.dart';
 import 'tema.dart';
-
-const _rosso = Color(0xFFB3261E);
 
 /// Margini della finestra: su un telefono stretto lascia più spazio ai campi,
 /// e la finestra resta al centro.
@@ -356,7 +355,10 @@ class _DialogoPasswordNuovaState<T> extends State<_DialogoPasswordNuova<T>> {
             ],
             if (_errore != null) ...[
               const SizedBox(height: 12),
-              Text(_errore!, style: stile(dimensione: 13, colore: _rosso)),
+              Text(
+                _errore!,
+                style: stile(dimensione: 13, colore: Colori.errore),
+              ),
             ],
           ],
         ),
@@ -487,7 +489,8 @@ class _SbloccoAvvioState extends State<SbloccoAvvio> {
         localeResolutionCallback: risolvi,
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: delegatiLocalizzazione,
-        builder: (context, child) => AmbitoLingua(child: child!),
+        builder: (context, child) =>
+            conBarraDiStato(Colori.fondo, AmbitoLingua(child: child!)),
         home: Builder(
           builder: (context) => Scaffold(
             body: Center(
@@ -502,7 +505,7 @@ class _SbloccoAvvioState extends State<SbloccoAvvio> {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.lock_outline,
                             size: 40,
                             color: Colori.accento,

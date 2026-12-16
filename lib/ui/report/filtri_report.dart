@@ -49,9 +49,9 @@ class BarraFiltri extends StatelessWidget {
       return OutlinedButton.icon(
         style: attivo
             ? OutlinedButton.styleFrom(
-                backgroundColor: const Color(0xFFDCE8FB),
+                backgroundColor: Colori.fondoSelezione,
                 foregroundColor: Colori.accentoScuro,
-                side: const BorderSide(color: Colori.accento),
+                side: BorderSide(color: Colori.accento),
               )
             : null,
         onPressed: azione,
@@ -292,8 +292,8 @@ Future<(Set<String>?,)?> mostraSceltaFiltro(
                     ? Colori.accento
                     : Colors.transparent,
               ),
-              checkColor: const WidgetStatePropertyAll(Colori.bianco),
-              side: const BorderSide(color: Colori.bordoCampo, width: 2),
+              checkColor: WidgetStatePropertyAll(Colori.suAccento),
+              side: BorderSide(color: Colori.bordoCampo, width: 2),
             ),
           ),
           child: dialogo,

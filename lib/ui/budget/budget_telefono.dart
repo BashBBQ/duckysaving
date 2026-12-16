@@ -109,7 +109,7 @@ class _BudgetTelefonoState extends State<_BudgetTelefono>
             Container(
               constraints: const BoxConstraints(minHeight: 52),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 border: Border(top: BorderSide(color: Colori.bordoLeggero)),
               ),
               child: Row(
@@ -159,6 +159,10 @@ class _BudgetTelefonoState extends State<_BudgetTelefono>
   Widget build(BuildContext context) {
     final r = dati.riepilogo;
     final elementi = _elementi(dati);
+    final carte = Colori.disposizione == Disposizione.carte;
+    final tessere = Colori.disposizione == Disposizione.icone;
+    int indiceGruppo(String id) =>
+        dati.gruppi.indexWhere((g) => g.gruppo.id == id);
 
     Widget elemento(int indice) {
       final e = elementi[indice];
@@ -170,7 +174,21 @@ class _BudgetTelefonoState extends State<_BudgetTelefono>
             key: chiave,
             index: indice,
             child: Container(
-              color: Colori.fondoGruppoTelefono,
+              margin: carte
+                  ? const EdgeInsets.fromLTRB(10, 12, 10, 0)
+                  : EdgeInsets.zero,
+              decoration: BoxDecoration(
+                // A riquadri il titolo del gruppo sta sul fondo.
+                color: tessere ? null : Colori.fondoGruppoTelefono,
+                borderRadius: carte
+                    ? BorderRadius.vertical(
+                        top: Radius.circular(Colori.raggioCarta),
+                        bottom: categorie.isEmpty
+                            ? Radius.circular(Colori.raggioCarta)
+                            : Radius.zero,
+                      )
+                    : null,
+              ),
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
               child: Row(
                 children: [
@@ -179,6 +197,7 @@ class _BudgetTelefonoState extends State<_BudgetTelefono>
                   Expanded(
                     child: Row(
                       children: [
+                        if (!_classica) _Segno(indiceGruppo(g.id)),
                         Flexible(
                           child: Text(
                             g.nome,
@@ -216,76 +235,108 @@ class _BudgetTelefonoState extends State<_BudgetTelefono>
           );
         case _ElementoCategoria(categoria: final c):
           final v = r.voce(c.id)!;
+          final ultima =
+              indice == elementi.length - 1 ||
+              elementi[indice + 1] is _ElementoGruppo;
+          final angoli = tessere
+              ? BorderRadius.circular(Colori.raggioCarta)
+              : carte && ultima
+              ? BorderRadius.vertical(
+                  bottom: Radius.circular(Colori.raggioCarta),
+                )
+              : BorderRadius.zero;
           // Sul telefono si trascina dopo una pressione lunga.
           return ReorderableDelayedDragStartListener(
             key: chiave,
             index: indice,
-            child: Material(
-              color: Colori.bianco,
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 52),
-                decoration: const BoxDecoration(
-                  border: Border(top: BorderSide(color: Colori.bordoLeggero)),
-                ),
-                child: Row(
-                  children: [
-                    // Il nome mostra le spese del mese che formano lo speso.
-                    Expanded(
-                      child: InkWell(
-                        onTap: () => mostraSpeseCategoria(context, c, r.mese),
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 6, 12, 6),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(c.nome, style: stile(dimensione: 15)),
-                              Text(
-                                _dettaglio(context, v, r.mese),
-                                style: v.obiettivo == null
-                                    ? stileSpeso(
-                                        v,
-                                        stile(
+            child: Padding(
+              padding: tessere
+                  ? const EdgeInsets.fromLTRB(12, 0, 12, 8)
+                  : carte
+                  ? const EdgeInsets.symmetric(horizontal: 10)
+                  : EdgeInsets.zero,
+              child: Material(
+                color: Colori.superficie,
+                borderRadius: angoli,
+                clipBehavior: _classica ? Clip.none : Clip.antiAlias,
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 52),
+                  decoration: tessere
+                      ? null
+                      : BoxDecoration(
+                          border: Border(
+                            top: BorderSide(color: Colori.bordoLeggero),
+                          ),
+                        ),
+                  child: Row(
+                    children: [
+                      // Il nome mostra le spese del mese che formano lo speso.
+                      Expanded(
+                        child: InkWell(
+                          onTap: () => mostraSpeseCategoria(context, c, r.mese),
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 6, 12, 6),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(c.nome, style: stile(dimensione: 15)),
+                                Text(
+                                  _dettaglio(context, v, r.mese),
+                                  style: v.obiettivo == null
+                                      ? stileSpeso(
+                                          v,
+                                          stile(
+                                            dimensione: 12,
+                                            colore: Colori.testoTenue,
+                                          ),
+                                        )
+                                      : stile(
                                           dimensione: 12,
                                           colore: Colori.testoTenue,
                                         ),
-                                      )
-                                    : stile(
-                                        dimensione: 12,
-                                        colore: Colori.testoTenue,
-                                      ),
-                              ),
-                            ],
+                                ),
+                                if (!_classica) ...[
+                                  const SizedBox(height: 6),
+                                  _Barra(v, indiceGruppo(c.gruppoId)),
+                                ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    // La parte con il disponibile apre la modifica.
-                    // Con una pressione lunga, il menu dell'assegnato.
-                    InkWell(
-                      onTap: () => mostraAzioniCategoria(context, c, v),
-                      child: MenuAssegnato(
-                        key: ValueKey('assegnato-${c.id}'),
-                        categorie: [c],
-                        riepilogo: r,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(minHeight: 52),
-                          child: Center(
-                            widthFactor: 1,
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(12, 6, 16, 6),
-                              child: DisponibileConFreccia(
-                                categoria: c,
-                                child: PastigliaImporto(
-                                  testo: euro(v.disponibile),
-                                  centesimi: v.disponibile,
+                      // La parte con il disponibile apre la modifica.
+                      // Con una pressione lunga, il menu dell'assegnato.
+                      InkWell(
+                        onTap: () => mostraAzioniCategoria(context, c, v),
+                        child: MenuAssegnato(
+                          key: ValueKey('assegnato-${c.id}'),
+                          categorie: [c],
+                          riepilogo: r,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 52),
+                            child: Center(
+                              widthFactor: 1,
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  12,
+                                  6,
+                                  16,
+                                  6,
+                                ),
+                                child: DisponibileConFreccia(
+                                  categoria: c,
+                                  child: PastigliaImporto(
+                                    testo: euro(v.disponibile),
+                                    centesimi: v.disponibile,
+                                  ),
                                 ),
                               ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -294,7 +345,7 @@ class _BudgetTelefonoState extends State<_BudgetTelefono>
     }
 
     final intestazione = Container(
-      color: Colori.barra,
+      color: _classica ? Colori.barra : Colori.fondo,
       padding: EdgeInsets.fromLTRB(
         16,
         MediaQuery.paddingOf(context).top + 16,
@@ -311,11 +362,11 @@ class _BudgetTelefonoState extends State<_BudgetTelefono>
               Expanded(
                 child: SelettoreMese(
                   mese: r.mese,
-                  chiaro: true,
+                  chiaro: _classica,
                   dimensione: 20,
                 ),
               ),
-              const PulsanteAggiornaBanche(chiaro: true),
+              PulsanteAggiornaBanche(chiaro: _classica),
             ],
           ),
           const SizedBox(height: 12),
@@ -415,7 +466,7 @@ class DisponibileConFreccia extends StatelessWidget {
         children: [
           Tooltip(
             message: context.l.sforamentoPassaTooltip,
-            child: const Icon(
+            child: Icon(
               Icons.redo,
               key: Key('freccia-sforamento-disponibile'),
               size: 14,

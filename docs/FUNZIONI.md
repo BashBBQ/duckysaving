@@ -63,6 +63,16 @@ La barra laterale del desktop mostra le sezioni, i conti con i saldi (si trascin
 
 ## Aspetto
 
+Dalla voce **«Aspetto»**, accanto a «Lingua» (in Altro sul telefono), si sceglie tra **Classico** (predefinito), **Paperella** (chiaro e caldo), **Notte** (scuro, accento lime) e **Nebbia** (chiaro, accento verde acqua). Funzioni e dati sono gli stessi; la scelta resta sul dispositivo. Oltre a colori e angoli cambiano:
+
+1. **Paperella:** Budget a carte per gruppo, con barre; Transazioni a schede con l'iniziale del beneficiario.
+2. **Notte:** barra laterale a icone; Budget a riquadri sul desktop (con un solo mese) e a schede sul telefono; importi in etichette nelle Transazioni (schede sul telefono).
+3. **Nebbia:** barra in alto al posto di quella laterale; Budget con barre sotto il nome; Transazioni senza riquadro.
+
+ Anteprime in `immagini/aspetto_*.png`.
+
+Il Classico:
+
 - **Colori:** fondo grigio chiaro `#F5F6F8`, barra laterale blu scuro `#16202E`, un solo colore d'accento blu `#1F5FD1`; arancione per le categorie sforate.
 - **Caratteri:** Inter per il testo, Space Grotesk per titoli e importi in evidenza.
 - **Stati del disponibile:** blu se positivo, grigio se zero, arancione se negativo.

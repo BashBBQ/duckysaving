@@ -55,7 +55,7 @@ class ContoDaAssegnare extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       decoration: BoxDecoration(
         border: Border.all(color: Colori.bordo),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(Colori.raggioCarta),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -94,7 +94,7 @@ Widget _rigaSenzaCategoria(BuildContext context, RiepilogoBudget r) {
   final n = r.numeroUsciteSenzaCategoria;
   final testo = context.l.speseSenzaCategoria(n);
   final importo = _euro(r.usciteSenzaCategoria);
-  const avviso = Color(0xFF9A4A00);
+  final avviso = Colori.attenzione;
   return Semantics(
     button: true,
     excludeSemantics: true,
@@ -107,7 +107,7 @@ Widget _rigaSenzaCategoria(BuildContext context, RiepilogoBudget r) {
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(
           children: [
-            const Icon(Icons.warning_amber_rounded, size: 16, color: avviso),
+            Icon(Icons.warning_amber_rounded, size: 16, color: avviso),
             const SizedBox(width: 4),
             Expanded(
               child: Text(
@@ -124,7 +124,7 @@ Widget _rigaSenzaCategoria(BuildContext context, RiepilogoBudget r) {
                 colore: avviso,
               ),
             ),
-            const Icon(Icons.chevron_right, size: 16, color: avviso),
+            Icon(Icons.chevron_right, size: 16, color: avviso),
           ],
         ),
       ),

@@ -46,7 +46,7 @@ class AvvisoConsensi extends StatelessWidget {
             color: Colors.transparent,
             shape: RoundedRectangleBorder(
               side: BorderSide(color: Colori.errore.withValues(alpha: 0.4)),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(Colori.raggio + 2),
             ),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
@@ -55,7 +55,7 @@ class AvvisoConsensi extends StatelessWidget {
                 padding: const EdgeInsets.only(left: 14, right: 4),
                 child: Row(
                   children: [
-                    const Icon(Icons.link_off, size: 20, color: Colori.errore),
+                    Icon(Icons.link_off, size: 20, color: Colori.errore),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(

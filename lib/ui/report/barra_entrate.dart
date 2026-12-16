@@ -75,14 +75,25 @@ class BarraEntrate extends StatelessWidget {
               clipBehavior: Clip.none,
               children: [
                 SizedBox(
-                  height: 44,
-                  child: Row(
-                    children: [
-                      for (final (i, b) in blocchi.indexed) ...[
-                        if (i > 0) const SizedBox(width: 2),
-                        b,
+                  height: switch (Colori.disposizione) {
+                    Disposizione.alta => 14,
+                    Disposizione.icone => 30,
+                    _ => 44,
+                  },
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(
+                      Colori.disposizione == Disposizione.classica
+                          ? 0
+                          : Colori.raggio,
+                    ),
+                    child: Row(
+                      children: [
+                        for (final (i, b) in blocchi.indexed) ...[
+                          if (i > 0) const SizedBox(width: 2),
+                          b,
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
                 if (confine > 0 && confine < scala)

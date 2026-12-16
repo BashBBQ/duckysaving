@@ -222,12 +222,12 @@ class _SchermataFoglioState extends State<SchermataFoglio> {
   }
 
   Widget _scheda(List<Widget> figli) => Card(
-    color: Colori.bianco,
+    color: Colori.superficie,
     elevation: 0,
     margin: EdgeInsets.zero,
     shape: RoundedRectangleBorder(
-      side: const BorderSide(color: Colori.bordo),
-      borderRadius: BorderRadius.circular(12),
+      side: BorderSide(color: Colori.bordo),
+      borderRadius: BorderRadius.circular(Colori.raggioCarta),
     ),
     child: Padding(
       padding: const EdgeInsets.all(20),
@@ -456,10 +456,7 @@ class _SchermataFoglioState extends State<SchermataFoglio> {
       ],
       if (mancante != null) ...[
         const SizedBox(height: 8),
-        Text(
-          mancante(l),
-          style: stile(dimensione: 13, colore: const Color(0xFF8F3A0B)),
-        ),
+        Text(mancante(l), style: stile(dimensione: 13, colore: Colori.avviso)),
       ],
     ];
   }
@@ -530,10 +527,7 @@ class _SchermataFoglioState extends State<SchermataFoglio> {
       ],
       if (_errore != null) ...[
         const SizedBox(height: 12),
-        Text(
-          _errore!,
-          style: stile(dimensione: 13, colore: const Color(0xFF8F3A0B)),
-        ),
+        Text(_errore!, style: stile(dimensione: 13, colore: Colori.avviso)),
       ],
       const SizedBox(height: 16),
       Align(
@@ -653,7 +647,7 @@ class _SchermataFoglioState extends State<SchermataFoglio> {
     return InkWell(
       onTap: () => setState(() => m.scelta = !m.scelta),
       child: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           border: Border(bottom: BorderSide(color: Colori.bordoLeggero)),
         ),
         padding: const EdgeInsets.symmetric(vertical: 6),
@@ -683,7 +677,7 @@ class _SchermataFoglioState extends State<SchermataFoglio> {
                       style: stile(
                         dimensione: 12,
                         peso: 600,
-                        colore: const Color(0xFF8F3A0B),
+                        colore: Colori.avviso,
                       ),
                     ),
                 ],
@@ -709,7 +703,7 @@ class _SchermataFoglioState extends State<SchermataFoglio> {
         l.impVocePrima(formattaImporto(v.assegnatoPrima)),
     ];
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: Colori.bordoLeggero)),
       ),
       padding: const EdgeInsets.symmetric(vertical: 8),

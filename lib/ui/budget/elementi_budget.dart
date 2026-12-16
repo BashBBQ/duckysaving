@@ -72,7 +72,7 @@ Widget _decoraTrascinamento(
   Widget figlio,
   int indice,
   Animation<double> anim,
-) => Material(elevation: 4, color: Colori.bianco, child: figlio);
+) => Material(elevation: 4, color: Colori.superficie, child: figlio);
 
 /// Cifra "Speso" di una categoria: toccandola si vedono le transazioni che
 /// la formano. Il tocco non arriva alla riga, che cambia l'assegnato.

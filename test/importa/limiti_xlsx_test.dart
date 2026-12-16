@@ -76,4 +76,30 @@ void main() {
     ByteData.sublistView(byte).setUint32(indice + 24, 10, Endian.little);
     expect(() => leggiXlsx(byte), _errore('non è un .xlsx valido'));
   });
+
+  for (final (nome, righe) in [
+    ('riga', '<row r="1048577"><c><v>1</v></c></row>'),
+    ('colonna', '<row><c r="XFE1"><v>1</v></c></row>'),
+    // Così tante lettere da far girare il conto nei negativi.
+    ('colonna enorme', '<row><c r="${'Z' * 14}1"><v>1</v></c></row>'),
+  ]) {
+    test('$nome oltre il limite di Excel', () {
+      final byte = _zip({
+        'xl/workbook.xml': _libro,
+        'xl/worksheets/sheet1.xml':
+            '<worksheet><sheetData>$righe</sheetData></worksheet>',
+      });
+      expect(() => leggiXlsx(byte), _errore('limiti di Excel'));
+    });
+  }
+
+  test("l'ultima cella di Excel si legge", () {
+    final byte = _zip({
+      'xl/workbook.xml': _libro,
+      'xl/worksheets/sheet1.xml':
+          '<worksheet><sheetData><row r="1048576"><c r="XFD1048576"><v>1</v>'
+          '</c></row></sheetData></worksheet>',
+    });
+    expect(leggiXlsx(byte).single.cella(1048575, 16383).testo, '1');
+  });
 }

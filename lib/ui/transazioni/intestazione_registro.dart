@@ -184,7 +184,7 @@ class _Stato extends StatelessWidget {
               .segnaRiconciliata(transazione.id, valore: !ok),
       icon: Icon(
         ok ? Icons.check_circle_outline : Icons.radio_button_unchecked,
-        color: ok ? Colori.accento : const Color(0xFF7A8494),
+        color: ok ? Colori.accento : Colori.testoTenue,
         size: 20,
       ),
     );

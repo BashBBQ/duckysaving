@@ -234,7 +234,7 @@ class _Candidata extends StatelessWidget {
           color: probabile ? Colori.accento : Colori.bordo,
           width: probabile ? 1.5 : 1,
         ),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(Colori.raggio),
       ),
       child: Row(
         children: [

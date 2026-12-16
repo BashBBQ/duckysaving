@@ -262,7 +262,7 @@ Future<bool> mostraProblemaBanca(
       scrollable: true,
       title: Text(
         rinnova ? context.l.bnBancheDaRinnovare : context.l.bnProblemaBanca,
-        style: const TextStyle(color: Colori.errore),
+        style: TextStyle(color: Colori.errore),
       ),
       content: SizedBox(
         width: 480,

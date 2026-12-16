@@ -130,12 +130,9 @@ String testoEsito(AppLocalizations l, RigaStorico r) {
   ),
   EsitoBanca.nuova => (
     icona: Icons.add_circle_outline,
-    colore: const Color(0xFF1E7A4C),
+    colore: Colori.positivo,
   ),
-  EsitoBanca.daAbbinare => (
-    icona: Icons.help_outline,
-    colore: const Color(0xFF8F3A0B),
-  ),
+  EsitoBanca.daAbbinare => (icona: Icons.help_outline, colore: Colori.avviso),
   EsitoBanca.ignorato => (icona: Icons.block, colore: Colori.testoTenue),
   EsitoBanca.registrato => (
     icona: Icons.check_circle_outline,
@@ -400,7 +397,7 @@ class _RigaMovimento extends StatelessWidget {
     final nomeConto = conto == null ? '?' : nomeContoBanca(context.l, conto!);
     return InkWell(
       onTap: () => _tocca(context),
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(Colori.raggio),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
         child: Row(

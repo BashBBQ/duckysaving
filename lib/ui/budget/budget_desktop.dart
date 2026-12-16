@@ -68,7 +68,16 @@ class _BudgetDesktopState extends State<_BudgetDesktop> {
     final r = dati.riepilogo;
     final nascosteAperte = _nascosteAperte && dati.nascoste.isNotEmpty;
     final tabella = _TabellaBudget(mesi: mesi, nascosteAperte: nascosteAperte);
-    final conIntestazione = dati.gruppi.isNotEmpty;
+    // I riquadri valgono per un mese solo: con più mesi resta la tabella.
+    final griglia =
+        Colori.disposizione == Disposizione.icone &&
+        !affiancati &&
+        dati.gruppi.isNotEmpty;
+    final conRiquadri =
+        !affiancati &&
+        (Colori.disposizione == Disposizione.icone ||
+            Colori.disposizione == Disposizione.carte);
+    final conIntestazione = dati.gruppi.isNotEmpty && !griglia;
     return AutoscorrimentoTrascinamento(
       controller: _scorrimento,
       margineSuperiore: conIntestazione ? tabella.altezzaIntestazione : 0,
@@ -114,10 +123,13 @@ class _BudgetDesktopState extends State<_BudgetDesktop> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _RigaTotaliMese(
-                            riepilogo: d.riepilogo,
-                            conNomeMese: affiancati,
-                          ),
+                          if (conRiquadri)
+                            _RiquadriTotali(riepilogo: d.riepilogo)
+                          else
+                            _RigaTotaliMese(
+                              riepilogo: d.riepilogo,
+                              conNomeMese: affiancati,
+                            ),
                         ],
                       ),
                     ),
@@ -164,9 +176,23 @@ class _BudgetDesktopState extends State<_BudgetDesktop> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  conIntestazione
-                      ? _CorpoTabella(child: tabella)
-                      : Riquadro(child: tabella),
+                  if (griglia) ...[
+                    _GrigliaBudget(dati: dati),
+                    if (nascosteAperte) ...[
+                      const SizedBox(height: 12),
+                      Riquadro(
+                        child: Column(
+                          children: tabella._righeNascoste(context),
+                        ),
+                      ),
+                    ],
+                  ] else if (!conIntestazione)
+                    Riquadro(child: tabella)
+                  // A carte ogni gruppo ha già il suo riquadro.
+                  else if (Colori.disposizione == Disposizione.carte)
+                    tabella
+                  else
+                    _CorpoTabella(child: tabella),
                   const SizedBox(height: 12),
                   Wrap(
                     children: [
@@ -288,10 +314,12 @@ class _IntestazioneFissa extends SliverPersistentHeaderDelegate {
     bool overlapsContent,
   ) {
     return Material(
-      color: Colori.bianco,
-      shape: const RoundedRectangleBorder(
+      color: Colori.superficie,
+      shape: RoundedRectangleBorder(
         side: BorderSide(color: Colori.bordo),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(Colori.raggioCarta),
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       elevation: overlapsContent ? 2 : 0,
@@ -312,13 +340,15 @@ class _CorpoTabella extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const raggio = BorderRadius.vertical(bottom: Radius.circular(12));
+    final raggio = BorderRadius.vertical(
+      bottom: Radius.circular(Colori.raggioCarta),
+    );
     return Material(
-      color: Colori.bianco,
+      color: Colori.superficie,
       borderRadius: raggio,
       clipBehavior: Clip.antiAlias,
       child: DecoratedBox(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           borderRadius: raggio,
           border: Border(
             left: BorderSide(color: Colori.bordo),
@@ -356,7 +386,7 @@ class _SceltaMesi extends StatelessWidget {
             showSelectedIcon: false,
             style: SegmentedButton.styleFrom(
               minimumSize: const Size(44, 44),
-              selectedBackgroundColor: const Color(0xFFDCE8FB),
+              selectedBackgroundColor: Colori.fondoSelezione,
               selectedForegroundColor: Colori.accentoScuro,
             ),
             segments: [
@@ -386,11 +416,18 @@ class _RiquadroDaAssegnare extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final daAssegnare = dati.riepilogo.daAssegnare;
+    // Con la barra in alto niente riquadro pieno: il numero parla da sé.
+    final leggero = Colori.disposizione == Disposizione.alta;
+    final sopra = leggero
+        ? (daAssegnare < 0 ? Colori.avviso : Colori.accento)
+        : (daAssegnare < 0 ? Colori.suAccento : Colori.suPrimario);
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 12, 12, 12),
       decoration: BoxDecoration(
-        color: daAssegnare < 0 ? const Color(0xFF8F3A0B) : Colori.accento,
-        borderRadius: BorderRadius.circular(12),
+        color: leggero
+            ? null
+            : (daAssegnare < 0 ? Colori.avviso : Colori.primario),
+        borderRadius: BorderRadius.circular(Colori.raggioCarta),
       ),
       child: Row(
         mainAxisSize: esteso ? MainAxisSize.max : MainAxisSize.min,
@@ -404,11 +441,7 @@ class _RiquadroDaAssegnare extends StatelessWidget {
                   daAssegnare < 0
                       ? context.l.assegnatoInEccesso
                       : context.l.daAssegnare,
-                  style: stile(
-                    dimensione: 12,
-                    peso: 500,
-                    colore: Colori.bianco,
-                  ),
+                  style: stile(dimensione: 12, peso: 500, colore: sopra),
                 ),
                 FittedBox(
                   fit: BoxFit.scaleDown,
@@ -420,7 +453,7 @@ class _RiquadroDaAssegnare extends StatelessWidget {
                       peso: 700,
                       titolo: true,
                       cifre: true,
-                      colore: Colori.bianco,
+                      colore: sopra,
                     ),
                   ),
                 ),
@@ -430,8 +463,10 @@ class _RiquadroDaAssegnare extends StatelessWidget {
           const SizedBox(width: 12),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: Colori.bianco,
-              foregroundColor: Colori.accentoScuro,
+              backgroundColor: leggero ? Colori.primario : Colori.superficie,
+              foregroundColor: leggero
+                  ? Colori.suPrimario
+                  : Colori.accentoScuro,
             ),
             onPressed: dati.tutte.isEmpty
                 ? null
@@ -446,7 +481,7 @@ class _RiquadroDaAssegnare extends StatelessWidget {
             MenuRiempi(
               categorie: dati.tutte,
               riepilogo: dati.riepilogo,
-              colore: Colori.bianco,
+              colore: sopra,
             ),
         ],
       ),

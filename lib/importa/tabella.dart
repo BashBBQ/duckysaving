@@ -31,12 +31,15 @@ class FoglioNonValido implements Exception {
 /// [numero] è vero e [testo] contiene il numero come lo scrive il file
 /// ("45612", "-12.5", "1.2E-2"), senza passare dalla virgola mobile.
 class Cella {
-  const Cella(this.testo, {this.numero = false});
+  const Cella(this.testo, {this.numero = false, this.data1904 = false});
 
   static const vuota = Cella('');
 
   final String testo;
   final bool numero;
+
+  /// Il file conta le date dal 1904: vale solo se la cella si legge come data.
+  final bool data1904;
 
   bool get isEmpty => testo.trim().isEmpty;
 
@@ -76,10 +79,16 @@ String letteraColonna(int indice) {
   return buffer.toString().split('').reversed.join();
 }
 
+/// Righe e colonne di un foglio di Excel: oltre, il file è costruito apposta.
+const _maxRighe = 1048576;
+const _maxColonne = 16384;
+
 int _indiceColonna(String lettere) {
   var n = 0;
   for (final c in lettere.toUpperCase().codeUnits) {
     n = n * 26 + (c - 0x40);
+    // Basta sapere che è oltre: così il conto non va in overflow.
+    if (n > _maxColonne) break;
   }
   return n - 1;
 }
@@ -383,6 +392,11 @@ List<Foglio> leggiXlsx(
     }
   }
 
+  final data1904 = _elementi(
+    libro,
+    'workbookPr',
+  ).any((e) => const ['1', 'true'].contains(_attributo(e, 'date1904')));
+
   final fogli = <Foglio>[];
   var n = 0;
   for (final s in _elementi(libro, 'sheet')) {
@@ -395,18 +409,26 @@ List<Foglio> leggiXlsx(
     final percorso = collegamenti[id] ?? 'xl/worksheets/sheet$n.xml';
     final doc = xlsx.xml(percorso);
     if (doc == null) continue;
-    fogli.add(Foglio(nome, _righeFoglio(doc, condivise)));
+    fogli.add(Foglio(nome, _righeFoglio(doc, condivise, data1904)));
   }
   if (fogli.isEmpty) throw FoglioNonValido((l) => l.impErrXlsxSenzaFogli);
   return fogli;
 }
 
-List<List<Cella>> _righeFoglio(XmlDocument doc, List<String> condivise) {
+FoglioNonValido _fuoriLimite() =>
+    FoglioNonValido((l) => l.impErrXlsxFuoriLimite);
+
+List<List<Cella>> _righeFoglio(
+  XmlDocument doc,
+  List<String> condivise,
+  bool data1904,
+) {
   final righe = <List<Cella>>[];
   var prossimaRiga = 0;
   for (final r in _elementi(doc, 'row')) {
     final numero = int.tryParse(_attributo(r, 'r') ?? '');
     final indice = numero != null ? numero - 1 : prossimaRiga;
+    if (indice >= _maxRighe) throw _fuoriLimite();
     while (righe.length < indice) {
       righe.add(<Cella>[]);
     }
@@ -420,8 +442,9 @@ List<List<Cella>> _righeFoglio(XmlDocument doc, List<String> condivise) {
       final colonna = lettere == null
           ? prossimaColonna
           : _indiceColonna(lettere);
+      if (colonna >= _maxColonne) throw _fuoriLimite();
       prossimaColonna = colonna + 1;
-      final cella = _cella(c, condivise);
+      final cella = _cella(c, condivise, data1904);
       if (cella.isEmpty) continue;
       while (celle.length < colonna) {
         celle.add(Cella.vuota);
@@ -441,7 +464,7 @@ List<List<Cella>> _righeFoglio(XmlDocument doc, List<String> condivise) {
   return righe;
 }
 
-Cella _cella(XmlElement c, List<String> condivise) {
+Cella _cella(XmlElement c, List<String> condivise, bool data1904) {
   final tipo = _attributo(c, 't');
   final v = c.childElements.where((e) => e.localName == 'v').firstOrNull;
   final valore = v?.innerText ?? '';
@@ -462,7 +485,9 @@ Cella _cella(XmlElement c, List<String> condivise) {
       return Cella.vuota;
     default:
       final t = valore.trim();
-      return t.isEmpty ? Cella.vuota : Cella(t, numero: true);
+      return t.isEmpty
+          ? Cella.vuota
+          : Cella(t, numero: true, data1904: data1904);
   }
 }
 

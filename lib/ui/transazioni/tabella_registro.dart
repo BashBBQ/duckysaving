@@ -70,9 +70,9 @@ class _Tabella {
     return Container(
       constraints: BoxConstraints(minHeight: intestazione ? 40 : 48),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
-      decoration: intestazione
+      decoration: intestazione || Colori.disposizione == Disposizione.carte
           ? null
-          : const BoxDecoration(
+          : BoxDecoration(
               border: Border(top: BorderSide(color: Colori.bordoLeggero)),
             ),
       child: Row(
@@ -106,7 +106,7 @@ class _Tabella {
 
   Widget riga(BuildContext context, RigaRegistro r) {
     final cifre = stile(cifre: true);
-    return InkWell(
+    final voce = InkWell(
       onTap: _modificabile(r) ? () => _modifica(context, r) : null,
       onLongPress: () => _chiediEliminazione(context, r),
       onSecondaryTap: () => _chiediEliminazione(context, r),
@@ -114,18 +114,52 @@ class _Tabella {
         builder: (context) {
           final t = r.transazione;
           final testi = testiRiga(context.l, r);
+          Widget beneficiario = _Beneficiario(
+            testo: testi.beneficiario,
+            ricorrente: t.ricorrenzaId != null,
+            trasferimento: r.trasferimento,
+            banca: t.idEsterno != null,
+          );
+          if (Colori.disposizione == Disposizione.carte) {
+            beneficiario = Row(
+              children: [
+                _Avatar(
+                  testi.beneficiario.isEmpty
+                      ? testi.categoria
+                      : testi.beneficiario,
+                ),
+                const SizedBox(width: 10),
+                Expanded(child: beneficiario),
+              ],
+            );
+          }
+          // Nell'aspetto Notte gli importi stanno in un'etichetta.
+          Widget importo(String testo, TextStyle stile) =>
+              testo.isEmpty || Colori.disposizione != Disposizione.icone
+              ? Text(testo, style: stile)
+              : Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: t.importo > 0
+                        ? Colori.fondoPositivo
+                        : Colori.fondoGruppo,
+                    borderRadius: BorderRadius.circular(Colori.raggio),
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(testo, style: stile),
+                  ),
+                );
           return _riga([
             Text(
               dataBreve(t.data),
               style: cifre.copyWith(color: Colori.testoTenue),
             ),
             if (conColonnaConto) Text(r.conto),
-            _Beneficiario(
-              testo: testi.beneficiario,
-              ricorrente: t.ricorrenzaId != null,
-              trasferimento: r.trasferimento,
-              banca: t.idEsterno != null,
-            ),
+            beneficiario,
             r.divisa
                 ? Column(
                     mainAxisSize: MainAxisSize.min,
@@ -143,18 +177,19 @@ class _Tabella {
                     senza: eUscitaSenzaCategoria(r),
                   ),
             Text(t.nota ?? '', style: stile(colore: Colori.testoTenue)),
-            Text(
+            importo(
               t.importo < 0 ? formattaImporto(-t.importo, conValuta: true) : '',
-              style: cifre,
+              cifre,
             ),
-            Text(
+            importo(
               t.importo > 0 ? formattaImporto(t.importo, conValuta: true) : '',
-              style: stile(peso: 600, cifre: true, colore: Colori.accentoScuro),
+              stile(peso: 600, cifre: true, colore: Colori.accentoScuro),
             ),
             _Stato(transazione: t),
           ]);
         },
       ),
     );
+    return Colori.disposizione == Disposizione.carte ? _scheda(voce) : voce;
   }
 }

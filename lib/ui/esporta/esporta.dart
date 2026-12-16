@@ -71,8 +71,15 @@ Future<Uint8List> esportaInExcel(
       l.colDisponibile,
     ],
   ];
-  for (final m in tabella.mesi) {
-    final budget = await db.budgetDelMese(m);
+  final mesiBudget = await db.budgetDeiMesi(
+    tabella.mesi.first,
+    tabella.mesi.length,
+    [
+      [for (final (_, c) in categorie) c.id],
+    ],
+  );
+  for (final (i, m) in tabella.mesi.indexed) {
+    final budget = mesiBudget[i].single;
     final nome = meseBreve(m);
     righeBudget.addAll([
       for (final (g, c) in categorie)

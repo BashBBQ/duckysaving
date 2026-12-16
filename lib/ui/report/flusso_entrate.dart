@@ -196,7 +196,7 @@ class _FlussoEntrateState extends State<_Flusso> {
                         disegno.bande[evidenziata].descrizione,
                         style: stile(
                           dimensione: 13,
-                          colore: Colori.bianco,
+                          colore: Colori.superficie,
                           cifre: true,
                         ),
                       ),
@@ -285,7 +285,7 @@ class _PittoreFlusso extends CustomPainter {
           (punto & misura).inflate(2),
           const Radius.circular(3),
         ),
-        Paint()..color = Colori.bianco.withValues(alpha: 0.85),
+        Paint()..color = Colori.superficie.withValues(alpha: 0.85),
       );
       nome.paint(canvas, punto);
       // Le cifre, più piccole, poggiano sulla stessa linea di base del nome.

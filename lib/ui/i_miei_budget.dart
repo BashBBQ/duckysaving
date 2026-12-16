@@ -128,29 +128,33 @@ Future<String?> _cambiaCifratura(
   final info = await RegistroSinc(db).info();
   if (info.attiva) await stato.sincronizza();
   await stato.fermaSinc();
-  await cambia();
   String? avviso;
-  if (info.attiva) {
-    final vecchioId = await RegistroSinc(db).ricomincia();
-    try {
-      await RegistroSinc.ritira(
-        cartellaDa(info.cartella!, DropboxSalvato.richiedi),
-        vecchioId!,
-      );
-    } catch (e) {
-      avviso = l.nonRiuscitoTogliereFile('$e', '$vecchioId');
+  try {
+    await cambia();
+    if (info.attiva) {
+      final vecchioId = await RegistroSinc(db).ricomincia();
+      try {
+        await RegistroSinc.ritira(
+          cartellaDa(info.cartella!, DropboxSalvato.richiedi),
+          vecchioId!,
+        );
+      } catch (e) {
+        avviso = l.nonRiuscitoTogliereFile('$e', '$vecchioId');
+      }
     }
-  }
-  final archivio = stato.archivio;
-  final budget = stato.budget;
-  if (archivio != null && budget != null) {
-    try {
-      await archivio.backup(budget, db);
-    } catch (e) {
-      debugPrint('Backup non riuscito dopo il cambio di budget: $e');
+    final archivio = stato.archivio;
+    final budget = stato.budget;
+    if (archivio != null && budget != null) {
+      try {
+        await archivio.backup(budget, db);
+      } catch (e) {
+        debugPrint('Backup non riuscito dopo il cambio di budget: $e');
+      }
     }
+  } finally {
+    // Anche se [cambia] fallisce la sincronizzazione deve ripartire.
+    await stato.avviaSinc();
   }
-  await stato.avviaSinc();
   return avviso;
 }
 
@@ -460,9 +464,7 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
               child: Text(l.annulla),
             ),
             FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFFB3261E),
-              ),
+              style: FilledButton.styleFrom(backgroundColor: Colori.errore),
               onPressed: () => Navigator.pop(c, anche),
               child: Text(l.elimina),
             ),
@@ -563,10 +565,7 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
                       padding: const EdgeInsets.all(16),
                       child: Text(
                         _errore!,
-                        style: stile(
-                          dimensione: 13,
-                          colore: const Color(0xFFB3261E),
-                        ),
+                        style: stile(dimensione: 13, colore: Colori.errore),
                       ),
                     ),
                 ],
@@ -712,7 +711,7 @@ class BudgetApertoBarra extends StatelessWidget {
       child: Tooltip(
         message: context.l.iMieiBudget,
         child: InkWell(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(Colori.raggio),
           onTap: () => mostraIMieiBudget(context),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -726,7 +725,7 @@ class BudgetApertoBarra extends StatelessWidget {
                   ),
                 ),
                 const LuceSincronizzazione(),
-                const Icon(
+                Icon(
                   Icons.unfold_more,
                   size: 18,
                   color: Colori.barraTestoTenue,

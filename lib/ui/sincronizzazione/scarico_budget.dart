@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../tema.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/contesto.dart';
 
@@ -98,7 +99,7 @@ class _DialogoScaricoState extends State<_DialogoScarico> {
           else
             Icon(
               Icons.error_outline,
-              color: const Color(0xFFB3261E),
+              color: Colori.errore,
               semanticLabel: context.l.sncErrore,
             ),
           const SizedBox(width: 20),

@@ -248,8 +248,21 @@ class _ModuloTransazioneState extends State<ModuloTransazione> {
 
   Future<void> _salva(DatabaseDuckySaving db) async {
     if (_salvataggio || !_chiaveForm.currentState!.validate()) return;
-    final divisa = _parti != null && _tipo != TipoTransazione.trasferimento;
     setState(() => _salvataggio = true);
+    try {
+      await _scrivi(db);
+    } catch (e) {
+      // Per esempio la riga è stata cancellata dalla sincronizzazione.
+      if (!mounted) return;
+      setState(() => _salvataggio = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l.operazioneNonRiuscita('$e'))),
+      );
+    }
+  }
+
+  Future<void> _scrivi(DatabaseDuckySaving db) async {
+    final divisa = _parti != null && _tipo != TipoTransazione.trasferimento;
     // Vuoto: transazione senza importo, un promemoria.
     final importo = importoFacoltativo(_importo.text).abs();
     final nota = _nota.text.trim().isEmpty ? null : _nota.text.trim();
@@ -421,10 +434,10 @@ class _ModuloTransazioneState extends State<ModuloTransazione> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colori.barra,
-        foregroundColor: Colori.bianco,
+        foregroundColor: Colori.barraTitolo,
         automaticallyImplyLeading: false,
         leading: TextButton(
-          style: TextButton.styleFrom(foregroundColor: Colori.bianco),
+          style: TextButton.styleFrom(foregroundColor: Colori.barraTitolo),
           onPressed: () => Navigator.of(context).pop(),
           child: Text(context.l.annulla),
         ),
@@ -438,7 +451,7 @@ class _ModuloTransazioneState extends State<ModuloTransazione> {
             dimensione: 18,
             peso: 700,
             titolo: true,
-            colore: Colori.bianco,
+            colore: Colori.barraTitolo,
           ),
         ),
       ),

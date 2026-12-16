@@ -1,4 +1,5 @@
 import 'package:drift/native.dart';
+import 'package:duckysaving/ui/tema.dart';
 import 'package:duckysaving/core/budget.dart';
 import 'package:duckysaving/dati/database.dart';
 import 'package:duckysaving/dati/dati_esempio.dart';
@@ -101,8 +102,7 @@ void main() {
     );
     final attese = riepilogo!.voci.where((v) => v.spesoOltreAssegnato).length;
     expect(attese, greaterThan(0));
-    final rossi = testi(tester)
-        .where((t) => t.style?.color == const Color(0xFFC62828));
+    final rossi = testi(tester).where((t) => t.style?.color == Colori.errore);
     expect(rossi, hasLength(attese));
   });
 

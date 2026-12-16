@@ -139,7 +139,7 @@ class _RigaBeneficiario extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(Colori.raggio),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 4),
         child: Column(
@@ -192,13 +192,13 @@ class _RigaBeneficiario extends StatelessWidget {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      const ColoredBox(color: Colori.bordoLeggero),
+                      ColoredBox(color: Colori.bordoLeggero),
                       FractionallySizedBox(
                         alignment: Alignment.centerLeft,
                         widthFactor: massimo == 0
                             ? 0
                             : (voce.uscite / massimo).clamp(0.0, 1.0),
-                        child: const ColoredBox(color: Colori.accento),
+                        child: ColoredBox(color: Colori.accento),
                       ),
                     ],
                   ),
@@ -288,7 +288,7 @@ Future<void> _mostraTransazioni(
                 ),
               ),
               Container(
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   border: Border(top: BorderSide(color: Colori.bordo)),
                 ),
                 padding: const EdgeInsets.fromLTRB(24, 10, 24, 0),

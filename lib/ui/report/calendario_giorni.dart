@@ -194,16 +194,16 @@ class _Casella extends StatelessWidget {
         selected: scelto,
         excludeSemantics: true,
         child: Material(
-          color: colori?.fondo ?? Colori.bianco,
+          color: colori?.fondo ?? Colori.superficie,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(Colori.raggio),
             side: BorderSide(
               color: scelto ? Colori.accento : Colori.bordo,
               width: scelto ? 2 : 1,
             ),
           ),
           child: InkWell(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(Colori.raggio),
             onTap: onTap,
             child: Padding(
               padding: EdgeInsets.all(stretto ? 4 : 8),
@@ -299,7 +299,7 @@ class _TransazioniGiorno extends StatelessWidget {
                   : () =>
                         apriNuovaTransazione(context, esistente: r.transazione),
               child: Container(
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   border: Border(top: BorderSide(color: Colori.bordoLeggero)),
                 ),
                 padding: const EdgeInsets.symmetric(

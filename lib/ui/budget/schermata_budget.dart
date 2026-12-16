@@ -31,6 +31,7 @@ part 'budget_desktop.dart';
 part 'budget_telefono.dart';
 part 'elementi_budget.dart';
 part 'tabella_budget.dart';
+part 'varianti_budget.dart';
 
 /// Dati della schermata: il budget e le categorie divise per gruppo.
 class DatiBudget {
@@ -81,12 +82,9 @@ class DatiBudget {
 Future<DatiBudget> caricaBudget(DatabaseDuckySaving db, Mese mese) async =>
     (await caricaMesi(db, mese, 1)).single;
 
-/// Rosso dello "Speso" che supera l'assegnato del mese.
-const _rossoSpeso = Color(0xFFC62828);
-
 /// Stile dello "Speso" di una voce: in rosso se supera l'assegnato.
 TextStyle stileSpeso(VoceBudget voce, TextStyle base) =>
-    voce.spesoOltreAssegnato ? base.copyWith(color: _rossoSpeso) : base;
+    voce.spesoOltreAssegnato ? base.copyWith(color: Colori.errore) : base;
 
 /// Budget di [quanti] mesi consecutivi a partire da [primo], letti e
 /// calcolati in una sola volta.

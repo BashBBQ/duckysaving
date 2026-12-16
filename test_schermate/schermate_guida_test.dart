@@ -26,6 +26,8 @@ import 'package:duckysaving/dati/nomi_esempio.dart';
 import 'package:duckysaving/dati/dropbox.dart';
 import 'package:duckysaving/dati/sincronizzazione.dart';
 import 'package:duckysaving/main.dart';
+import 'package:duckysaving/ui/aspetto.dart';
+import 'package:duckysaving/ui/tema.dart' show Aspetto;
 import 'package:duckysaving/l10n/app_localizations.dart';
 import 'package:duckysaving/l10n/lingua_scelta.dart';
 import 'package:duckysaving/ui/banche/schermata_banche.dart' show segretiBanca;
@@ -413,4 +415,18 @@ void main() {
     await tester.tap(find.text(_l.elimina));
     await _salva(tester, 'elimina_budget');
   });
+
+  // Anteprime degli aspetti, in docs/immagini/ (la guida usa solo il Classico):
+  //   flutter test test_schermate/schermate_guida_test.dart --plain-name anteprima
+  for (final a in Aspetto.values.skip(1)) {
+    for (final (suffisso, misura) in [('', desktop), ('_telefono', telefono)]) {
+      schermata('anteprima ${a.name}$suffisso', (tester) async {
+        SceltaAspetto.provaSoloMemoria();
+        await SceltaAspetto.imposta(a);
+        addTearDown(() => SceltaAspetto.imposta(Aspetto.classico));
+        await avvia(tester, misura);
+        await _salva(tester, '../immagini/aspetto_${a.name}$suffisso');
+      });
+    }
+  }
 }

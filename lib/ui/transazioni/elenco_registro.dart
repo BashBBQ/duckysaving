@@ -18,20 +18,27 @@ class _Elenco {
           r.divisa ? context.l.divisaBreve : testi.categoria,
           if ((t.nota ?? '').isNotEmpty) t.nota!,
         ].join(' · ');
-        return Container(
-          decoration: i == 0
+        final schede =
+            Colori.disposizione == Disposizione.carte ||
+            Colori.disposizione == Disposizione.icone;
+        final beneficiario = testi.beneficiario.isEmpty
+            ? testi.categoria
+            : testi.beneficiario;
+        final voce = Container(
+          decoration: i == 0 || schede
               ? null
-              : const BoxDecoration(
+              : BoxDecoration(
                   border: Border(top: BorderSide(color: Colori.bordoLeggero)),
                 ),
           child: ListTile(
             onTap: _modificabile(r) ? () => _modifica(context, r) : null,
             onLongPress: () => _chiediEliminazione(context, r),
             contentPadding: const EdgeInsets.only(left: 16, right: 4),
+            leading: Colori.disposizione == Disposizione.carte
+                ? _Avatar(beneficiario)
+                : null,
             title: _Beneficiario(
-              testo: testi.beneficiario.isEmpty
-                  ? testi.categoria
-                  : testi.beneficiario,
+              testo: beneficiario,
               ricorrente: t.ricorrenzaId != null,
               trasferimento: r.trasferimento,
               banca: t.idEsterno != null,
@@ -64,6 +71,7 @@ class _Elenco {
             ),
           ),
         );
+        return schede ? _scheda(voce) : voce;
       },
     );
   }
@@ -80,17 +88,21 @@ class _Elenco {
             child: Text.rich(
               TextSpan(
                 children: [
-                  const WidgetSpan(
+                  WidgetSpan(
                     alignment: PlaceholderAlignment.middle,
                     child: Icon(
                       Icons.warning_amber_rounded,
                       size: 14,
-                      color: _avviso,
+                      color: Colori.attenzione,
                     ),
                   ),
                   TextSpan(
                     text: ' $sottotitolo',
-                    style: stile(dimensione: 12, peso: 600, colore: _avviso),
+                    style: stile(
+                      dimensione: 12,
+                      peso: 600,
+                      colore: Colori.attenzione,
+                    ),
                   ),
                 ],
               ),

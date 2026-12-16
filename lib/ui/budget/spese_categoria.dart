@@ -116,7 +116,7 @@ class _ElencoSpeseState extends State<_ElencoSpese> {
           ),
         ),
         Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             border: Border(top: BorderSide(color: Colori.bordo)),
           ),
           padding: const EdgeInsets.fromLTRB(24, 10, 24, 0),
@@ -177,7 +177,7 @@ class RigaSpesa extends StatelessWidget {
     ];
     final entrata = riga.importo > 0;
     final contenuto = Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(top: BorderSide(color: Colori.bordoLeggero)),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),

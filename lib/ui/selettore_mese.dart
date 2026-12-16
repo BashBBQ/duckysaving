@@ -33,18 +33,9 @@ typedef IndicatoriMesi = Future<Map<Mese, IndicatoreMese>> Function(int anno);
 
 /// Colori del semaforo: fondo e testo, con contrasto sufficiente.
 ({Color fondo, Color testo}) coloriSemaforo(Semaforo s) => switch (s) {
-  Semaforo.verde => (
-    fondo: const Color(0xFFDDF3E6),
-    testo: const Color(0xFF17653D),
-  ),
-  Semaforo.giallo => (
-    fondo: const Color(0xFFFFEFC2),
-    testo: const Color(0xFF6E4A00),
-  ),
-  Semaforo.rosso => (
-    fondo: const Color(0xFFFBDCD0),
-    testo: const Color(0xFF8F2F0B),
-  ),
+  Semaforo.verde => (fondo: Colori.fondoPositivo, testo: Colori.positivo),
+  Semaforo.giallo => (fondo: Colori.fondoGiallo, testo: Colori.testoGiallo),
+  Semaforo.rosso => (fondo: Colori.fondoNegativo, testo: Colori.avviso),
 };
 
 /// Indicatore di un mese dallo speso nelle categorie e dall'assegnato (vedi
@@ -153,9 +144,9 @@ class SelettoreMese extends StatelessWidget {
                 tooltip: etichetta,
                 style: IconButton.styleFrom(
                   backgroundColor: Colori.barraSelezione,
-                  foregroundColor: Colori.bianco,
+                  foregroundColor: Colori.barraTitolo,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(Colori.raggio),
                   ),
                 ),
                 onPressed: azione,
@@ -187,13 +178,13 @@ class SelettoreMese extends StatelessWidget {
         dimensione: dimensione,
         peso: 700,
         titolo: true,
-        colore: chiaro ? Colori.bianco : Colori.testo,
+        colore: chiaro ? Colori.barraTitolo : Colori.testo,
       ),
     );
     final periodoLungo = (inizio ?? mese) != (fine ?? mese);
     // Anche il titolo apre il calendario.
     Widget cliccabile(Widget contenuto) => InkWell(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(Colori.raggio),
       onTap: apriCalendario,
       child: contenuto,
     );
@@ -276,23 +267,25 @@ Future<Mese?> mostraSceltaMese(
           final segno = segni[m];
           final colori = segno == null ? null : coloriSemaforo(segno.semaforo);
           final testo = scelto
-              ? Colori.bianco
+              ? Colori.suAccento
               : (colori?.testo ?? Colori.testo);
           return Tooltip(
             message: segno == null
                 ? titoloMese(m)
                 : '${titoloMese(m)}: ${segno.descrizione}',
             child: Material(
-              color: scelto ? Colori.accento : (colori?.fondo ?? Colori.bianco),
+              color: scelto
+                  ? Colori.accento
+                  : (colori?.fondo ?? Colori.superficie),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(Colori.raggio),
                 side: BorderSide(
                   color: m == oggi && !scelto ? Colori.accento : Colori.bordo,
                   width: m == oggi && !scelto ? 2 : 1,
                 ),
               ),
               child: InkWell(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(Colori.raggio),
                 onTap: () => Navigator.of(contesto).pop(m),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,

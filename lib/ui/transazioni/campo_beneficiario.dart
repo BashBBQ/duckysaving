@@ -81,7 +81,7 @@ extension _CampoBeneficiario on _ModuloTransazioneState {
           alignment: Alignment.topLeft,
           child: Material(
             elevation: 4,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(Colori.raggio),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxHeight: 280, maxWidth: 400),
               child: ListView(

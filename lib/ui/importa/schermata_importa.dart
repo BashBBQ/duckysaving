@@ -398,11 +398,11 @@ class _SchermataImportaState extends State<SchermataImporta> {
 
   Widget _schedaFoglio() {
     return Card(
-      color: Colori.bianco,
+      color: Colori.superficie,
       elevation: 0,
       shape: RoundedRectangleBorder(
-        side: const BorderSide(color: Colori.bordo),
-        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: Colori.bordo),
+        borderRadius: BorderRadius.circular(Colori.raggioCarta),
       ),
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -475,7 +475,7 @@ class _SchermataImportaState extends State<SchermataImporta> {
               const SizedBox(height: 12),
               Text(
                 _erroreFoglio!,
-                style: stile(dimensione: 13, colore: const Color(0xFF8F3A0B)),
+                style: stile(dimensione: 13, colore: Colori.avviso),
               ),
             ],
           ],
@@ -487,11 +487,11 @@ class _SchermataImportaState extends State<SchermataImporta> {
   Widget _schedaYnab() {
     final piano = _piano;
     return Card(
-      color: Colori.bianco,
+      color: Colori.superficie,
       elevation: 0,
       shape: RoundedRectangleBorder(
-        side: const BorderSide(color: Colori.bordo),
-        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: Colori.bordo),
+        borderRadius: BorderRadius.circular(Colori.raggioCarta),
       ),
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -532,7 +532,7 @@ class _SchermataImportaState extends State<SchermataImporta> {
               const SizedBox(height: 12),
               Text(
                 _errore!,
-                style: stile(dimensione: 13, colore: const Color(0xFF8F3A0B)),
+                style: stile(dimensione: 13, colore: Colori.avviso),
               ),
             ],
             if (piano != null) ...[

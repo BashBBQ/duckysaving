@@ -42,7 +42,7 @@ class _ReportPatrimonioState extends State<ReportPatrimonio> {
             NumeroReport(
               importo: euro(s.netto),
               etichetta: l.rpPatrimonioFine(s.mese.nome),
-              colore: s.netto < 0 ? arancioneTesto : null,
+              colore: s.netto < 0 ? Colori.avviso : null,
               telefono: widget.telefono,
             ),
             NumeroReport(
@@ -53,14 +53,14 @@ class _ReportPatrimonioState extends State<ReportPatrimonio> {
             NumeroReport(
               importo: euro(s.debiti),
               etichetta: l.rpDebitiCarte,
-              colore: s.debiti < 0 ? arancioneTesto : null,
+              colore: s.debiti < 0 ? Colori.avviso : null,
               telefono: widget.telefono,
             ),
             NumeroReport(
               key: const Key('patrimonio-iniziale'),
               importo: euro(iniziale),
               etichetta: l.rpAInizio(p.first.mese.nome),
-              colore: iniziale < 0 ? arancioneTesto : null,
+              colore: iniziale < 0 ? Colori.avviso : null,
               telefono: widget.telefono,
             ),
             if (aggiunti != 0)
@@ -105,8 +105,8 @@ class _ReportPatrimonioState extends State<ReportPatrimonio> {
                 spacing: 20,
                 runSpacing: 6,
                 children: [
-                  _Legenda(_azzurroAttivita, l.rpLegContiAttivo),
-                  _Legenda(_arancioneDebiti, l.rpLegDebiti),
+                  _Legenda(Colori.attivita, l.rpLegContiAttivo),
+                  _Legenda(Colori.debiti, l.rpLegDebiti),
                   _Legenda(
                     Colori.accentoScuro,
                     l.rpLegPatrimonioNetto,
@@ -229,13 +229,13 @@ class _PittorePatrimonio extends CustomPainter {
       if (m.attivita > 0) {
         canvas.drawRect(
           Rect.fromLTRB(x, scala.y(m.attivita, a), x + larghezza, zero),
-          Paint()..color = _azzurroAttivita.withValues(alpha: opacita),
+          Paint()..color = Colori.attivita.withValues(alpha: opacita),
         );
       }
       if (m.debiti < 0) {
         canvas.drawRect(
           Rect.fromLTRB(x, zero, x + larghezza, scala.y(m.debiti, a)),
-          Paint()..color = _arancioneDebiti.withValues(alpha: opacita),
+          Paint()..color = Colori.debiti.withValues(alpha: opacita),
         );
       }
       if (i == scelto) {
@@ -271,7 +271,7 @@ class _PittorePatrimonio extends CustomPainter {
       canvas.drawCircle(
         p,
         i == scelto ? 5 : 3.5,
-        Paint()..color = Colori.bianco,
+        Paint()..color = Colori.superficie,
       );
       canvas.drawCircle(
         p,

@@ -629,9 +629,7 @@ class _SchermataBancheState extends State<SchermataBanche> {
             _chiavePresente
                 ? context.l.bnChiavePresente
                 : context.l.bnChiaveManca,
-            style: _chiavePresente
-                ? null
-                : const TextStyle(color: Colori.errore),
+            style: _chiavePresente ? null : TextStyle(color: Colori.errore),
           ),
           OutlinedButton(
             onPressed: _importaChiave,

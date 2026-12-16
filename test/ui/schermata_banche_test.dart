@@ -35,7 +35,7 @@ void main() {
       Colori.errore,
       Colori.accento,
     ]) {
-      for (final fondo in [Colori.fondo, Colori.bianco]) {
+      for (final fondo in [Colori.fondo, Colori.superficie]) {
         final contrasto =
             (fondo.computeLuminance() + 0.05) /
             (testo.computeLuminance() + 0.05);

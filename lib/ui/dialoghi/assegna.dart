@@ -61,9 +61,9 @@ Future<void> mostraAssegna(
         ),
       ],
     ),
-    conferma: () {
-      final attuale = riepilogo.voce(categoriaId)?.assegnato ?? 0;
-      return db.assegna(
+    conferma: () async {
+      final attuale = await db.assegnatoDi(categoriaId, riepilogo.mese);
+      await db.assegna(
         categoriaId,
         riepilogo.mese,
         attuale + calcolaImporto(importo.text),
@@ -87,7 +87,7 @@ class MenuStorico extends StatelessWidget {
     super.key,
     required this.categorie,
     required this.ambito,
-    this.colore = Colori.testoTenue,
+    this.colore,
     this.mesi,
   });
 
@@ -95,7 +95,7 @@ class MenuStorico extends StatelessWidget {
 
   /// Descrizione per la conferma: "il gruppo Spese fisse", "tutte le categorie".
   final String ambito;
-  final Color colore;
+  final Color? colore;
 
   /// Mesi a cui si può assegnare; `null` per il solo mese mostrato.
   final List<Mese>? mesi;
@@ -106,7 +106,7 @@ class MenuStorico extends StatelessWidget {
     final l = AppLocalizations.of(context);
     return PopupMenuButton<(Mese?, RiferimentoAssegnazione)>(
       tooltip: l.storicoTooltip(ambito),
-      icon: Icon(Icons.history, color: colore, size: 20),
+      icon: Icon(Icons.history, color: colore ?? Colori.testoTenue, size: 20),
       itemBuilder: (_) => [
         if (elenco == null || elenco.length < 2)
           for (final r in RiferimentoAssegnazione.values)
@@ -201,19 +201,23 @@ class MenuRiempi extends StatelessWidget {
     super.key,
     required this.categorie,
     required this.riepilogo,
-    this.colore = Colori.testoTenue,
+    this.colore,
   });
 
   final List<Categoria> categorie;
   final RiepilogoBudget riepilogo;
-  final Color colore;
+  final Color? colore;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return PopupMenuButton<RiempimentoBudget>(
       tooltip: l.riempiTooltip,
-      icon: Icon(Icons.auto_fix_high, color: colore, size: 20),
+      icon: Icon(
+        Icons.auto_fix_high,
+        color: colore ?? Colori.testoTenue,
+        size: 20,
+      ),
       itemBuilder: (_) => [
         PopupMenuItem(
           enabled: false,

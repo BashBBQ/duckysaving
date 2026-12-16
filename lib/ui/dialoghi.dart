@@ -72,6 +72,17 @@ Future<void> _dialogo(
         inCorso = true;
         try {
           await conferma();
+        } catch (e) {
+          if (contesto.mounted) {
+            // Un rifiuto spiegato dal database si mostra così com'è.
+            _avviso(
+              contesto,
+              e is OperazioneNonConsentita
+                  ? e.messaggio
+                  : AppLocalizations.of(contesto).operazioneNonRiuscita('$e'),
+            );
+          }
+          return;
         } finally {
           inCorso = false;
         }

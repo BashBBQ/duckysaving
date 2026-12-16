@@ -135,8 +135,8 @@ class _SchermataRicorrentiState extends State<SchermataRicorrenti> {
               ? null
               : FloatingActionButton(
                   tooltip: context.l.ricNuova,
-                  backgroundColor: Colori.accento,
-                  foregroundColor: Colori.bianco,
+                  backgroundColor: Colori.primario,
+                  foregroundColor: Colori.suPrimario,
                   onPressed: () =>
                       apriModuloRicorrenza(context, nomeConto: nomeConto),
                   child: const Icon(Icons.add),
@@ -389,7 +389,7 @@ class _RigaDaConfermare extends StatelessWidget {
     return Container(
       decoration: prima
           ? null
-          : const BoxDecoration(
+          : BoxDecoration(
               border: Border(top: BorderSide(color: Colori.bordoLeggero)),
             ),
       child: ListTile(
@@ -539,7 +539,7 @@ class _Riga extends StatelessWidget {
     return Container(
       decoration: prima
           ? null
-          : const BoxDecoration(
+          : BoxDecoration(
               border: Border(top: BorderSide(color: Colori.bordoLeggero)),
             ),
       child: ListTile(
@@ -759,7 +759,7 @@ Future<void> mostraRicorrentiCategoria(
                 ),
               ),
               Container(
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   border: Border(top: BorderSide(color: Colori.bordo)),
                 ),
                 padding: const EdgeInsets.fromLTRB(24, 10, 24, 0),

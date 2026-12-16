@@ -11,14 +11,6 @@ import 'budget.dart';
 import 'mese.dart';
 import 'report.dart';
 
-/// Media intera di [totale] su [n] valori, arrotondata al centesimo più
-/// vicino (le metà si allontanano dallo zero).
-int mediaIntera(int totale, int n) {
-  if (n <= 0) return 0;
-  final positivo = (totale.abs() * 2 + n) ~/ (2 * n);
-  return totale < 0 ? -positivo : positivo;
-}
-
 /// I mesi da [inizio] a [fine] compresi.
 List<Mese> mesiTra(Mese inizio, Mese fine) => [
   for (var m = inizio; !fine.inizio.isBefore(m.inizio); m = m.successivo) m,
@@ -64,7 +56,8 @@ class RigaMensile {
 
   late final int totale = valori.fold(0, (s, v) => s + v);
 
-  int get media => mediaIntera(totale, valori.length);
+  int get media =>
+      valori.isEmpty ? 0 : dividiArrotondando(totale, valori.length);
 }
 
 /// Entrate e uscite mese per mese, con le uscite divise per gruppi e

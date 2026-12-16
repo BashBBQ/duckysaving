@@ -92,6 +92,8 @@ Every budget has its own accounts, categories and transactions: for example the 
 
 **Budget copies** (menu of the open budget, or More on the phone): **Save a copy now** before a big change; **Restore** brings the open budget back as it was in that copy, after saving a copy of how it is now. Copies stay until you delete them; if the budget is shared, the restore reaches the other devices like any change. Ctrl+Z does not undo a restore: you go back from the copy made before.
 
+**Appearance:** from the sidebar (More on the phone), **Appearance** changes the app's colours, navigation and the layout of Budget and Transactions: Classic, Duckling, Night or Mist. The choice applies to this device.
+
 ### Protecting a budget with a password
 
 From the menu of the open budget, in "My budgets", **Protect with password** encrypts the budget: from then on it opens only by typing the password, at launch or when you switch to that budget. Each budget has its own password; the others stay as they are. The password must have at least 8 characters.

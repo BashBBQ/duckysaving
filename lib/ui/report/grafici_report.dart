@@ -21,20 +21,11 @@ part 'flusso_entrate.dart';
 part 'voce_per_voce.dart';
 
 /// Un colore per gruppo, nell'ordine del Budget, uguale nelle tre viste. Il
-/// primo è l'accento di DuckySaving.
-const coloriGruppi = [
-  Colori.accento,
-  Color(0xFFD9622B),
-  Color(0xFF16956A),
-  Color(0xFFB98200),
-  Color(0xFFC94F80),
-  Color(0xFF6250D6),
-  Color(0xFF1A8599),
-  Color(0xFF8A6A3D),
-];
+/// primo è l'accento dell'aspetto.
+List<Color> get coloriGruppi => Colori.attuale.gruppi;
 
 /// Grigio per le uscite senza categoria e per il resto delle entrate.
-const coloreNeutro = Color(0xFF9AA3AF);
+Color get coloreNeutro => Colori.neutro;
 
 Color coloreGruppo(Distribuzione d, GruppoDistribuzione g) {
   if (g.gruppoId == null) return coloreNeutro;

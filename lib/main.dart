@@ -17,6 +17,7 @@ import 'l10n/app_localizations.dart';
 import 'l10n/contesto.dart';
 import 'l10n/lingua_scelta.dart';
 import 'ui/annulla.dart';
+import 'ui/aspetto.dart';
 import 'ui/banner_aggiornamento.dart';
 import 'ui/benvenuto.dart';
 import 'ui/guscio.dart';
@@ -50,6 +51,7 @@ Future<void> main() async {
     );
   }
   await ScelteLingua.carica();
+  await SceltaAspetto.carica();
   final archivio = await ArchivioBudget.predefinito();
   final budget = await archivio.daAprire();
   void avvia(VoceBudget voce, DatabaseDuckySaving db, Uint8List? chiave) =>
@@ -447,7 +449,12 @@ class _DuckySavingAppState extends State<DuckySavingApp>
           localeResolutionCallback: risolvi,
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: delegatiLocalizzazione,
-          builder: (context, child) => AmbitoLingua(child: child!),
+          builder: (context, child) => conBarraDiStato(
+            Colori.disposizione == Disposizione.classica
+                ? Colori.barra
+                : Colori.fondo,
+            AmbitoLingua(child: child!),
+          ),
           // Senza conti si propone il primo avvio; il primo conto creato porta
           // automaticamente alle schermate normali.
           // La chiave fa ripartire da capo le schermate quando cambia budget.

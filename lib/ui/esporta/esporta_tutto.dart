@@ -7,6 +7,7 @@ library;
 
 import 'dart:typed_data';
 
+import '../../core/andamento.dart' show mesiTra;
 import '../../core/budget.dart';
 import '../../core/mese.dart';
 import '../../core/ricorrenza.dart';
@@ -141,8 +142,14 @@ Future<Uint8List> esportaTuttoInExcel(
       l.colDisponibile,
     ],
   ];
-  for (var m = primoMese; m <= ultimoMese; m = m.successivo) {
-    final riepilogo = await db.budgetDelMese(m);
+  final mesi = mesiTra(primoMese, ultimoMese);
+  final riepiloghi = mesi.isEmpty
+      ? const <List<RiepilogoBudget>>[]
+      : await db.budgetDeiMesi(primoMese, mesi.length, [
+          [for (final (_, c) in ordinate) c.id],
+        ]);
+  for (final (i, m) in mesi.indexed) {
+    final riepilogo = riepiloghi[i].single;
     final nome = '${m.anno}-${dueCifre(m.numero)}';
     for (final (g, c) in ordinate) {
       final v = riepilogo.voce(c.id);

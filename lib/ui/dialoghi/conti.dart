@@ -267,9 +267,6 @@ Future<void> mostraChiudiConto(BuildContext context, Conto conto) async {
         await db.chiudiConto(conto.id, trasferisciA: destinazione);
         chiuso = true;
         if (stato.contoId == conto.id) stato.apriTuttiIConti();
-      } on OperazioneNonConsentita catch (e) {
-        if (context.mounted) _avviso(context, e.messaggio);
-        rethrow;
       } finally {
         navigatore.pop();
       }

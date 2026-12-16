@@ -14,12 +14,6 @@ import '../ricorrenti/schermata_ricorrenti.dart';
 import '../stato_app.dart';
 import '../tema.dart';
 
-/// Fondo dell'avviso: un azzurro tenue, lo stesso della scelta dei mesi.
-const _fondoAvviso = Color(0xFFEAF1FC);
-
-/// Bordo dell'avviso.
-const _bordoAvviso = Color(0xFFC9DAF6);
-
 /// "1 ricorrente da confermare", "3 ricorrenti da confermare".
 String testoAvvisoRicorrenti(AppLocalizations l, int quante) =>
     l.avvisoRicorrentiTitolo(quante);
@@ -142,10 +136,10 @@ class _Avviso extends StatelessWidget {
     );
     return Material(
       key: const Key('avviso-ricorrenti'),
-      color: _fondoAvviso,
+      color: Colori.fondoAvviso,
       shape: RoundedRectangleBorder(
-        side: const BorderSide(color: _bordoAvviso),
-        borderRadius: BorderRadius.circular(10),
+        side: BorderSide(color: Colori.bordoAvviso),
+        borderRadius: BorderRadius.circular(Colori.raggio + 2),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -154,16 +148,12 @@ class _Avviso extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
           child: Row(
             children: [
-              const Icon(
-                Icons.event_repeat,
-                size: 20,
-                color: Colori.accentoScuro,
-              ),
+              Icon(Icons.event_repeat, size: 20, color: Colori.accentoScuro),
               const SizedBox(width: 12),
               Expanded(child: testi),
               const SizedBox(width: 8),
               if (telefono)
-                const Icon(Icons.chevron_right, color: Colori.accentoScuro)
+                Icon(Icons.chevron_right, color: Colori.accentoScuro)
               else
                 TextButton(
                   onPressed: () => _apri(context),

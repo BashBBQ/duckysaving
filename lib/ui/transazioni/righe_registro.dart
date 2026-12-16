@@ -34,6 +34,39 @@ Future<void> _chiediEliminazione(BuildContext context, RigaRegistro r) async {
 
 /// Beneficiario, con il simbolo della ripetizione se la transazione è stata
 /// inserita da una ricorrenza.
+/// Riga staccata dalle altre, per gli aspetti a schede.
+Widget _scheda(Widget child) => Padding(
+  padding: const EdgeInsets.only(bottom: 8),
+  child: Material(
+    color: Colori.superficie,
+    shape: RoundedRectangleBorder(
+      side: BorderSide(color: Colori.bordo),
+      borderRadius: BorderRadius.circular(Colori.raggioCarta),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: child,
+  ),
+);
+
+/// Iniziale del beneficiario (aspetto Paperella).
+class _Avatar extends StatelessWidget {
+  const _Avatar(this.testo);
+
+  final String testo;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CircleAvatar(
+      radius: 16,
+      backgroundColor: Colori.fondoSelezione,
+      child: Text(
+        testo.characters.take(1).toString().toUpperCase(),
+        style: stile(peso: 700, colore: Colori.accentoScuro),
+      ),
+    ),
+  );
+}
+
 class _Beneficiario extends StatelessWidget {
   const _Beneficiario({
     required this.testo,
@@ -60,7 +93,7 @@ class _Beneficiario extends StatelessWidget {
         if (trasferimento) ...[
           Tooltip(
             message: context.l.trasferimentoTooltip,
-            child: const Icon(
+            child: Icon(
               Icons.swap_horiz,
               key: Key('icona-trasferimento'),
               size: 16,
@@ -74,14 +107,14 @@ class _Beneficiario extends StatelessWidget {
           const SizedBox(width: 6),
           Tooltip(
             message: context.l.inseritaDaRicorrente,
-            child: const Icon(Icons.repeat, size: 14, color: Colori.testoTenue),
+            child: Icon(Icons.repeat, size: 14, color: Colori.testoTenue),
           ),
         ],
         if (banca) ...[
           const SizedBox(width: 6),
           Tooltip(
             message: context.l.confermataDallaBanca,
-            child: const Icon(
+            child: Icon(
               Icons.account_balance,
               key: Key('icona-banca'),
               size: 14,
@@ -111,12 +144,12 @@ class _Categoria extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.warning_amber_rounded, size: 16, color: _avviso),
+          Icon(Icons.warning_amber_rounded, size: 16, color: Colori.attenzione),
           const SizedBox(width: 4),
           Flexible(
             child: Text(
               testo,
-              style: stile(peso: 600, colore: _avviso),
+              style: stile(peso: 600, colore: Colori.attenzione),
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -125,9 +158,6 @@ class _Categoria extends StatelessWidget {
     );
   }
 }
-
-/// Arancio scuro per segnalare una cosa da sistemare (contrasto ≥ 4,5:1 sul bianco).
-const _avviso = Color(0xFF9A4A00);
 
 /// Le parti di una transazione divisa, sotto la sua riga: categoria e
 /// importo, con il segno rispetto al totale.

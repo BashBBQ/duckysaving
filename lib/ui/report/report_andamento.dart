@@ -98,7 +98,7 @@ class _ReportAndamentoState extends State<ReportAndamento> {
                               : l.rpRispettoMedia(conSegno(rispettoMedia)),
                           style: stile(
                             colore: rispettoMedia > 0
-                                ? arancioneTesto
+                                ? Colori.avviso
                                 : Colori.testoTenue,
                             cifre: true,
                           ),
@@ -211,7 +211,7 @@ class _PittoreAndamento extends CustomPainter {
           rett.topLeft,
           rett.topRight,
           Paint()
-            ..color = Colori.bianco
+            ..color = Colori.superficie
             ..strokeWidth = 1,
         );
         base += v;
@@ -255,7 +255,7 @@ class _PittoreAndamento extends CustomPainter {
       );
       canvas.drawRRect(
         RRect.fromRectAndRadius(sfondo, const Radius.circular(3)),
-        Paint()..color = Colori.bianco.withValues(alpha: 0.85),
+        Paint()..color = Colori.superficie.withValues(alpha: 0.85),
       );
       testo.paint(canvas, sfondo.topLeft + const Offset(3, 1));
     }
@@ -287,7 +287,7 @@ class _RigaMese extends StatelessWidget {
     final v = variazione;
     final peggio = v != null && (piuEPeggio ? v > 0 : v < 0);
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: Colori.bordoLeggero)),
       ),
       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -300,7 +300,7 @@ class _RigaMese extends StatelessWidget {
                 : Icon(
                     v > 0 ? Icons.arrow_drop_up : Icons.arrow_drop_down,
                     size: 20,
-                    color: peggio ? arancioneTesto : Colori.accentoScuro,
+                    color: peggio ? Colori.avviso : Colori.accentoScuro,
                     semanticLabel: v > 0
                         ? context.l.rpInAumento
                         : context.l.rpInCalo,

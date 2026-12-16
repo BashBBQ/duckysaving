@@ -651,3 +651,10 @@ Quando una ricorrente crea una transazione (automatica o confermata), cerca sul 
 - **Scarico:** un movimento «nuovo» con stesso conto e segno entro 5 giorni da una scadenza in attesa, o dalla prossima non ancora preparata (che si prepara in quel momento), diventa la transazione della ricorrente: importo, data e testo della banca, categoria e nota della ricorrente, riconciliata; esito «Abbinato a ricorrente», niente «Nuova transazione senza categoria». Gli abbinamenti a transazioni a mano e i dubbi hanno la precedenza.
 - **Limite noto:** si guardano solo conto, segno e data; per un'uscita variabile un altro pagamento vicino alla scadenza potrebbe essere scelto al posto della bolletta.
 - **Sincronizzazione:** il campo viaggia come ogni colonna (voce 47); le app non aggiornate lo ignorano e trattano la ricorrente come variabile da confermare.
+
+## 73. Aspetti selezionabili (16 dicembre 2026)
+
+- **Scelta:** quattro aspetti (Classico predefinito, Paperella, Notte, Nebbia) con stile, navigazione e disposizione di Budget e Transazioni propri; funzioni e dati identici, il Classico resta com’era. Guida e README mostrano solo il Classico.
+- **Come:** ogni aspetto è una `Palette` in `lib/ui/tema.dart`, con i colori indicati per ruolo; le schermate leggono `Colori.x`. Al cambio si ricostruisce e ridipinge tutto, senza perdere lo stato. La scelta sta in `aspetto.json`, fuori dai budget.
+- **Disposizione:** la decide `Palette.disposizione` (classica, alta = Nebbia, icone = Notte, carte = Paperella). I riquadri di Notte valgono con un solo mese a schermo.
+- **Regola:** nelle schermate niente colori scritti a mano; un colore nuovo è un ruolo in `Palette`, con la sua coppia in `test/ui/aspetto_test.dart`.

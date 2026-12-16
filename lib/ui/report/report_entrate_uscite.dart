@@ -272,9 +272,9 @@ class _ReportEntrateUsciteState extends State<ReportEntrateUscite> {
     color: tipo == _TipoRiga.sezione ? Colori.fondoGruppo : null,
     border: Border(
       top: tipo == _TipoRiga.netto
-          ? const BorderSide(color: Colori.testo, width: 1.5)
+          ? BorderSide(color: Colori.testo, width: 1.5)
           : BorderSide.none,
-      bottom: const BorderSide(color: Colori.bordoLeggero),
+      bottom: BorderSide(color: Colori.bordoLeggero),
     ),
   );
 
@@ -284,7 +284,7 @@ class _ReportEntrateUsciteState extends State<ReportEntrateUscite> {
     alignment: Alignment.centerRight,
     padding: const EdgeInsets.symmetric(horizontal: 8),
     decoration: separata
-        ? const BoxDecoration(
+        ? BoxDecoration(
             border: Border(left: BorderSide(color: Colori.bordo)),
           )
         : null,

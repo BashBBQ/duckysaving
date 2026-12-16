@@ -1165,6 +1165,18 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
     CategorieCompanion(sforamento: Value(sforamento)),
   );
 
+  /// Quanto è assegnato a [categoriaId] in [mese], letto adesso.
+  Future<int> assegnatoDi(String categoriaId, Mese mese) async {
+    final riga =
+        await (select(assegnazioni)..where(
+              (a) =>
+                  a.categoriaId.equals(categoriaId) &
+                  a.mese.equals(mese.chiave),
+            ))
+            .getSingleOrNull();
+    return riga?.importo ?? 0;
+  }
+
   /// Imposta quanto è assegnato a [categoriaId] in [mese], sostituendo il
   /// valore precedente. Assegnare zero toglie la riga.
   Future<void> assegna(String categoriaId, Mese mese, int importo) async {

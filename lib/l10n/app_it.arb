@@ -3272,6 +3272,7 @@
   },
   "impErrNonXlsx": "Il file non è un .xlsx (forse è un .xls del vecchio Excel o un .ods: salvalo come .xlsx).",
   "impErrXlsxSenzaFogli": "Il file .xlsx non ha fogli.",
+  "impErrXlsxFuoriLimite": "Il file .xlsx ha righe o colonne oltre i limiti di Excel (1.048.576 righe, 16.384 colonne).",
   "impErrGoogleTroppoGrande": "Il foglio è troppo grande (oltre 50 MB): copia in un foglio nuovo solo le schede che servono.",
   "impErrLinkNonGoogle": "Il link non sembra di un foglio Google: copialo dalla barra del browser mentre il foglio è aperto.",
   "impErrGoogleNonEsiste": "Il foglio non esiste o il link è sbagliato.",
@@ -3465,6 +3466,19 @@
   "errDbxNonCollegato": "Dropbox non è collegato: aprilo da Sincronizzazione e collegalo.",
   "errNomeBudgetDoppio": "C'è già un budget con questo nome.",
   "nomePrimoBudget": "Il mio budget",
+  "aspettoTitolo": "Aspetto",
+  "aspettoClassico": "Classico",
+  "aspettoPaperella": "Paperella",
+  "aspettoNotte": "Notte",
+  "aspettoNebbia": "Nebbia",
+  "aspettoVoce": "Aspetto: {nome}",
+  "@aspettoVoce": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
   "linguaTitolo": "Lingua",
   "linguaSistema": "Lingua del sistema",
   "linguaItaliano": "Italiano",

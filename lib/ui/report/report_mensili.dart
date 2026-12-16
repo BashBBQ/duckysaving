@@ -28,15 +28,6 @@ part 'report_beneficiari.dart';
 part 'report_entrate_uscite.dart';
 part 'report_patrimonio.dart';
 
-/// Colore del testo per gli importi negativi (come la pastiglia arancione).
-const arancioneTesto = Color(0xFF8F3A0B);
-
-/// Arancione chiaro dei debiti nel grafico del patrimonio.
-const _arancioneDebiti = Color(0xFFF2B48C);
-
-/// Azzurro delle attività nel grafico del patrimonio.
-const _azzurroAttivita = Color(0xFFB7CEF4);
-
 /// Colore di un gruppo nelle viste mese per mese: lo stesso delle altre
 /// schede, perché dipende dalla posizione nel Budget.
 Color coloreRiga(RigaMensile r) => r.id == null
@@ -137,7 +128,7 @@ Widget _vuoto(BuildContext context) =>
 Color? _coloreSegno(int v) => v > 0
     ? Colori.accentoScuro
     : v < 0
-    ? arancioneTesto
+    ? Colori.avviso
     : null;
 
 class _Campione extends StatelessWidget {

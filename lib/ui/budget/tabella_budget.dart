@@ -45,7 +45,7 @@ class _TabellaBudget extends StatelessWidget {
     return Container(
       width: larghezzaMeseAffiancato,
       padding: const EdgeInsets.only(left: 12, right: 10),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(left: BorderSide(color: Colori.bordoLeggero)),
       ),
       child: Row(
@@ -74,6 +74,9 @@ class _TabellaBudget extends StatelessWidget {
     double altezzaMinima = 0,
     bool bordo = false,
     VoidCallback? onTap,
+    // A carte: arrotonda l'inizio e la fine del riquadro di un gruppo.
+    bool primaDiCarta = false,
+    bool ultimaDiCarta = false,
   }) {
     final contenuto = Container(
       constraints: BoxConstraints(minHeight: altezzaMinima),
@@ -81,7 +84,7 @@ class _TabellaBudget extends StatelessWidget {
       decoration: BoxDecoration(
         color: fondo,
         border: bordo
-            ? const Border(top: BorderSide(color: Colori.bordoLeggero))
+            ? Border(top: BorderSide(color: Colori.bordoLeggero))
             : null,
       ),
       child: Row(
@@ -92,15 +95,26 @@ class _TabellaBudget extends StatelessWidget {
         ],
       ),
     );
-    return KeyedSubtree(
-      key: key,
-      child: onTap == null
-          ? contenuto
-          : Material(
-              color: Colori.bianco,
-              child: InkWell(onTap: onTap, child: contenuto),
-            ),
-    );
+    var riga = onTap == null
+        ? contenuto
+        : Material(
+            color: Colori.superficie,
+            child: InkWell(onTap: onTap, child: contenuto),
+          );
+    if (primaDiCarta || ultimaDiCarta) {
+      final angolo = Radius.circular(Colori.raggioCarta);
+      riga = Padding(
+        padding: EdgeInsets.only(top: primaDiCarta ? 12 : 0),
+        child: ClipRRect(
+          borderRadius: BorderRadius.vertical(
+            top: primaDiCarta ? angolo : Radius.zero,
+            bottom: ultimaDiCarta ? angolo : Radius.zero,
+          ),
+          child: riga,
+        ),
+      );
+    }
+    return KeyedSubtree(key: key, child: riga);
   }
 
   /// Intestazione di un mese quando i mesi sono affiancati: nome, "Da
@@ -111,7 +125,7 @@ class _TabellaBudget extends StatelessWidget {
     return Container(
       width: larghezzaMeseAffiancato,
       padding: const EdgeInsets.only(left: 12, right: 10),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(left: BorderSide(color: Colori.bordoLeggero)),
       ),
       child: Row(
@@ -130,9 +144,7 @@ class _TabellaBudget extends StatelessWidget {
                     dimensione: 12,
                     peso: 600,
                     cifre: true,
-                    colore: negativo
-                        ? const Color(0xFF8F3A0B)
-                        : Colori.accentoScuro,
+                    colore: negativo ? Colori.avviso : Colori.accentoScuro,
                   ),
                 ),
               ],
@@ -141,7 +153,7 @@ class _TabellaBudget extends StatelessWidget {
           if (d.tutte.isNotEmpty) ...[
             IconButton(
               tooltip: context.l.assegnaAMese(r.mese.nome),
-              icon: const Icon(
+              icon: Icon(
                 Icons.add_circle_outline,
                 size: 20,
                 color: Colori.accento,
@@ -231,6 +243,9 @@ class _TabellaBudget extends StatelessWidget {
     }
 
     final elementi = _elementi(dati);
+    final carte = Colori.disposizione == Disposizione.carte;
+    int indiceGruppo(String id) =>
+        dati.gruppi.indexWhere((g) => g.gruppo.id == id);
     Widget elemento(int indice) {
       final e = elementi[indice];
       final chiave = _chiaveElemento(e);
@@ -240,13 +255,15 @@ class _TabellaBudget extends StatelessWidget {
             key: chiave,
             fondo: Colori.fondoGruppo,
             altezzaMinima: 44,
+            primaDiCarta: carte,
+            ultimaDiCarta: carte && categorie.isEmpty,
             maniglia: ReorderableDragStartListener(
               index: indice,
               child: MouseRegion(
                 cursor: SystemMouseCursors.grab,
                 child: Tooltip(
                   message: context.l.trascinaSpostaGruppo,
-                  child: const Icon(
+                  child: Icon(
                     Icons.drag_indicator,
                     size: 18,
                     color: Colori.bordoCampo,
@@ -256,6 +273,7 @@ class _TabellaBudget extends StatelessWidget {
             ),
             nome: Row(
               children: [
+                if (!_classica) _Segno(indiceGruppo(g.id)),
                 Flexible(child: Text(g.nome, style: nomeGruppo)),
                 _quotaGruppo(categorie, dati, r, 13),
                 MenuStorico(
@@ -340,10 +358,18 @@ class _TabellaBudget extends StatelessWidget {
             );
           }
 
+          final gruppoIndice = indiceGruppo(c.gruppoId);
+          // La barra sta a metà riga a carte, sotto il nome negli altri
+          // aspetti; il Classico ha solo quella dell'obiettivo.
+          final barraAccanto = carte && !affiancati;
           return _riga(
             key: chiave,
             bordo: true,
             altezzaMinima: 48,
+            ultimaDiCarta:
+                carte &&
+                (indice == elementi.length - 1 ||
+                    elementi[indice + 1] is _ElementoGruppo),
             onTap: () =>
                 mostraAzioniCategoria(context, c, v, meseScelto: r.mese),
             maniglia: ReorderableDragStartListener(
@@ -352,7 +378,7 @@ class _TabellaBudget extends StatelessWidget {
                 cursor: SystemMouseCursors.grab,
                 child: Tooltip(
                   message: context.l.trascinaSposta,
-                  child: const Icon(
+                  child: Icon(
                     Icons.drag_indicator,
                     size: 18,
                     color: Colori.bordoCampo,
@@ -360,64 +386,92 @@ class _TabellaBudget extends StatelessWidget {
                 ),
               ),
             ),
-            nome: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    Flexible(child: Text(c.nome, style: stile(dimensione: 14))),
-                    if (c.sforamento == GestioneSforamento.categoria)
-                      Padding(
-                        padding: const EdgeInsets.only(left: 6),
-                        child: Tooltip(
-                          message: context.l.sforamentoPassaTooltip,
-                          child: const Icon(
-                            Icons.redo,
-                            size: 14,
-                            color: Colori.testoTenue,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                if (v.obiettivo != null) ...[
-                  const SizedBox(height: 4),
+            nome: () {
+              final testi = Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
                   Row(
                     children: [
                       Flexible(
-                        child: SizedBox(
-                          width: affiancati ? 90 : 140,
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(3),
-                            child: LinearProgressIndicator(
-                              value: v.obiettivo!.percentuale / 100,
-                              minHeight: 6,
-                              backgroundColor: Colori.bordo,
-                              color: Colori.accento,
-                              semanticsLabel: context.l.avanzamentoObiettivo,
-                              semanticsValue: '${v.obiettivo!.percentuale}%',
+                        child: Text(c.nome, style: stile(dimensione: 14)),
+                      ),
+                      if (c.sforamento == GestioneSforamento.categoria)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 6),
+                          child: Tooltip(
+                            message: context.l.sforamentoPassaTooltip,
+                            child: Icon(
+                              Icons.redo,
+                              size: 14,
+                              color: Colori.testoTenue,
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      Flexible(
-                        child: Text(
-                          testoObiettivo(context.l, v, r.mese),
-                          maxLines: affiancati ? 1 : null,
-                          overflow: affiancati ? TextOverflow.ellipsis : null,
-                          style: stile(
-                            dimensione: 12,
-                            colore: Colori.testoTenue,
-                          ),
-                        ),
-                      ),
                     ],
                   ),
+                  if (!_classica) ...[
+                    if (!barraAccanto) ...[
+                      const SizedBox(height: 4),
+                      SizedBox(
+                        width: affiancati ? 90 : 180,
+                        child: _Barra(v, gruppoIndice),
+                      ),
+                    ],
+                    if (v.obiettivo != null)
+                      Text(
+                        testoObiettivo(context.l, v, r.mese),
+                        maxLines: affiancati ? 1 : null,
+                        overflow: affiancati ? TextOverflow.ellipsis : null,
+                        style: stile(dimensione: 12, colore: Colori.testoTenue),
+                      ),
+                  ],
+                  if (_classica && v.obiettivo != null) ...[
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: SizedBox(
+                            width: affiancati ? 90 : 140,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(3),
+                              child: LinearProgressIndicator(
+                                value: v.obiettivo!.percentuale / 100,
+                                minHeight: 6,
+                                backgroundColor: Colori.bordo,
+                                color: Colori.accento,
+                                semanticsLabel: context.l.avanzamentoObiettivo,
+                                semanticsValue: '${v.obiettivo!.percentuale}%',
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Flexible(
+                          child: Text(
+                            testoObiettivo(context.l, v, r.mese),
+                            maxLines: affiancati ? 1 : null,
+                            overflow: affiancati ? TextOverflow.ellipsis : null,
+                            style: stile(
+                              dimensione: 12,
+                              colore: Colori.testoTenue,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ],
-              ],
-            ),
+              );
+              if (!barraAccanto) return testi;
+              return Row(
+                children: [
+                  Expanded(flex: 2, child: testi),
+                  const SizedBox(width: 12),
+                  Expanded(flex: 3, child: _Barra(v, gruppoIndice)),
+                ],
+              );
+            }(),
             blocchi: [for (final d in mesi) celleCategoria(d)],
           );
       }

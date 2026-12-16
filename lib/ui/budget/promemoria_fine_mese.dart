@@ -68,13 +68,13 @@ class PromemoriaFineMese extends StatelessWidget {
         key: const Key('promemoria-fine-mese'),
         padding: const EdgeInsets.only(left: 14),
         decoration: BoxDecoration(
-          color: const Color(0xFFEAF1FC),
-          border: Border.all(color: const Color(0xFFC9DAF6)),
-          borderRadius: BorderRadius.circular(10),
+          color: Colori.fondoAvviso,
+          border: Border.all(color: Colori.bordoAvviso),
+          borderRadius: BorderRadius.circular(Colori.raggio + 2),
         ),
         child: Row(
           children: [
-            const Icon(Icons.event_note, size: 20, color: Colori.accentoScuro),
+            Icon(Icons.event_note, size: 20, color: Colori.accentoScuro),
             const SizedBox(width: 12),
             Expanded(
               child: Text(

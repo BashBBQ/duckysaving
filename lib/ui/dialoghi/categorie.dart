@@ -24,6 +24,25 @@ Future<void> mostraAzioniCategoria(
     text: formattaImporto(voce.assegnato),
   );
   final nomeCategoria = TextEditingController(text: categoria.nome);
+  // "+10" e simili: si ricorda anche dopo che Invio ha scritto il risultato,
+  // per rifare il conto sull'assegnato del momento del salvataggio.
+  String? relativo;
+  assegnato.addListener(() {
+    final testo = assegnato.text.trim();
+    if (RegExp(r'^[+*/×÷x:]').hasMatch(testo)) {
+      relativo = testo;
+    } else if (relativo != null) {
+      try {
+        if (calcolaImporto(testo) ==
+            calcolaImporto(relativo!, base: voce.assegnato)) {
+          return;
+        }
+      } on ImportoNonValido {
+        // Si sta scrivendo altro.
+      }
+      relativo = null;
+    }
+  });
   var sforamento = categoria.sforamento;
   var spesaFissa = categoria.spesaFissa;
   var conObiettivo = categoria.obiettivoImporto != null;
@@ -287,11 +306,20 @@ Future<void> mostraAzioniCategoria(
           obiettivo?.scadenza?.chiave != categoria.obiettivoScadenza) {
         await stato.db.impostaObiettivo(categoria.id, obiettivo);
       }
-      await stato.db.assegna(
-        categoria.id,
-        mese,
-        calcolaImporto(assegnato.text, base: voce.assegnato),
-      );
+      // Solo se cambiato qui: un altro dispositivo può averlo aggiornato.
+      final nuovo = calcolaImporto(assegnato.text, base: voce.assegnato);
+      if (nuovo != voce.assegnato) {
+        await stato.db.assegna(
+          categoria.id,
+          mese,
+          relativo == null
+              ? nuovo
+              : calcolaImporto(
+                  relativo!,
+                  base: await stato.db.assegnatoDi(categoria.id, mese),
+                ),
+        );
+      }
       if (sforamento != categoria.sforamento) {
         await stato.db.impostaSforamento(categoria.id, sforamento);
       }
@@ -411,21 +439,17 @@ Future<void> mostraCategorieNascoste(BuildContext context) {
 
 /// Menu del gruppo nel Budget: rinomina ed elimina.
 class MenuGruppo extends StatelessWidget {
-  const MenuGruppo({
-    super.key,
-    required this.gruppo,
-    this.colore = Colori.testoTenue,
-  });
+  const MenuGruppo({super.key, required this.gruppo, this.colore});
 
   final GruppoCategorie gruppo;
-  final Color colore;
+  final Color? colore;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return PopupMenuButton<String>(
       tooltip: l.gruppoTooltip(gruppo.nome),
-      icon: Icon(Icons.more_vert, color: colore, size: 20),
+      icon: Icon(Icons.more_vert, color: colore ?? Colori.testoTenue, size: 20),
       itemBuilder: (_) => [
         PopupMenuItem(value: 'rinomina', child: Text(l.rinominaGruppo)),
         PopupMenuItem(value: 'elimina', child: Text(l.eliminaGruppo)),

@@ -13,6 +13,7 @@ import '../dati/database.dart';
 import 'annulla.dart';
 import 'banche/aggiorna_banche.dart';
 import 'banche/schermata_banche.dart';
+import 'aspetto.dart';
 import 'banner_aggiornamento.dart';
 import 'budget/schermata_budget.dart';
 import 'copie_budget.dart';
@@ -22,6 +23,7 @@ import 'dialoghi/scegli_lingua.dart';
 import 'esporta/dialogo_esporta_tutto.dart';
 import 'i_miei_budget.dart';
 import 'importa/schermata_importa.dart';
+import 'navigazione.dart';
 import 'report/schermata_report.dart';
 import 'ricorrenti/schermata_ricorrenti.dart';
 import 'sincronizzazione/luce_sinc.dart';
@@ -83,6 +85,12 @@ class _GuscioDesktop extends StatelessWidget {
       Sezione.sincronizzazione => const SchermataSincronizzazione(),
       Sezione.banche => const SchermataBanche(),
     };
+    if (Colori.disposizione == Disposizione.alta) {
+      return GuscioBarraAlta(contenuto: contenuto);
+    }
+    if (Colori.disposizione == Disposizione.icone) {
+      return GuscioBarraIcone(contenuto: contenuto);
+    }
     return Scaffold(
       body: LayoutBuilder(
         builder: (context, vincoli) => ValueListenableBuilder<double>(
@@ -147,7 +155,7 @@ class _BordoBarra extends StatelessWidget {
             width: 6,
             color: Colori.barra,
             alignment: Alignment.centerRight,
-            child: const VerticalDivider(
+            child: VerticalDivider(
               width: 1,
               thickness: 1,
               color: Colori.barraBordo,
@@ -182,7 +190,7 @@ class BarraLaterale extends StatelessWidget {
                         dimensione: 22,
                         peso: 700,
                         titolo: true,
-                        colore: Colori.bianco,
+                        colore: Colori.barraTitolo,
                       ),
                     ),
                   ),
@@ -200,20 +208,20 @@ class BarraLaterale extends StatelessWidget {
                   caricamento: _VoceMenu(
                     testo: nomeSezione(context.l, s),
                     selezionata: stato.sezione == s,
-                    onTap: () => _apri(context, s),
+                    onTap: () => apriSezione(context, s),
                   ),
                   builder: (context, quante) => _VoceMenu(
                     testo: nomeSezione(context.l, s),
                     selezionata: stato.sezione == s,
                     conteggio: quante,
-                    onTap: () => _apri(context, s),
+                    onTap: () => apriSezione(context, s),
                   ),
                 )
               else
                 _VoceMenu(
                   testo: nomeSezione(context.l, s),
                   selezionata: stato.sezione == s,
-                  onTap: () => _apri(context, s),
+                  onTap: () => apriSezione(context, s),
                 ),
             const SizedBox(height: 28),
             const _ContiBarra(),
@@ -225,20 +233,20 @@ class BarraLaterale extends StatelessWidget {
                   caricamento: _VoceMenu(
                     testo: nomeSezione(context.l, s),
                     selezionata: stato.sezione == s,
-                    onTap: () => _apri(context, s),
+                    onTap: () => apriSezione(context, s),
                   ),
                   builder: (context, quante) => _VoceMenu(
                     testo: nomeSezione(context.l, s),
                     selezionata: stato.sezione == s,
                     conteggio: quante,
-                    onTap: () => _apri(context, s),
+                    onTap: () => apriSezione(context, s),
                   ),
                 )
               else
                 _VoceMenu(
                   testo: nomeSezione(context.l, s),
                   selezionata: stato.sezione == s,
-                  onTap: () => _apri(context, s),
+                  onTap: () => apriSezione(context, s),
                 ),
             _VoceMenu(
               testo: context.l.esportaExcel,
@@ -252,6 +260,11 @@ class BarraLaterale extends StatelessWidget {
                 selezionata: false,
                 onTap: () => mostraScegliLingua(context),
               ),
+            ),
+            _VoceMenu(
+              testo: voceAspetto(context),
+              selezionata: false,
+              onTap: () => mostraScegliAspetto(context),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -273,9 +286,9 @@ class BarraLaterale extends StatelessWidget {
   }
 }
 
-/// Apre una sezione dalla barra laterale: «Transazioni» mostra sempre tutti i
+/// Apre una sezione da una barra di navigazione: «Transazioni» mostra sempre tutti i
 /// conti del mese scelto.
-void _apri(BuildContext context, Sezione s) {
+void apriSezione(BuildContext context, Sezione s) {
   final stato = StatoApp.leggi(context);
   if (s == Sezione.transazioni) {
     stato.apriTransazioni();
@@ -317,9 +330,9 @@ class _VoceMenu extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 4),
       child: Material(
         color: selezionata ? Colori.barraSelezione : Colors.transparent,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(Colori.raggio),
         child: InkWell(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(Colori.raggio),
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.all(12),
@@ -331,7 +344,9 @@ class _VoceMenu extends StatelessWidget {
                     style: stile(
                       dimensione: 14,
                       peso: selezionata ? 600 : 400,
-                      colore: selezionata ? Colori.bianco : Colori.barraTesto,
+                      colore: selezionata
+                          ? Colori.barraTitolo
+                          : Colori.barraTesto,
                     ),
                   ),
                 ),
@@ -402,7 +417,7 @@ class _ContiBarra extends StatelessWidget {
                       fontWeight: _contoAperto(stato, s)
                           ? FontWeight.w600
                           : null,
-                      color: _contoAperto(stato, s) ? Colori.bianco : null,
+                      color: _contoAperto(stato, s) ? Colori.barraTitolo : null,
                     ),
                   ),
                 ),
@@ -450,7 +465,7 @@ class _ContiBarra extends StatelessWidget {
                   ...fuori.map((f) => f.conto.id),
                 ]),
               ),
-              const Divider(color: Colori.barraBordo, height: 20),
+              Divider(color: Colori.barraBordo, height: 20),
               Tooltip(
                 message: context.l.transazioniTuttiConti,
                 child: InkWell(
@@ -464,7 +479,9 @@ class _ContiBarra extends StatelessWidget {
                             context.l.totale,
                             style: base.copyWith(
                               fontWeight: FontWeight.w600,
-                              color: _tuttiAperti(stato) ? Colori.bianco : null,
+                              color: _tuttiAperti(stato)
+                                  ? Colori.barraTitolo
+                                  : null,
                             ),
                           ),
                         ),
@@ -505,7 +522,7 @@ class _ContiBarra extends StatelessWidget {
                     ...ids,
                   ]),
                 ),
-                const Divider(color: Colori.barraBordo, height: 20),
+                Divider(color: Colori.barraBordo, height: 20),
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 5),
                   child: Row(
@@ -605,17 +622,17 @@ class _GuscioTelefonoState extends State<_GuscioTelefono> {
         floatingActionButton: _scheda == 0
             ? FloatingActionButton(
                 tooltip: context.l.aggiungiTransazione,
-                backgroundColor: Colori.accento,
-                foregroundColor: Colori.bianco,
+                backgroundColor: Colori.primario,
+                foregroundColor: Colori.suPrimario,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(Colori.raggio * 2),
                 ),
                 onPressed: () => apriNuovaTransazione(context),
                 child: const Icon(Icons.add),
               )
             : null,
         bottomNavigationBar: NavigationBar(
-          backgroundColor: Colori.bianco,
+          backgroundColor: Colori.superficie,
           selectedIndex: _scheda,
           onDestinationSelected: (i) => setState(() => _scheda = i),
           destinations: [
@@ -683,7 +700,7 @@ class _ElencoContiTelefono extends StatelessWidget {
               if (s.conto.fuoriBudget) s,
           ];
           Widget riga(SaldoConto s) => ListTile(
-            tileColor: Colori.bianco,
+            tileColor: Colori.superficie,
             title: Text(s.conto.nome),
             trailing: PastigliaImporto(
               testo: formattaImporto(s.saldo, conValuta: true),
@@ -703,7 +720,7 @@ class _ElencoContiTelefono extends StatelessWidget {
               for (final s in saldi) riga(s),
               const Divider(height: 1),
               ListTile(
-                tileColor: Colori.bianco,
+                tileColor: Colori.superficie,
                 title: Text(context.l.totale, style: stile(peso: 600)),
                 subtitle: Text(context.l.transazioniTuttiConti),
                 trailing: Builder(
@@ -736,7 +753,7 @@ class _ElencoContiTelefono extends StatelessWidget {
               ],
               const Divider(height: 1),
               ListTile(
-                tileColor: Colori.bianco,
+                tileColor: Colori.superficie,
                 title: Text(context.l.totalissimo, style: stile(peso: 600)),
                 trailing: Builder(
                   builder: (context) {
@@ -856,6 +873,11 @@ class _AltroTelefono extends StatelessWidget {
               subtitle: Text(nomeLingua(context.l, scelta)),
               onTap: () => mostraScegliLingua(context),
             ),
+          ),
+          ListTile(
+            title: Text(context.l.aspettoTitolo),
+            subtitle: Text(nomeAspetto(context.l, SceltaAspetto.scelta.value)),
+            onTap: () => mostraScegliAspetto(context),
           ),
           const InterruttoreAggiornamenti(),
         ],

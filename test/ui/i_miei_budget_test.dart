@@ -7,6 +7,7 @@ import 'package:duckysaving/dati/dati_esempio.dart';
 import 'package:duckysaving/dati/sincronizzazione.dart';
 import 'package:duckysaving/main.dart';
 import 'package:duckysaving/ui/importa/schermata_importa.dart';
+import 'package:duckysaving/ui/stato_app.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -269,6 +270,56 @@ void main() {
     // L'app resta usabile.
     expect(find.text('Conto corrente'), findsWidgets);
     expect(tester.takeException(), isNull);
+    await chiudi(tester);
+  });
+
+  testWidgets('password attuale sbagliata: la sincronizzazione riparte', (
+    tester,
+  ) async {
+    final db = await avvia(tester);
+    final radice = Directory('${cartella.path}/condivisa')..createSync();
+    final stato = StatoApp.leggi(tester.element(find.byType(Navigator).first));
+    await tester.runAsync(() async {
+      await RegistroSinc(db).attiva(radice.path);
+      await stato.avviaSinc();
+    });
+
+    Future<void> scegli(String voce) async {
+      await tester.tap(find.byTooltip('Altre azioni'));
+      await attendi(tester);
+      await tester.tap(find.textContaining(voce));
+      await attendi(tester);
+    }
+
+    // La chiave si deriva in un altro isolato: tempo vero, non fotogrammi.
+    Future<void> attendiFinche(bool Function() fatto) async {
+      for (var i = 0; i < 100 && !fatto(); i++) {
+        await attendi(tester);
+      }
+      await attendi(tester);
+    }
+
+    await tester.tap(find.text(nomePrimoBudget));
+    await attendi(tester);
+    await scegli('Proteggi');
+    await tester.enterText(find.byType(TextField).at(0), 'password-giusta');
+    await tester.enterText(find.byType(TextField).at(1), 'password-giusta');
+    await tester.tap(find.widgetWithText(FilledButton, 'Proteggi'));
+    await attendiFinche(() => find.byType(TextField).evaluate().isEmpty);
+    final protetto = StatoApp.leggi(
+      tester.element(find.byType(Navigator).first),
+    );
+    expect(protetto.sinc, isNotNull);
+
+    await scegli('Togli la password');
+    await tester.enterText(find.byType(TextField), 'sbagliata');
+    await tester.tap(find.widgetWithText(FilledButton, 'Togli la password'));
+    await attendiFinche(
+      () => find.text('Password errata.').evaluate().isNotEmpty,
+    );
+    expect(find.text('Password errata.'), findsOneWidget);
+    expect(protetto.sinc, isNotNull);
+    await tester.runAsync(protetto.fermaSinc);
     await chiudi(tester);
   });
 

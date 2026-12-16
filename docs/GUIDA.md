@@ -92,6 +92,8 @@ Ogni budget ha conti, categorie e transazioni suoi: per esempio quello di casa e
 
 **Copie del budget** (menu del budget aperto, o Altro sul telefono): **Salva una copia ora** prima di un cambiamento grosso; **Ripristina** riporta il budget aperto com'era in quella copia, dopo averne salvata una di com'è adesso. Le copie restano finché non le elimini; se il budget è condiviso, il ripristino passa agli altri dispositivi come ogni modifica. Ctrl+Z non annulla un ripristino: si torna indietro dalla copia fatta prima.
 
+**Aspetto:** dalla barra laterale (Altro sul telefono), **Aspetto** cambia colori, navigazione e disposizione di Budget e Transazioni: Classico, Paperella, Notte o Nebbia. La scelta vale per questo dispositivo.
+
 ### Proteggere un budget con una password
 
 Dal menu del budget aperto, in "I miei budget", **Proteggi con password** cifra il budget: da quel momento si apre solo scrivendo la password, all'avvio o quando passi a quel budget. Ogni budget ha la sua password; gli altri restano come sono. La password deve avere almeno 8 caratteri.

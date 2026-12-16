@@ -222,7 +222,7 @@ class _NonAttivaState extends State<_NonAttiva> {
             padding: const EdgeInsets.only(top: 12),
             child: Text(
               _errore!,
-              style: stile(dimensione: 13, colore: const Color(0xFFB3261E)),
+              style: stile(dimensione: 13, colore: Colori.errore),
             ),
           ),
       ],
@@ -455,7 +455,7 @@ class _NonAttivaDropboxState extends State<_NonAttivaDropbox> {
             padding: const EdgeInsets.only(top: 12),
             child: Text(
               _errore!,
-              style: stile(dimensione: 13, colore: const Color(0xFFB3261E)),
+              style: stile(dimensione: 13, colore: Colori.errore),
             ),
           ),
       ],
@@ -518,7 +518,7 @@ class _Attiva extends StatelessWidget {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.lock_outline,
                         size: 16,
                         color: Colori.testoTenue,
@@ -607,13 +607,13 @@ class _StatoGiro extends StatelessWidget {
     if (stato.errore != null) {
       return Text(
         context.l.sncUltimoTentativo('${stato.errore}'),
-        style: stile(colore: const Color(0xFFB3261E)),
+        style: stile(colore: Colori.errore),
       );
     }
     final ultima = stato.ultima;
     return Row(
       children: [
-        const Icon(Icons.check_circle, color: Colori.accento, size: 18),
+        Icon(Icons.check_circle, color: Colori.accento, size: 18),
         const SizedBox(width: 8),
         Expanded(
           child: Text(

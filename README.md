@@ -27,7 +27,7 @@ App di budget personale a base zero (metodo delle buste): ogni euro disponibile 
 
 ## Stato
 
-Versione attuale: **0.1.26**, per Windows, Linux e Android.
+Versione attuale: **0.1.27**, per Windows, Linux e Android.
 
 Il progetto Flutter contiene il nucleo (importi in centesimi, database locale, logica del budget) e le schermate Budget, Transazioni, Report, Ricorrenti e Importa (da YNAB 4 e da fogli di calcolo), con test automatici. La sincronizzazione con Dropbox e il collegamento alle banche (desktop) funzionano.
 

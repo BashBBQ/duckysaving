@@ -327,6 +327,8 @@ void main() {
       expect(dividiArrotondando(5, 2), 3); // 2,5
       expect(dividiArrotondando(-5, 2), -3);
       expect(dividiArrotondando(0, 3), 0);
+      expect(dividiArrotondando(-10, 3), -3); // -3,33
+      expect(dividiArrotondando(-11, 2), -6); // -5,5
     });
   });
 

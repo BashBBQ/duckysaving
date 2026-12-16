@@ -342,8 +342,8 @@ class _SchermataTransazioniState extends State<SchermataTransazioni> {
                   ? null
                   : FloatingActionButton(
                       tooltip: context.l.aggiungiTransazione,
-                      backgroundColor: Colori.accento,
-                      foregroundColor: Colori.bianco,
+                      backgroundColor: Colori.primario,
+                      foregroundColor: Colori.suPrimario,
                       onPressed: () =>
                           apriNuovaTransazione(context, contoId: contoNuove),
                       child: const Icon(Icons.add),
@@ -378,6 +378,11 @@ class _SchermataTransazioniState extends State<SchermataTransazioni> {
     final vuoto = righe.isEmpty;
     // Con la tabella la prima voce è l'intestazione delle colonne.
     final intestazioneTabella = tabella != null && !vuoto ? 1 : 0;
+    final riquadro = BoxDecoration(
+      color: Colori.superficie,
+      border: Border.all(color: Colori.bordo),
+      borderRadius: BorderRadius.circular(Colori.raggioCarta),
+    );
     final lista = CustomScrollView(
       slivers: [
         SliverPadding(
@@ -439,11 +444,14 @@ class _SchermataTransazioniState extends State<SchermataTransazioni> {
               ),
               if (!vuoto)
                 DecoratedSliver(
-                  decoration: BoxDecoration(
-                    color: Colori.bianco,
-                    border: Border.all(color: Colori.bordo),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                  // Il riquadro unico: solo dove le righe non sono schede
+                  // staccate (Paperella, Notte sul telefono) né piatte
+                  // (Nebbia).
+                  decoration: switch (Colori.disposizione) {
+                    Disposizione.classica => riquadro,
+                    Disposizione.icone when tabella != null => riquadro,
+                    _ => const BoxDecoration(),
+                  },
                   sliver: SliverList.builder(
                     itemCount: righe.length + intestazioneTabella,
                     itemBuilder: (context, i) {

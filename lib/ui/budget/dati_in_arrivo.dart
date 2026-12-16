@@ -19,7 +19,7 @@ class BudgetInArrivo extends StatelessWidget {
       width: larghezza,
       decoration: BoxDecoration(
         color: Colori.testoTenue.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(Colori.raggio),
       ),
     );
     return SafeArea(

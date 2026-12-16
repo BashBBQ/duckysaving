@@ -410,7 +410,9 @@ DateTime? dataCella(Cella cella, OrdineData ordine) {
   if (cella.isEmpty) return null;
   final testo = cella.testo.trim();
   if (cella.numero) {
-    final giorni = int.tryParse(testo.split('.').first);
+    var giorni = int.tryParse(testo.split('.').first);
+    // Nel calendario 1904 il giorno 0 è 1462 giorni più avanti.
+    if (giorni != null && cella.data1904) giorni += 1462;
     if (giorni == null || giorni < 1 || giorni > 2958465) {
       throw CellaNonValida((l) => l.impCellaData(testo));
     }

@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../tema.dart';
 import '../../l10n/contesto.dart';
 
 import '../../dati/sincronizzazione.dart';
@@ -97,7 +98,7 @@ class _DialogoRicercaState extends State<_DialogoRicerca> {
           else
             Icon(
               _errore != null ? Icons.error_outline : Icons.search_off,
-              color: _errore != null ? const Color(0xFFB3261E) : null,
+              color: _errore != null ? Colori.errore : null,
               semanticLabel: _errore != null
                   ? context.l.sncErrore
                   : context.l.sncNessunRisultato,

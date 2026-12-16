@@ -18,12 +18,8 @@ const gruppi = [
 ];
 
 void main() {
-  test('media intera arrotondata, anche per i negativi', () {
-    expect(mediaIntera(10, 3), 3);
-    expect(mediaIntera(11, 2), 6);
-    expect(mediaIntera(-11, 2), -6);
-    expect(mediaIntera(-10, 3), -3);
-    expect(mediaIntera(5, 0), 0);
+  test('media di una riga senza mesi: zero', () {
+    expect(RigaMensile(id: 'x', valori: [], posizione: 0).media, 0);
   });
 
   test('periodi di sei e dodici mesi, anche a cavallo d\'anno', () {
