@@ -8,9 +8,27 @@ Personal zero-based budgeting app (the envelope method): every euro you have get
 - **Data:** local on each device, synced through a Dropbox folder.
 - **Import:** transactions and budget from Google Sheets and `.xlsx` files, and from YNAB 4.
 
+## Screenshots
+
+<table>
+<tr>
+<td align="center"><img src="docs/immagini/en/budget.png" alt="Screenshot: Budget" width="420"><br>Budget</td>
+<td align="center"><img src="docs/immagini/en/transazioni.png" alt="Screenshot: Transactions" width="420"><br>Transactions</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/immagini/en/report.png" alt="Screenshot: Reports" width="420"><br>Reports</td>
+<td align="center"><img src="docs/immagini/en/ricorrenti.png" alt="Screenshot: Recurring" width="420"><br>Recurring</td>
+</tr>
+<tr>
+<td colspan="2" align="center"><img src="docs/immagini/en/budget_telefono.png" alt="Screenshot: Budget on the phone" width="220"><br>Budget on the phone</td>
+</tr>
+</table>
+
 ## Status
 
-The Flutter project contains the core (amounts in cents, local database, budget logic) and the Budget, Transactions, Reports, Recurring and Import (from YNAB 4 and from spreadsheets) screens, with automated tests. Dropbox sync and the bank connection (desktop) work. Details in [docs/STATO.md](docs/STATO.md) (Italian).
+Current version: **0.1.25**, for Windows, Linux and Android.
+
+The Flutter project contains the core (amounts in cents, local database, budget logic) and the Budget, Transactions, Reports, Recurring and Import (from YNAB 4 and from spreadsheets) screens, with automated tests. Dropbox sync and the bank connection (desktop) work.
 
 ## Installing on Windows
 
@@ -45,7 +63,6 @@ The [user guide](docs/en/GUIDE.md) briefly explains the zero-based method and th
 |---|---|
 | [docs/en/GUIDE.md](docs/en/GUIDE.md) | User guide, with pictures |
 | [docs/GUIDA.md](docs/GUIDA.md) | The same guide in Italian |
-| [docs/STATO.md](docs/STATO.md) | Where we are and next steps (Italian) |
 | [docs/DECISIONI.md](docs/DECISIONI.md) | Technical choices and reasons (Italian) |
 | [docs/FUNZIONI.md](docs/FUNZIONI.md) | Planned features, screens and sample data (Italian) |
 | [docs/SETUP.md](docs/SETUP.md) | What to install to build on Windows, Linux and Android (Italian) |

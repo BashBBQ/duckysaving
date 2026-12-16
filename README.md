@@ -9,8 +9,27 @@ App di budget personale a base zero (metodo delle buste): ogni euro disponibile 
 - **Dati:** locali su ogni dispositivo, sincronizzati tramite una cartella su Google Drive o Dropbox.
 - **Importazione:** transazioni e budget da fogli Google e file `.xlsx`.
 
+## Schermate
+
+<table>
+<tr>
+<td align="center"><img src="docs/immagini/budget.png" alt="Schermata Budget" width="420"><br>Budget</td>
+<td align="center"><img src="docs/immagini/transazioni.png" alt="Schermata Transazioni" width="420"><br>Transazioni</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/immagini/report.png" alt="Schermata Report" width="420"><br>Report</td>
+<td align="center"><img src="docs/immagini/ricorrenti.png" alt="Schermata Ricorrenti" width="420"><br>Ricorrenti</td>
+</tr>
+<tr>
+<td colspan="2" align="center"><img src="docs/immagini/budget_telefono.png" alt="Schermata Budget su telefono" width="220"><br>Budget su telefono</td>
+</tr>
+</table>
+
 ## Stato
 
+Versione attuale: **0.1.25**, per Windows, Linux e Android.
+
+Il progetto Flutter contiene il nucleo (importi in centesimi, database locale, logica del budget) e le schermate Budget, Transazioni, Report, Ricorrenti e Importa (da YNAB 4 e da fogli di calcolo), con test automatici. La sincronizzazione con Dropbox e il collegamento alle banche (desktop) funzionano.
 
 ## Installare su Windows
 
