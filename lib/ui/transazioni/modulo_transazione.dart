@@ -466,8 +466,8 @@ class _ModuloTransazioneState extends State<ModuloTransazione> {
             _contiTrasferimentoLetti = true;
           }
           await _leggiParti(db);
-          // Modificando, restano scelte la categoria nascosta e il conto
-          // chiuso della transazione: il suo storico non si perde.
+          // Modificando, restano scelte la categoria nascosta e i conti
+          // chiusi della transazione (gli altri chiusi non si mostrano): il suo storico non si perde.
           final modifica = _t != null;
           return _DatiModulo(
             [
@@ -480,7 +480,9 @@ class _ModuloTransazioneState extends State<ModuloTransazione> {
             ],
             [
               ...await db.saldiConti(),
-              if (modifica) ...await db.saldiConti(chiusi: true),
+              if (modifica)
+                for (final c in await db.saldiConti(chiusi: true))
+                  if (c.conto.id == _contoId || c.conto.id == _versoContoId) c,
             ],
             await db.budgetDelMese(mese),
             await db.beneficiariPerModulo(),

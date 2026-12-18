@@ -8,7 +8,7 @@ The app speaks Italian and English. By default it follows the system language (I
 
 1. **Sync with Dropbox** on Windows, Linux and Android: share a budget from **Sync**, open it on the other devices with **Open a shared budget**; on Android **Browse Dropbox** picks the folder. If another device deletes the budget from the folder, **Share again** puts it back. See [Syncing between devices](#syncing-between-devices).
 2. **New year from this budget**, also with **No month (carry-over only)**: you start again with a clean budget, bringing along accounts, categories and what is available. See [Several budgets](#several-budgets).
-3. **Banks** (ING, Webank, N26, HYPE; Windows and Linux): transactions downloaded automatically and **consents to renew**, with the "To renew" notice. See [Banks](#banks).
+3. **Banks** (ING, Webank, N26, HYPE; Windows, Linux and Android): transactions downloaded automatically and **consents to renew**, with the "To renew" notice. See [Banks](#banks).
 4. **Password-protected budgets** and daily safety copies. See [Several budgets](#several-budgets).
 
 ## First steps
@@ -92,7 +92,20 @@ Every budget has its own accounts, categories and transactions: for example the 
 
 **Budget copies** (menu of the open budget, or More on the phone): **Save a copy now** before a big change; **Restore** brings the open budget back as it was in that copy, after saving a copy of how it is now. Copies stay until you delete them; if the budget is shared, the restore reaches the other devices like any change. Ctrl+Z does not undo a restore: you go back from the copy made before.
 
-**Appearance:** from the sidebar (More on the phone), **Appearance** changes the app's colours, navigation and the layout of Budget and Transactions: Classic, Duckling, Night or Mist. The choice applies to this device.
+### Appearance
+
+From the sidebar (More on the phone), **Appearance** changes the app's colours, navigation and the layout of Budget and Transactions. The choice applies to this device.
+
+1. **Classic:** the default look.
+2. **Duckling:** warm backgrounds, duckling yellow and a sidebar on the left.
+
+   ![Duckling appearance](../immagini/aspetto_paperella.png)
+3. **Night:** dark theme.
+
+   ![Night appearance](../immagini/aspetto_notte.png)
+4. **Mist:** light tones and green, with navigation along the top.
+
+   ![Mist appearance](../immagini/aspetto_nebbia.png)
 
 ### Protecting a budget with a password
 
@@ -111,6 +124,7 @@ From the menu of the open budget, in "My budgets", **Protect with password** enc
 With the **"+"** button next to ACCOUNTS in the sidebar you create a **New account**: name, type (checking account, savings account, cash, credit card), **opening balance** and the date it applies to. The opening balance goes into "To be assigned" of that date's month; for a credit card with a debt, write it with a minus.
 
 - **Off budget:** for investments, loans and credits. The balance is tracked, but the account does not count in the Total, the Budget and the Reports (except the Net worth tab).
+- A **closed** account no longer appears among the accounts you can pick when editing a transaction (the one already used stays, if the transaction is on it); its history stays visible.
 - To change an account's name, type or opening balance use **"Edit account"** in Transactions, or right-click the account in the sidebar.
 - Tapping **Total** under the accounts opens the register of all accounts together. If off-budget accounts exist, below them there is also **Grand total**: the sum of all open accounts, on and off budget (closed ones are excluded).
 
@@ -322,7 +336,7 @@ In the Sync screen you see when the last alignment happened and the other connec
 
 ## Banks
 
-Connecting to banks is **optional**: the app works perfectly without it, writing transactions by hand or importing them from files. With the **Banks** section the app can download by itself the transactions of **ING**, **Webank**, **N26** and **HYPE** through Enable Banking, only on Windows and Linux; **on Android banks are not supported**. **HYPE** and **Webank** are **in beta: tried but not guaranteed**.
+Connecting to banks is **optional**: the app works perfectly without it, writing transactions by hand or importing them from files. With the **Banks** section the app can download by itself the transactions of **ING**, **Webank**, **N26** and **HYPE** through Enable Banking, on Windows, Linux and Android. **HYPE, Webank, N26 and ING are tried and working.** **Other banks** depend on Enable Banking and are **not verified** (see "Trying another bank" below).
 
 **What you need (once, free for personal use).** The DuckySaving app has no shared access to banks: everyone uses their own, because the project's Enable Banking app is in "restricted" mode, for its owner's personal use only. So:
 
@@ -331,7 +345,7 @@ Connecting to banks is **optional**: the app works perfectly without it, writing
 3. Press **Activate by linking accounts** and connect one of your banks: the app stays active only for your own accounts.
 4. In DuckySaving, **Banks** section, type the **Application ID** and press **Save**, then **Import .pem key** and choose the downloaded file (if the file is named like the Application ID, the app reads it by itself). After importing, the `.pem` file can be removed from the computer.
 
-1. **Credentials:** step 4 above (Application ID and `.pem` key). They stay in this computer's keychain, not in the budget nor on Dropbox: on another computer they must be entered again.
+1. **Credentials:** step 4 above (Application ID and `.pem` key). They stay in this computer's keychain, not in the budget nor on Dropbox: on another computer they must be entered again. To avoid renewing consent on every computer, in **Banks** you can turn on **Share the session between my devices** (off by default, applies to all devices of the budget, needs sync): the session of each account goes into a file in the shared folder, encrypted if the budget has a password, **in plain text** if it has none (the app warns you and asks for «I understand»). Turning it off deletes the files.
 2. **Connect bank:** choose the bank; the browser opens, sign in and authorise. A DuckySaving page shows a code: copy it and paste it in the app (the whole address is fine too; it works only once, if it was already used press "Connect bank" again). Then choose which app account each bank account corresponds to; an off-budget account is fine too, and the link can be changed later from "Change app account…" in the account's menu.
 3. **Update from the bank:** downloads the booked transactions. Before the first download choose **Everything** or **From** a date; the date is changed from the account's menu ("Start date…"). A transaction already downloaded is not repeated. The same download, for all banks together, starts from the refresh icon next to the DuckySaving name (on the phone, in the top bar): when done, "Updated at 9:40, 3 new transactions" appears, which opens "Downloaded transactions".
 4. **Expenses written by hand:** a transaction with the same amount as one of your expenses, on the same day or within 5 days, confirms it instead of duplicating it (bank icon in the register). If there is more than one candidate, the transaction goes to **To match**, which shows the transaction and the candidates with all details: choose "Same transaction" or "New", or **Ignore** to leave it out. Transactions arriving from the bank, new or matched, are already **reconciled**; in matched ones the bank's text is added at the end of your note. **Find duplicates** proposes the pairs already imported twice: you confirm each pair and can undo. **See downloaded transactions** shows every bank transaction and where it ended up: matched to one of your expenses or to a recurring one, added as new (with the category), to match or ignored; tap a row to open the transaction. A transaction deleted or moved to another account is not recreated by later downloads: if needed, write it again by hand. Transactions in a currency other than the euro are not imported.
@@ -346,11 +360,31 @@ Connecting to banks is **optional**: the app works perfectly without it, writing
 
 Without a network the app works as always: only the download needs the connection.
 
+### Trying another bank
+
+For a bank not listed above, not verified:
+
+1. Connect it with **Connect bank**.
+2. Read balance and transactions with **Update from the bank**.
+3. Check amounts, dates and payees against the bank's own app or website.
+4. When the consent expires, renew the session with **Renew**.
+5. Report the outcome with an issue on [GitHub](https://github.com/BashBBQ/duckysaving/issues).
+
+### Using your own callback (optional)
+
+By default the app uses the page hosted by the project. If you prefer your own page (or redirect):
+
+1. **Host the page.** Copy `docs/modello-callback/callback.html` (no dependencies) to GitHub Pages or any static https hosting: the final address, for example `https://yourname.github.io/callback.html`, is your redirect.
+2. **Register it in Enable Banking**, in your application, as the redirect URL: it must match **exactly** the one the app will use.
+3. **Enter it in the app:** «Banks», «Return address», then **Save**. **Restore default** goes back to the project's. Only `https://` is accepted; it stays on this device, not in the budget or on Dropbox.
+
+Alternatively any https redirect that can show you the address works: after signing in to the bank copy the **whole** address from the browser bar (it contains `?code=…`) and paste it in the app instead of the code.
+
 ## Data and privacy
 
 1. **Your data stays on your device.** Each budget is a file on the device; the app works without a network and has no server of its own nor an account. No statistics or telemetry.
 2. **What goes through Dropbox** (only if you share a budget): the budget's changes, in a folder of *your* Dropbox. On Android the app obtains the permission with Dropbox's authorisation, without knowing your password. With **Protect with password** the files in the folder are encrypted, the name too. If you share nothing, Dropbox is not involved.
-3. **What goes through banks** (only if you use **Banks**): the transactions and balances of the accounts you connect come from your bank through Enable Banking and end up in the device's budget. The key and sessions stay in the computer's keychain, not in the budget nor on Dropbox. When disconnecting, the transactions already downloaded stay.
+3. **What goes through banks** (only if you use **Banks**): the transactions and balances of the accounts you connect come from your bank through Enable Banking and end up in the device's budget. The key and sessions stay in the computer's keychain, not in the budget nor on Dropbox (sessions go to the shared folder only if you turn on «Share the session», see above). When disconnecting, the transactions already downloaded stay.
 4. **Updates:** the app reads only a small public file with the latest version number and sends no data.
 5. **Backups:** every day the app saves a copy of the budget (the last 14), and with **Save a copy now** you make one yourself. They are on the same device: to protect yourself from a failure or theft also keep a copy elsewhere, with **Export to Excel** or by sharing the budget with a second device.
 6. **Exporting and deleting:** **Export to Excel** takes all the data out (with **Anonymise** if you need to show it). Deleting a budget from "My budgets" removes it from the device.

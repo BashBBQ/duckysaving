@@ -40,7 +40,7 @@ Check of 30 November on the public list `https://enablebanking.com/api/aspsps?co
 
 ## Proposed architecture
 
-1. **Secure key.** In the system keychain (`flutter_secure_storage` library: Keystore on Android, Secret Service on Linux, Credential Manager on Windows), never in the database or in the budgets synced with Dropbox. The app id and the sessions go there too, **not** in the budget: the link is per device. The shared budget receives only the transactions, as today.
+1. **Secure key.** In the system keychain (`flutter_secure_storage` library: Keystore on Android, Secret Service on Linux, Credential Manager on Windows), never in the database or in the budgets synced with Dropbox. The app id and the sessions go there too, **not** in the budget: the link is per device. The shared budget receives only the transactions. One exception, only if you turn on "Share the session between my devices" in Banks (DECISIONS entry 74): the session and `uid` of each account are also copied into `.banca` files in the shared folder (encrypted in budgets with a password, **in plain text** in the others); the Application ID and `.pem` key never are.
 2. **Return from the bank.** Registered `redirect_url`: `https://bashbbq.github.io/duckysaving/callback`. It is a static page (GitHub Pages) that reads `code`, `state` and any `error` from the address and shows them with a "Copy" button, without sending or saving them. Flow: the app calls `POST /auth` with a random `state` and opens the `url` in the browser; after logging in to the bank the page shows the code; the user copies and pastes it in the app, which checks the shown `state` and calls `POST /sessions`. Works the same on Windows, Linux and Android, without a local server. The code is valid for a few minutes and only once.
 3. **Isolated module.** `lib/banche/`: `enable_banking.dart` (JWT with the `cryptography`/`pointycastle` package, HTTP calls) and pure logic in `lib/core/` (amount conversion, duplicates, rules), testable without network. Amounts: the string `"12.34"` is converted to cents by moving the decimal point over the digits, never with `double` (as for spreadsheet import, entry 23).
 4. **Linking accounts.** New table `collegamenti_banca` (schema version 10): existing `conto_id`, bank, bank-side account `uid`, consent expiry, date of last download. Created by choosing, for each bank account, which app account it matches. Amounts end up in the existing accounts.
@@ -70,3 +70,7 @@ The bank connection is optional and desktop only (not on Android). The owner's E
 - The "personal" connection is for your own linked accounts only; do not use it for third parties.
 - Daily limits not verified.
 - The return page depends on GitHub Pages: if it does not respond, the code can still be read from the browser address bar (`?code=...`).
+
+## Own callback
+
+The return address can be changed in «Banks» (device keychain, https only, restorable; default is the project's callback). Page template in `docs/modello-callback/`; steps in the guide, «Using your own callback».

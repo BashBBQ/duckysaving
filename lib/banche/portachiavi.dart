@@ -1,7 +1,9 @@
 /// Segreti del collegamento alle banche nel portachiavi di sistema
 /// (Secret Service su Linux, Credential Manager su Windows, Keystore su
-/// Android): id dell'app, chiave privata e sessioni. Mai nel budget, nel
-/// repository o su Dropbox (BANCHE.md, punto 1). Valgono per il dispositivo.
+/// Android): id dell'app, chiave privata e sessioni. Mai nel budget né nel
+/// repository (BANCHE.md, punto 1). Valgono per il dispositivo; solo le
+/// sessioni, con l'opzione «Condividi la sessione», vanno anche nella
+/// cartella condivisa (`sessione_condivisa.dart`).
 library;
 
 import 'dart:convert';
@@ -10,6 +12,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../core/movimenti_banca.dart' show MovimentoSospeso;
 import '../core/saldo_banca.dart';
+import 'enable_banking.dart' as eb;
 
 /// Sessione salvata per un conto collegato.
 typedef SessioneSalvata = ({String sessione, String uid});
@@ -80,6 +83,24 @@ class SegretiBanca {
   Future<String?> chiavePem() => portachiavi.leggi(_chiave);
   Future<void> salvaChiavePem(String pem) => portachiavi.scrivi(_chiave, pem);
 
+  static const _ritorno = 'enablebanking.indirizzo_ritorno';
+
+  /// Indirizzo di ritorno in uso: quello scelto sul dispositivo o il
+  /// predefinito. Non va nel budget né nella sincronizzazione.
+  Future<String> indirizzoRitorno() async {
+    final v = (await portachiavi.leggi(_ritorno))?.trim();
+    return v == null || !eb.indirizzoRitornoValido(v) ? eb.indirizzoRitorno : v;
+  }
+
+  /// Salva un indirizzo https; ne rifiuta altri con [FormatException].
+  Future<void> salvaIndirizzoRitorno(String testo) async {
+    final v = testo.trim();
+    if (!eb.indirizzoRitornoValido(v)) throw FormatException(v);
+    await portachiavi.scrivi(_ritorno, v);
+  }
+
+  Future<void> ripristinaIndirizzoRitorno() => portachiavi.elimina(_ritorno);
+
   Future<void> eliminaCredenziali() async {
     await portachiavi.elimina(_idApp);
     await portachiavi.elimina(_chiave);
@@ -97,17 +118,40 @@ class SegretiBanca {
     }
   }
 
-  Future<void> salvaSessione(String collegamento, SessioneSalvata s) async {
+  static String _creata(String collegamento) =>
+      'enablebanking.sessione_creata.$collegamento';
+
+  /// Quando è nata la sessione salvata, per scegliere la più recente tra
+  /// quelle dei dispositivi (`SessioneCondivisa`); `null` se non si sa.
+  Future<DateTime?> creataSessione(String collegamento) async {
+    final ms = int.tryParse(
+      await portachiavi.leggi(_creata(collegamento)) ?? '',
+    );
+    return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms);
+  }
+
+  /// Salva la sessione; [creata] è l'ora di nascita (adesso se manca).
+  Future<void> salvaSessione(
+    String collegamento,
+    SessioneSalvata s, {
+    DateTime? creata,
+  }) async {
     await portachiavi.scrivi(
       _sessione(collegamento),
       jsonEncode({'sessione': s.sessione, 'uid': s.uid}),
+    );
+    await portachiavi.scrivi(
+      _creata(collegamento),
+      '${(creata ?? DateTime.now()).millisecondsSinceEpoch}',
     );
     // Sessione nuova: il consenso è stato rinnovato.
     await impostaDaRinnovare(collegamento, false);
   }
 
-  Future<void> eliminaSessione(String collegamento) =>
-      portachiavi.elimina(_sessione(collegamento));
+  Future<void> eliminaSessione(String collegamento) async {
+    await portachiavi.elimina(_sessione(collegamento));
+    await portachiavi.elimina(_creata(collegamento));
+  }
 
   static String _saldo(String collegamento) =>
       'enablebanking.saldo.$collegamento';

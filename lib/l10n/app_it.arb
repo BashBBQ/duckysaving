@@ -2472,6 +2472,14 @@
       }
     }
   },
+  "bnSaldoDisponibileRiga": "Saldo disponibile: {importo}",
+  "@bnSaldoDisponibileRiga": {
+    "placeholders": {
+      "importo": {
+        "type": "String"
+      }
+    }
+  },
   "bnCompresiAccantonamenti": "Compresi gli accantonamenti: {nomi}.",
   "@bnCompresiAccantonamenti": {
     "placeholders": {
@@ -3467,6 +3475,7 @@
   "errNomeBudgetDoppio": "C'è già un budget con questo nome.",
   "nomePrimoBudget": "Il mio budget",
   "aspettoTitolo": "Aspetto",
+  "licenzeTitolo": "Licenze",
   "aspettoClassico": "Classico",
   "aspettoPaperella": "Paperella",
   "aspettoNotte": "Notte",
@@ -3490,5 +3499,25 @@
         "type": "String"
       }
     }
-  }
+  },
+  "bnRitornoTitolo": "Indirizzo di ritorno",
+  "bnRitornoSpiega": "È la pagina a cui la banca rimanda dopo l'accesso. Deve coincidere esattamente con quello registrato in Enable Banking. Resta su questo dispositivo, solo https.",
+  "bnRitornoEtichetta": "Indirizzo di ritorno (https)",
+  "bnRitornoRipristina": "Ripristina predefinito",
+  "bnRitornoNonValido": "L'indirizzo di ritorno deve iniziare con https:// e avere un nome di sito.",
+  "bnRitornoSalvato": "Indirizzo di ritorno salvato su questo dispositivo.",
+  "bnRitornoRipristinato": "Indirizzo di ritorno predefinito ripristinato.",
+  "bnCondividiTitolo": "Sessione condivisa tra i miei dispositivi",
+  "bnCondividiSpiega": "Un nuovo consenso su un dispositivo annulla quello degli altri. Con questa opzione ogni dispositivo di questo budget copia la propria sessione nella cartella condivisa e usa la più recente. Vale per tutti i dispositivi dello stesso budget. Application ID e chiave .pem restano solo su ogni dispositivo.",
+  "bnCondividiEtichetta": "Condividi la sessione tra i miei dispositivi",
+  "bnCondividiServeSinc": "Serve la sincronizzazione del budget con una cartella condivisa.",
+  "bnCondividiAvvisoTitolo": "Condividere la sessione?",
+  "bnCondividiAvvisoProtetto": "La sessione di ogni conto collegato viene copiata nella cartella condivisa, cifrata con la chiave dei dati del budget. Chi ha accesso alla cartella e conosce la password del budget può usarla finché non scade o non viene revocata. Puoi spegnere l'opzione quando vuoi: i file con le sessioni vengono cancellati.",
+  "bnCondividiAvvisoChiaro": "ATTENZIONE: questo budget non ha una password. La sessione di ogni conto collegato verrà scritta IN CHIARO nella cartella condivisa. Chiunque abbia accesso alla cartella (anche solo a Dropbox) può leggerla; con la chiave .pem e l'Application ID potrebbe usarla per leggere i tuoi conti, finché non scade o non viene revocata. Per cifrarla, imposta prima una password al budget. Puoi spegnere l'opzione quando vuoi: i file con le sessioni vengono cancellati.",
+  "bnCondividiHoCapito": "Ho capito",
+  "bnCondividiHoCapitoChiaro": "Ho capito: la sessione sarà scritta in chiaro",
+  "bnCondividiConferma": "Condividi",
+  "bnCondividiConfermaChiaro": "Condividi in chiaro",
+  "bnCondividiAttivata": "Sessione condivisa tra i dispositivi.",
+  "bnCondividiSpenta": "Condivisione spenta: i file con le sessioni sono stati cancellati."
 }

@@ -193,6 +193,20 @@ void main() {
       final corpo = jsonDecode(chiamate.first.$3!) as Map;
       expect(corpo['aspsp'], {'name': 'ING', 'country': 'IT'});
       expect(corpo['redirect_url'], indirizzoRitorno);
+      risposte.insert(0, (
+        stato: 200,
+        corpo: jsonEncode({'url': 'https://banca/y'}),
+      ));
+      await client.avviaAutorizzazione(
+        banca: 'ING',
+        stato: 'st',
+        scadenza: DateTime.utc(2027, 5, 29),
+        redirect: 'https://esempio.it/ritorno',
+      );
+      expect(
+        (jsonDecode(chiamate.last.$3!) as Map)['redirect_url'],
+        'https://esempio.it/ritorno',
+      );
       expect(corpo['state'], 'st');
       expect((corpo['access'] as Map)['valid_until'], startsWith('2027-05-29'));
 

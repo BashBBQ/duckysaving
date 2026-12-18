@@ -17,6 +17,13 @@ import '../l10n/contesto.dart';
 const indirizzoApi = 'https://api.enablebanking.com';
 const indirizzoRitorno = 'https://bashbbq.github.io/duckysaving/callback';
 
+/// Vero se [testo] è un indirizzo https con un host: l'unico tipo accettato
+/// come indirizzo di ritorno.
+bool indirizzoRitornoValido(String testo) {
+  final u = Uri.tryParse(testo.trim());
+  return u != null && u.scheme == 'https' && u.host.isNotEmpty;
+}
+
 /// Errore dell'API o della chiave, con un messaggio da mostrare.
 class ErroreBanca implements Exception {
   const ErroreBanca(this.messaggio, {this.codice});
@@ -298,6 +305,7 @@ class EnableBanking {
     required String stato,
     required DateTime scadenza,
     String paese = 'IT',
+    String redirect = indirizzoRitorno,
   }) async {
     final r = await _chiama(
       'POST',
@@ -306,7 +314,7 @@ class EnableBanking {
         'access': {'valid_until': scadenza.toUtc().toIso8601String()},
         'aspsp': {'name': banca, 'country': paese},
         'state': stato,
-        'redirect_url': indirizzoRitorno,
+        'redirect_url': redirect,
         'psu_type': 'personal',
         'language': 'it',
       },

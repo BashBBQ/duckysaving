@@ -10,6 +10,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../banche/enable_banking.dart';
 import '../../banche/portachiavi.dart';
+import '../../banche/sessione_condivisa.dart';
+import '../../dati/protezione.dart' show CartellaCifrata;
 import '../../core/consenso_banca.dart';
 import '../../core/importo.dart';
 import '../../core/saldo_banca.dart';
@@ -80,6 +82,7 @@ class SchermataBanche extends StatefulWidget {
 
 class _SchermataBancheState extends State<SchermataBanche> {
   final _idApp = TextEditingController();
+  final _ritorno = TextEditingController();
   bool _chiavePresente = false;
   bool _pronto = false;
   String? _occupato;
@@ -96,13 +99,16 @@ class _SchermataBancheState extends State<SchermataBanche> {
   @override
   void dispose() {
     _idApp.dispose();
+    _ritorno.dispose();
     super.dispose();
   }
 
   Future<void> _caricaCredenziali() async {
     String? id;
     String? pem;
+    var ritorno = '';
     try {
+      ritorno = await segretiBanca.indirizzoRitorno();
       id = await segretiBanca.idApp();
       pem = await segretiBanca.chiavePem();
     } catch (_) {
@@ -111,6 +117,7 @@ class _SchermataBancheState extends State<SchermataBanche> {
     if (!mounted) return;
     setState(() {
       _idApp.text = id ?? '';
+      _ritorno.text = ritorno;
       _chiavePresente = pem != null;
       _pronto = true;
     });
@@ -156,6 +163,24 @@ class _SchermataBancheState extends State<SchermataBanche> {
     }
     await segretiBanca.salvaIdApp(id);
     _avvisa(l.bnAppIdSalvato);
+  });
+
+  Future<void> _salvaRitorno() => _lavora(context.l.bnSalvo, () async {
+    final l = context.l;
+    try {
+      await segretiBanca.salvaIndirizzoRitorno(_ritorno.text);
+    } on FormatException {
+      throw ErroreBanca(l.bnRitornoNonValido);
+    }
+    _ritorno.text = await segretiBanca.indirizzoRitorno();
+    _avvisa(l.bnRitornoSalvato);
+  });
+
+  Future<void> _ripristinaRitorno() => _lavora(context.l.bnSalvo, () async {
+    final l = context.l;
+    await segretiBanca.ripristinaIndirizzoRitorno();
+    _ritorno.text = await segretiBanca.indirizzoRitorno();
+    _avvisa(l.bnRitornoRipristinato);
   });
 
   Future<void> _importaChiave() => _lavora(context.l.bnImportoChiave, () async {
@@ -238,6 +263,7 @@ class _SchermataBancheState extends State<SchermataBanche> {
       banca: banca.nome,
       stato: stato,
       scadenza: scadenza,
+      redirect: await segretiBanca.indirizzoRitorno(),
     );
     await launchUrl(url, mode: LaunchMode.externalApplication);
     if (!mounted) return;
@@ -254,9 +280,11 @@ class _SchermataBancheState extends State<SchermataBanche> {
     // Anche i conti fuori budget: i loro movimenti non toccano il budget.
     final conti = [for (final s in await db.saldiConti()) s.conto];
     if (!mounted) return;
+    final app = StatoApp.leggi(context);
     final scelte = await _abbina(sessione.conti, conti, esistenti);
     if (scelte == null) return;
     var collegati = 0;
+    final condivisa = await app.sessioneCondivisa();
     for (final c in sessione.conti) {
       final contoId = scelte[c.hash];
       if (contoId == null) continue;
@@ -267,10 +295,23 @@ class _SchermataBancheState extends State<SchermataBanche> {
         descrizione: c.descrizione,
         scadenzaConsenso: sessione.scadenza,
       );
+      final creata = DateTime.now();
       await segretiBanca.salvaSessione(c.hash, (
         sessione: sessione.id,
         uid: c.uid,
-      ));
+      ), creata: creata);
+      try {
+        await condivisa?.pubblica(
+          c.hash,
+          (sessione: sessione.id, uid: c.uid),
+          banca: banca.nome,
+          scadenza: sessione.scadenza,
+          creata: creata,
+        );
+      } catch (e) {
+        // Cartella non raggiungibile: il collegamento vale comunque qui.
+        debugPrint('Sessione condivisa non pubblicata: $e');
+      }
       collegati++;
     }
     _avvisa(
@@ -376,8 +417,13 @@ class _SchermataBancheState extends State<SchermataBanche> {
     var daRinnovare = const <String>[];
     await _lavora(context.l.bnScaricoMovimenti, () async {
       final l = context.l;
-      final esito = await StatoApp.leggi(context).aggiornatoreBanche
-          .scarica(StatoApp.leggi(context).db, collegamenti, l);
+      final stato = StatoApp.leggi(context);
+      final esito = await stato.aggiornatoreBanche.scarica(
+        stato.db,
+        collegamenti,
+        l,
+        condivisa: await stato.sessioneCondivisa(),
+      );
       if (esito == null) return;
       if (esito.problemi.isEmpty) {
         _avvisa(esito.riepilogo(l));
@@ -497,9 +543,15 @@ class _SchermataBancheState extends State<SchermataBanche> {
     context.l.bnScollego,
     () async {
       final l = context.l;
-      final db = StatoApp.leggi(context).db;
+      final stato = StatoApp.leggi(context);
+      final db = stato.db;
       final s = await segretiBanca.sessione(c.id);
       await segretiBanca.eliminaSessione(c.id);
+      try {
+        await (await stato.sessioneCondivisa())?.rimuovi(c.id);
+      } catch (e) {
+        debugPrint('Sessione condivisa non rimossa: $e');
+      }
       await segretiBanca.eliminaSaldi(c.id);
       await segretiBanca.salvaSospesi(c.id, const []);
       await segretiBanca.salvaAccantonati(c.id, const []);
@@ -570,6 +622,8 @@ class _SchermataBancheState extends State<SchermataBanche> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           _credenziali(),
+                          const SizedBox(height: 24),
+                          _condivisione(),
                           const SizedBox(height: 24),
                           _collegamenti(),
                           const SizedBox(height: 24),
@@ -646,8 +700,151 @@ class _SchermataBancheState extends State<SchermataBanche> {
             ),
         ],
       ),
+      const SizedBox(height: 16),
+      Text(context.l.bnRitornoTitolo, style: stile(dimensione: 14, peso: 700)),
+      Text(
+        context.l.bnRitornoSpiega,
+        style: stile(dimensione: 13, colore: Colori.testoTenue),
+      ),
+      const SizedBox(height: 8),
+      TextField(
+        key: const Key('indirizzo-ritorno'),
+        controller: _ritorno,
+        decoration: InputDecoration(labelText: context.l.bnRitornoEtichetta),
+        onSubmitted: (_) => _salvaRitorno(),
+      ),
+      Wrap(
+        spacing: 8,
+        children: [
+          TextButton(
+            key: const Key('salva-ritorno'),
+            onPressed: _salvaRitorno,
+            child: Text(context.l.salva),
+          ),
+          TextButton(
+            key: const Key('ripristina-ritorno'),
+            onPressed: _ripristinaRitorno,
+            child: Text(context.l.bnRitornoRipristina),
+          ),
+        ],
+      ),
     ],
   );
+
+  /// Opzione «Condividi la sessione tra i miei dispositivi» (voce 74).
+  Widget _condivisione() => FutureBuilder<(SessioneCondivisa?, bool)>(
+    key: ValueKey('condivisione-$_versione'),
+    future: () async {
+      final c = await StatoApp.leggi(context).sessioneCondivisa();
+      return (c, c != null && await c.attiva());
+    }(),
+    builder: (context, snap) {
+      final c = snap.data?.$1;
+      final attiva = snap.data?.$2 ?? false;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _titolo(context.l.bnCondividiTitolo),
+          Text(
+            context.l.bnCondividiSpiega,
+            style: stile(dimensione: 13, colore: Colori.testoTenue),
+          ),
+          SwitchListTile(
+            key: const Key('condividi-sessione'),
+            contentPadding: EdgeInsets.zero,
+            title: Text(context.l.bnCondividiEtichetta),
+            subtitle: snap.hasData && c == null
+                ? Text(context.l.bnCondividiServeSinc)
+                : null,
+            value: attiva,
+            onChanged: c == null ? null : (v) => _condividi(c, v),
+          ),
+        ],
+      );
+    },
+  );
+
+  Future<void> _condividi(SessioneCondivisa c, bool accendi) async {
+    final l = context.l;
+    if (accendi) {
+      final chiaro = c.cartella is! CartellaCifrata;
+      if (!await _confermaCondivisione(chiaro)) return;
+    }
+    await _lavora(l.bnSalvo, () async {
+      if (accendi) {
+        final db = StatoApp.leggi(context).db;
+        await c.accendi(segretiBanca, [
+          for (final x in await db.elencoCollegamentiBanca())
+            (id: x.id, banca: x.banca, scadenza: x.scadenzaConsenso),
+        ]);
+        _avvisa(l.bnCondividiAttivata);
+      } else {
+        await c.spegni();
+        _avvisa(l.bnCondividiSpenta);
+      }
+    });
+    if (mounted) setState(() => _versione++);
+  }
+
+  /// Avviso con «Ho capito» esplicito; senza password il testo è più duro e
+  /// la conferma dice che la sessione sarà in chiaro.
+  Future<bool> _confermaCondivisione(bool chiaro) async {
+    var capito = false;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, aggiorna) => AlertDialog(
+          title: Text(context.l.bnCondividiAvvisoTitolo),
+          content: SizedBox(
+            width: 480,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    chiaro
+                        ? context.l.bnCondividiAvvisoChiaro
+                        : context.l.bnCondividiAvvisoProtetto,
+                    key: const Key('avviso-condivisione'),
+                    style: chiaro ? TextStyle(color: Colori.errore) : null,
+                  ),
+                  CheckboxListTile(
+                    key: const Key('ho-capito-condivisione'),
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    value: capito,
+                    onChanged: (v) => aggiorna(() => capito = v ?? false),
+                    title: Text(
+                      chiaro
+                          ? context.l.bnCondividiHoCapitoChiaro
+                          : context.l.bnCondividiHoCapito,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(context.l.annulla),
+            ),
+            FilledButton(
+              key: const Key('conferma-condivisione'),
+              onPressed: capito ? () => Navigator.pop(context, true) : null,
+              child: Text(
+                chiaro
+                    ? context.l.bnCondividiConfermaChiaro
+                    : context.l.bnCondividiConferma,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    return ok ?? false;
+  }
 
   Widget _collegamenti() => ListenableBuilder(
     listenable: StatoApp.leggi(context).aggiornatoreBanche,
@@ -733,6 +930,7 @@ class _SchermataBancheState extends State<SchermataBanche> {
                       dati.saldiBanca[c.id],
                       dati.saldiApp[c.contoId] ?? 0,
                       inAttesa: dati.inAttesa[c.contoId] ?? const [],
+                      sospesi: dati.sospesi[c.id] ?? const [],
                       accantonati: [
                         for (final id
                             in dati.accantonati[c.id] ?? const <String>[])

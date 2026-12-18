@@ -9,7 +9,7 @@ import 'dart:convert';
 
 import '../l10n/app_localizations.dart';
 import 'importo.dart';
-import 'movimenti_banca.dart' show centesimiBanca;
+import 'movimenti_banca.dart' show MovimentoSospeso, centesimiBanca;
 
 /// Che cosa misura un saldo della banca.
 enum TipoSaldoBanca {
@@ -248,6 +248,7 @@ List<String> testoConfrontoSaldo(
   int saldoApp, {
   List<MovimentoInAttesa> inAttesa = const [],
   List<ContoAccantonato> accantonati = const [],
+  List<MovimentoSospeso> sospesi = const [],
 }) {
   if (saldi == null) return const [];
   final conAccantonati = accantonati.fold(saldoApp, (s, a) => s + a.saldo);
@@ -272,6 +273,12 @@ List<String> testoConfrontoSaldo(
       .join(', ');
   final spiegata = attesa.fold(0, (s, m) => s + m.importo);
   final resto = c.differenza - spiegata;
+  // Disponibile = saldo della banca meno i movimenti in sospeso e meno gli
+  // accantonamenti; si mostra solo se è diverso dal saldo della banca.
+  final disponibile =
+      c.saldoBanca +
+      sospesi.fold<int>(0, (s, m) => s + m.importo) -
+      accantonati.fold<int>(0, (s, a) => s + a.saldo);
   final righe = [
     l.bnSaldoBanca(
       tipo,
@@ -279,6 +286,8 @@ List<String> testoConfrontoSaldo(
       formattaImporto(c.saldoBanca, conValuta: true),
       formattaImporto(c.saldoApp, conValuta: true),
     ),
+    if (disponibile != c.saldoBanca)
+      l.bnSaldoDisponibileRiga(formattaImporto(disponibile, conValuta: true)),
     if (accantonati.isNotEmpty) l.bnCompresiAccantonamenti(nomiAccantonati),
     if (c.coincide) l.bnSaldiCoincidono,
     if (attesa.isNotEmpty)

@@ -12,4 +12,4 @@ For a code change:
 4. If you change the tables in `lib/dati/database.dart`, run `dart run build_runner build`.
 5. In tests and examples use invented data only: never real names, amounts, IBANs, cards, emails or keys.
 
-By submitting a change you agree that it is distributed under the project's GPL-3.0 licence.
+By submitting a change you agree that it is distributed under the project's licence, GPL-3.0 or later.

@@ -1,6 +1,6 @@
 # Licenze delle dipendenze
 
-DuckySaving è distribuito con licenza GPL-3.0 (vedi `LICENSE`). Pacchetti
+DuckySaving è distribuito con licenza GPL-3.0 o successive (vedi `LICENSE`). Pacchetti
 Dart usati (diretti e transitivi, compresi gli strumenti di sviluppo),
 tutti con licenze compatibili con la GPL-3.0. I font in `assets/fonts/`
 sono sotto SIL Open Font License (`OFL-*.txt`). Elenco generato con

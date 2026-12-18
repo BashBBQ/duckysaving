@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:duckysaving/banche/enable_banking.dart';
 import 'package:duckysaving/l10n/app_localizations.dart';
 import 'package:duckysaving/banche/portachiavi.dart';
+import 'package:duckysaving/core/movimenti_banca.dart' show MovimentoSospeso;
 import 'package:duckysaving/core/saldo_banca.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -128,9 +129,39 @@ void main() {
         accantonati: [ContoAccantonato(nome: 'Bombardini 2027', saldo: 22600)],
       );
       expect(t[0], contains('DuckySaving: 285,40 €'));
-      expect(t[1], contains('Bombardini 2027 226,00 €'));
-      expect(t[2], 'In attesa di addebito: 5,99 € (Telefono).');
+      expect(t[1], 'Saldo disponibile: 65,39 €');
+      expect(t[2], contains('Bombardini 2027 226,00 €'));
+      expect(t[3], 'In attesa di addebito: 5,99 € (Telefono).');
       expect(t.any((r) => r.startsWith('Differenza')), isFalse);
+    });
+
+    test('saldo disponibile: contabile meno sospesi e accantonamenti', () {
+      final saldi = saldiDaJson([_saldo('CLBD', '516.64')], quando: _ora);
+      final t = testoConfrontoSaldo(
+        l,
+        saldi,
+        29064,
+        accantonati: [ContoAccantonato(nome: 'Bombardini 2027', saldo: 22600)],
+        sospesi: [
+          MovimentoSospeso(importo: -1420, nome: 'A'),
+          MovimentoSospeso(importo: -400, nome: 'B'),
+          MovimentoSospeso(importo: -3012, nome: 'C'),
+        ],
+      );
+      expect(t[1], 'Saldo disponibile: 242,32 €');
+      expect(t[2], startsWith('Compresi gli accantonamenti'));
+    });
+
+    test('senza sospesi né accantonati il disponibile non compare', () {
+      final saldi = saldiDaJson([_saldo('CLBD', '10.00')], quando: _ora);
+      expect(
+        testoConfrontoSaldo(
+          l,
+          saldi,
+          1000,
+        ).any((r) => r.contains('disponibile:')),
+        isFalse,
+      );
     });
 
     test('senza accantonati la riga non compare', () {

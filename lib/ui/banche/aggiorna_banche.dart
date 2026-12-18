@@ -3,12 +3,11 @@
 /// con la riga «Aggiornato alle 9:40, 3 nuovi movimenti».
 library;
 
-import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
 
 import '../../banche/enable_banking.dart';
+import '../../banche/sessione_condivisa.dart';
 import '../../core/movimenti_banca.dart'
     show inSospesoDaJson, movimentiDaJson, nonInEuro;
 import '../../core/saldo_banca.dart';
@@ -124,8 +123,9 @@ class AggiornatoreBanche extends ChangeNotifier {
   Future<EsitoScarico?> scarica(
     DatabaseDuckySaving db,
     List<CollegamentoBanca> collegamenti,
-    AppLocalizations l,
-  ) async {
+    AppLocalizations l, {
+    SessioneCondivisa? condivisa,
+  }) async {
     if (_inCorso) return null;
     _inCorso = true;
     notifyListeners();
@@ -147,6 +147,8 @@ class AggiornatoreBanche extends ChangeNotifier {
       };
       for (final c in collegamenti) {
         if (chiusi.contains(c.contoId)) continue;
+        // Un altro dispositivo può aver rinnovato il consenso.
+        await condivisa?.adotta(segretiBanca, c.id);
         final s = await segretiBanca.sessione(c.id);
         if (s == null || c.scadenzaConsenso.isBefore(DateTime.now())) {
           await segretiBanca.impostaDaRinnovare(c.id, true);
@@ -170,8 +172,21 @@ class AggiornatoreBanche extends ChangeNotifier {
           dal = inizio;
         }
         try {
-          final righe = await client.movimenti(s.uid, dal);
-          await _leggiSaldi(client, c.id, s.uid);
+          var uid = s.uid;
+          List<Object?> righe;
+          try {
+            righe = await client.movimenti(uid, dal);
+          } on ErroreBanca catch (e) {
+            // Sessione revocata: forse un altro dispositivo ne ha una nuova.
+            if (!e.consensoScaduto ||
+                condivisa == null ||
+                !await condivisa.adotta(segretiBanca, c.id)) {
+              rethrow;
+            }
+            uid = (await segretiBanca.sessione(c.id))!.uid;
+            righe = await client.movimenti(uid, dal);
+          }
+          await _leggiSaldi(client, c.id, uid);
           final esito = await db.importaMovimentiBanca(
             c.contoId,
             movimentiDaJson(righe),
@@ -327,7 +342,14 @@ Future<void> aggiornaTutteLeBanche(
   collegamenti = await db.elencoCollegamentiBanca();
   if (!context.mounted) return;
   try {
-    final esito = await aggiornatore.scarica(db, collegamenti, context.l);
+    final condivisa = await stato.sessioneCondivisa();
+    if (!context.mounted) return;
+    final esito = await aggiornatore.scarica(
+      db,
+      collegamenti,
+      context.l,
+      condivisa: condivisa,
+    );
     if (esito == null || !context.mounted) return;
     if (esito.problemi.isNotEmpty) {
       final rinnova = await mostraProblemaBanca(
@@ -363,8 +385,7 @@ Future<void> aggiornaTutteLeBanche(
   }
 }
 
-/// Icona di aggiornamento: compare solo sul desktop (su Android le banche non
-/// sono supportate, DECISIONI 42) con almeno una banca collegata e
+/// Icona di aggiornamento: compare con almeno una banca collegata e
 /// diventa un indicatore mentre scarica. [chiaro] per lo sfondo scuro della
 /// barra laterale.
 class PulsanteAggiornaBanche extends StatelessWidget {
@@ -379,11 +400,6 @@ class PulsanteAggiornaBanche extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // I collegamenti arrivano anche sul telefono con la sincronizzazione, ma
-    // lì mancano le credenziali.
-    if (defaultTargetPlatform == TargetPlatform.android) {
-      return const SizedBox.shrink();
-    }
     final aggiornatore = StatoApp.leggi(context).aggiornatoreBanche;
     return Osserva<int>(
       carica: (db) async => (await db.elencoCollegamentiBanca()).length,

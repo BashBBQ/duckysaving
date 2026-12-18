@@ -93,7 +93,7 @@ BEGIN
             VALUE "FileDescription", "DuckySaving" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "duckysaving" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 io.github.bashbbq. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 io.github.bashbbq. GPL-3.0-or-later." "\0"
             VALUE "OriginalFilename", "duckysaving.exe" "\0"
             VALUE "ProductName", "DuckySaving" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"

@@ -432,10 +432,10 @@ Ogni voce riporta la scelta, il motivo e le alternative scartate.
 
 **Scelta (30 novembre 2026), piano in `BANCHE.md`:**
 
-- **Segreti nel portachiavi** (`flutter_secure_storage`): Application ID, chiave `.pem` (importata da file) e, per ogni conto collegato, sessione e `uid`.  I valori si salvano in base64: su Linux il plugin rompe il suo JSON con un valore su più righe e l'app si chiude alla lettura. Mai nel budget, nel repository, nei log o su Dropbox.
+- **Segreti nel portachiavi** (`flutter_secure_storage`): Application ID, chiave `.pem` (importata da file) e, per ogni conto collegato, sessione e `uid`.  I valori si salvano in base64: su Linux il plugin rompe il suo JSON con un valore su più righe e l'app si chiude alla lettura. Mai nel budget, nel repository né nei log. Application ID e chiave `.pem` non lasciano mai il portachiavi; le sessioni vanno anche nella cartella condivisa solo con l'opzione della voce 74.
 - **JWT RS256** firmato in locale (`pointycastle`), valido un'ora. Chiave PKCS#8 o PKCS#1.
 - **Ritorno dalla banca** con la pagina `https://bashbbq.github.io/duckysaving/callback`: si incolla il codice (o l'indirizzo intero); l'app controlla lo `state`.
-- **Tabella `collegamenti_banca`** (schema 10) nel budget, senza segreti: chiave = `identification_hash` del conto (stabile tra un consenso e l'altro; l'`uid` cambia a ogni sessione), conto dell'app, banca, descrizione, scadenza del consenso, ultimo scarico. Si sincronizza; su un altro dispositivo serve "Rinnova" per avere la sessione locale.
+- **Tabella `collegamenti_banca`** (schema 10) nel budget, senza segreti: chiave = `identification_hash` del conto (stabile tra un consenso e l'altro; l'`uid` cambia a ogni sessione), conto dell'app, banca, descrizione, scadenza del consenso, ultimo scarico. Si sincronizza; su un altro dispositivo la sessione arriva dalla cartella condivisa solo con l'opzione della voce 74, altrimenti serve "Rinnova".
 - **Colonna `transazioni.id_esterno`:** `entry_reference`, altrimenti `transaction_id`, altrimenti un hash di data, importo, causale e numero d'ordine. `entry_reference` è unico solo per conto: il confronto si fa sul conto collegato.
 - **Doppioni:** stesso id = già scaricato; solo movimenti `BOOK`. Importi con `centesimiDaNumero`, segno da `credit_debit_indicator`.
 - **Abbinamento con le spese scritte a mano (30 novembre 2026):** contro le transazioni del conto non ancora legate alla banca, compreso il lato del conto di un trasferimento (niente saldi iniziali), stesso importo in centesimi. Un movimento non si abbina a più voci la cui somma torna: una ricorrente con importo diverso (es. 16 + 36 contro 72) resta separata e va corretta a mano. Stessa data: abbinata. Entro 5 giorni: abbinata se è l'unica candidata e non è candidata di altri movimenti dello stesso scarico; altrimenti il movimento va nella tabella `movimenti_da_abbinare` (schema 11, fuori dal budget) e nella lista "Da abbinare", dove si sceglie "Stesso movimento" o "Nuovo". L'abbinata riceve l'id della banca e tiene data, categoria e note dell'utente; nel registro ha l'icona della banca ("Confermata dalla banca", come le scaricate).
@@ -451,10 +451,10 @@ Ogni voce riporta la scelta, il motivo e le alternative scartate.
 
 ## 42. Banche: dispositivo, pagina di ritorno, N26 e HYPE (30 novembre 2026)
 
-- **Collegamento per dispositivo:** Application ID, chiave `.pem` e sessioni stanno solo nel portachiavi del dispositivo, mai nel budget né su Dropbox. Su un altro dispositivo si importano di nuovo la chiave e si usa "Rinnova".
+- **Collegamento per dispositivo:** Application ID e chiave `.pem` stanno solo nel portachiavi del dispositivo, mai nel budget né su Dropbox: su un altro dispositivo si importano di nuovo. Le sessioni stanno nel portachiavi e, con l'opzione «Condividi la sessione tra i miei dispositivi» (voce 74), anche nella cartella condivisa; senza l'opzione su un altro dispositivo si usa "Rinnova".
 - **Repository pubblico `bashbbq.github.io`:** ospita la pagina di ritorno `/duckysaving/callback`, statica, che mostra `code` e `state` senza inviarli né salvarli; dal 30 novembre 2026 anche `duckysaving/versione.json` e le release pubbliche con i file da scaricare (voce 30). Niente altro va in quel repository.
 - **N26 e HYPE:** i primi tentativi davano 0 conti con la sessione `AUTHORIZED`; il 30 novembre, sistemato il consenso, funzionano come ING e Webank. Beneficiari presi da `creditor`/`debtor` o dalla causale, come per le altre banche; regole di accorciamento specifiche solo se servono dopo i primi scarichi veri.
-- **Android:** collegamento alle banche non supportato per ora.
+- **Android:** collegamento non supportato fino al 18 dicembre 2026; da allora abilitato per la prova (voce 75).
 
 ## 43. Banche: conti fuori budget e «Da abbinare» (30 novembre 2026)
 
@@ -581,7 +581,7 @@ Quando una ricorrente crea una transazione (automatica o confermata), cerca sul 
 
 ## 62. Android: Banche in «Altro» e filtro «Senza categoria» (5 dicembre 2026)
 
-- **Banche:** su Android la voce «Banche» non compare in «Altro», perché il collegamento alle banche è solo desktop (voce 42).
+- **Banche:** la voce «Banche» in «Altro» non compariva su Android; dal 18 dicembre 2026 compare (voce 75).
 - **Filtro «Senza categoria» in «Movimenti scaricati»:** stessa regola della voce 54, per le uscite collegate a una transazione senza categoria; i trasferimenti restano esclusi. Il filtro non cambia i conti.
 
 ## 63. Confronto del saldo della banca (6 dicembre 2026)
@@ -658,3 +658,24 @@ Quando una ricorrente crea una transazione (automatica o confermata), cerca sul 
 - **Come:** ogni aspetto è una `Palette` in `lib/ui/tema.dart`, con i colori indicati per ruolo; le schermate leggono `Colori.x`. Al cambio si ricostruisce e ridipinge tutto, senza perdere lo stato. La scelta sta in `aspetto.json`, fuori dai budget.
 - **Disposizione:** la decide `Palette.disposizione` (classica, alta = Nebbia, icone = Notte, carte = Paperella). I riquadri di Notte valgono con un solo mese a schermo.
 - **Regola:** nelle schermate niente colori scritti a mano; un colore nuovo è un ruolo in `Palette`, con la sua coppia in `test/ui/aspetto_test.dart`.
+
+## Indirizzo di ritorno personalizzabile (17 dicembre 2026)
+
+- **Perché:** chi ospita da sé la pagina di ritorno non dipende dal sito del progetto.
+- **Come:** `SegretiBanca.indirizzoRitorno()` (portachiavi, mai nel budget né nella sincronizzazione); predefinito `indirizzoRitorno`; solo https; `avviaAutorizzazione(redirect:)` lo usa in `POST /auth`. Il modello della pagina è `docs/modello-callback/callback.html`. Sessioni e sincronizzazione banche invariate.
+
+## 74. Sessione della banca condivisa tra i dispositivi (17 dicembre 2026)
+
+- **Perché:** un nuovo consenso (N26, HYPE, Webank…) su un dispositivo invalida quello degli altri.
+- **Opzione «Condividi la sessione tra i miei dispositivi»** in «Banche»: spenta di default, per budget (vale per tutti i suoi dispositivi); serve la sincronizzazione con una cartella. Si accende con una finestra di avviso e un «Ho capito» esplicito; si spegne quando si vuole e cancella tutti i file `.banca` e il marcatore.
+- **Dove:** nella cartella del budget, `condivisione.banca` (marcatore) e un file `<dispositivo>.banca` per dispositivo, scritto solo da lui (niente conflitti). Per conto (`identification_hash`): `sessione`, `uid`, `banca`, `scadenza`, `creata`. Non entrano nel database né nei backup.
+- **Cifratura:** budget con password, file cifrato con la chiave dei dati (`CartellaCifrata`). Budget senza password: file **in chiaro**, con avviso più duro e conferma «Ho capito: la sessione sarà scritta in chiaro». Cambiare la protezione del budget crea un budget nuovo nella cartella e ritira i vecchi file: l'opzione si riaccende a mano.
+- **Quale sessione:** per ogni conto vince la `creata` più recente non scaduta; se è più nuova di quella del portachiavi la si copia lì (`SessioneCondivisa.adotta`, prima di ogni scarico). Rinnovo e collegamento pubblicano subito la propria; scollegare toglie il conto dal proprio file.
+- **REVOKED_SESSION:** si rilegge la cartella e, se c'è una sessione più nuova, si riprova una volta; solo se manca o fallisce di nuovo si propone «Rinnova».
+- **Limiti:** nessun errore di cartella blocca le banche (senza rete vale la sessione locale). Application ID e chiave `.pem` restano solo nel portachiavi. Codice: `lib/banche/sessione_condivisa.dart`.
+
+## 75. Banche su Android, in prova (18 dicembre 2026)
+
+- **Scelta:** tolti i blocchi Android a «Banche» in «Altro», al tasto di aggiornamento e all'avviso dei consensi. Le voci 42 e 62 restano per la storia.
+- **Come funziona:** stesso flusso del desktop: credenziali nel Keystore (`flutter_secure_storage`), `.pem` scelto con il selettore di file, collegamento nel browser e codice incollato dalla pagina di ritorno. Nessun permesso nuovo.
+- **Stato:** non provato su un telefono vero; l'APK di prova passa dal proprietario prima del merge in `main`.

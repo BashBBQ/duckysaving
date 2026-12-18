@@ -431,7 +431,7 @@ Each entry gives the choice, the reason and the alternatives rejected.
 
 **Choice (30 November 2026), plan in `BANKS.md`:**
 
-- **Secrets in the keychain** (`flutter_secure_storage`): Application ID, `.pem` key (imported from file) and, for each linked account, session and `uid`. Values are saved in base64: on Linux the plugin breaks its JSON with a multi-line value and the app closes on reading. Never in the budget, repository, logs or Dropbox.
+- **Secrets in the keychain** (`flutter_secure_storage`): Application ID, `.pem` key (imported from file) and, for each linked account, session and `uid`. Values are saved in base64: on Linux the plugin breaks its JSON with a multi-line value and the app closes on reading. Never in the budget, repository or logs. Application ID and `.pem` key never leave the keychain; sessions also go to the shared folder only with the option of entry 74.
 - **JWT RS256** signed locally (`pointycastle`), valid one hour. PKCS#8 or PKCS#1 key.
 - **Return from the bank** with the page `https://bashbbq.github.io/duckysaving/callback`: paste the code (or the whole address); the app checks the `state`.
 - **Table `collegamenti_banca`** (schema 10) in the budget, without secrets: key = the account's `identification_hash` (stable across consents; the `uid` changes at each session), app account, bank, description, consent expiry, last download. It syncs; on another device "Renew" is needed to get the local session.
@@ -450,7 +450,7 @@ Each entry gives the choice, the reason and the alternatives rejected.
 
 ## 42. Banks: device, return page, N26 and HYPE (30 November 2026)
 
-- **Connection per device:** Application ID, `.pem` key and sessions are only in the device keychain, never in the budget or on Dropbox. On another device import the key again and use "Renew".
+- **Connection per device:** Application ID and `.pem` key are only in the device keychain, never in the budget or on Dropbox: import them again on another device. Sessions are in the keychain and, with the option "Share the session between my devices" (entry 74), also in the shared folder; without the option use "Renew" on another device.
 - **Public repository `bashbbq.github.io`:** hosts the return page `/duckysaving/callback`, static, which shows `code` and `state` without sending or saving them; since 30 November 2026 also `duckysaving/versione.json` and the public releases with the files to download (entry 30). Nothing else goes in that repository.
 - **N26 and HYPE:** the first attempts gave 0 accounts with the session `AUTHORIZED`; on 30 November, after fixing the consent, they work like ING and Webank. Payees taken from `creditor`/`debtor` or the description, as for other banks; specific shortening rules only if needed after the first real downloads.
 - **Android:** bank connection not supported for now.
@@ -650,3 +650,18 @@ When a recurrence creates a transaction (automatic or confirmed), it looks on th
 - **Download:** a «new» movement with the same account and sign within 5 days of a pending due item, or of the next one not yet prepared (which is prepared then), becomes the recurrence's transaction: bank amount, date and text, recurrence category and note, reconciled; outcome «Matched to a recurrence», no «New transaction without category». Matches to hand transactions and doubtful ones take precedence.
 - **Known limit:** only account, sign and date are checked; for a variable expense another payment near the due date could be chosen instead of the bill.
 - **Sync:** the field travels like any column (entry 47); apps not updated ignore it and treat the recurrence as variable to confirm.
+
+## Custom return address (17 December 2026)
+
+- **Why:** anyone hosting their own return page does not depend on the project's site.
+- **How:** `SegretiBanca.indirizzoRitorno()` (keychain, never in the budget or sync); default `indirizzoRitorno`; https only; `avviaAutorizzazione(redirect:)` uses it in `POST /auth`. Page template: `docs/modello-callback/callback.html`. Bank sessions and sync unchanged.
+
+## 74. Bank session shared between devices (17 December 2026)
+
+- **Why:** a new consent (N26, HYPE, Webank…) on one device invalidates the others'.
+- **Option "Share the session between my devices"** in "Banks": off by default, per budget (applies to all its devices); needs sync with a folder. Turning it on shows a warning and needs an explicit "I understand"; it can be turned off at any time and deletes every `.banca` file and the marker.
+- **Where:** in the budget folder, `condivisione.banca` (marker) and one `<device>.banca` per device, written only by that device (no conflicts). Per account (`identification_hash`): `sessione`, `uid`, `banca`, `scadenza`, `creata`. Not in the database or backups.
+- **Encryption:** budget with password, file encrypted with the data key (`CartellaCifrata`). Budget without password: file in **plain text**, with a harsher warning and the confirmation "I understand: the session will be written in plain text". Changing the budget's protection creates a new budget in the folder and retires the old files: the option must be turned on again by hand.
+- **Which session:** per account the most recent non-expired `creata` wins; if newer than the keychain one it is copied there (`SessioneCondivisa.adotta`, before each download). Linking and renewing publish theirs at once; disconnecting removes the account from the device's own file.
+- **REVOKED_SESSION:** the folder is read again and, if a newer session is there, one retry; only if missing or failing again "Renew" is proposed.
+- **Limits:** a folder error never blocks banks (offline the local session is used). Application ID and `.pem` key stay only in the keychain. Code: `lib/banche/sessione_condivisa.dart`.

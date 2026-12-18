@@ -1,72 +1,85 @@
 # DuckySaving
 
-[English](README.en.md)
+**[English](#english) · [Italiano](#italiano)**
 
-App di budget personale a base zero (metodo delle buste): ogni euro disponibile viene assegnato a una categoria prima di essere speso.
+<a id="english"></a>
 
-- **Piattaforme:** Windows, Linux, Android, da un'unica base di codice.
-- **Tecnologia:** Flutter (Dart) con database SQLite locale.
-- **Dati:** locali su ogni dispositivo, sincronizzati tramite una cartella su Google Drive o Dropbox.
-- **Importazione:** transazioni e budget da fogli Google e file `.xlsx`.
+## English
 
-## Schermate
+Personal zero-based budgeting app (the envelope method): every euro you have gets assigned to a category before it is spent. Windows, Linux and Android, one codebase (Flutter). Italian and English.
 
 <table>
 <tr>
-<td align="center"><img src="docs/immagini/budget.png" alt="Schermata Budget" width="420"><br>Budget</td>
-<td align="center"><img src="docs/immagini/transazioni.png" alt="Schermata Transazioni" width="420"><br>Transazioni</td>
-</tr>
-<tr>
-<td align="center"><img src="docs/immagini/report.png" alt="Schermata Report" width="420"><br>Report</td>
-<td align="center"><img src="docs/immagini/ricorrenti.png" alt="Schermata Ricorrenti" width="420"><br>Ricorrenti</td>
-</tr>
-<tr>
-<td colspan="2" align="center"><img src="docs/immagini/budget_telefono.png" alt="Schermata Budget su telefono" width="220"><br>Budget su telefono</td>
+<td align="center"><img src="docs/immagini/en/budget.png" alt="Budget" width="420"><br>Budget</td>
+<td align="center"><img src="docs/immagini/en/transazioni.png" alt="Transactions" width="420"><br>Transactions</td>
 </tr>
 </table>
 
-## Stato
+### Download
 
-Versione attuale: **0.1.27**, per Windows, Linux e Android.
+Latest version: **0.1.28**. Get it from the [download page](https://bashbbq.github.io/duckysaving/) or the [Releases page](https://github.com/BashBBQ/bashbbq.github.io/releases/latest).
 
-Il progetto Flutter contiene il nucleo (importi in centesimi, database locale, logica del budget) e le schermate Budget, Transazioni, Report, Ricorrenti e Importa (da YNAB 4 e da fogli di calcolo), con test automatici. La sincronizzazione con Dropbox e il collegamento alle banche (desktop) funzionano.
+1. **Linux:** AppImage or archive.
+2. **Windows:** zip, unsigned. If SmartScreen warns you: right-click the zip, **Properties**, tick **Unblock**, then extract; or **More info → Run anyway**.
+3. **Android:** APK (allow installation from this source).
 
-## Installare su Windows
+### The zero-based method
 
-L'eseguibile non è firmato, quindi Windows può mostrare l'avviso di SmartScreen. Il modo più semplice per evitarlo:
+You only budget the money you actually have. Every euro is given a job (rent, food, savings…) until **To assign** reaches zero; when you spend, the amount comes out of that category's envelope. See the [guide](docs/en/GUIDE.md).
 
-1. Prima di estrarre lo zip, tasto destro sul file e **Proprietà**.
-2. Spunta **Sblocca** e premi **Applica**.
-3. Estrai lo zip in una cartella e avvia `duckysaving.exe`.
+### Your data stays yours
 
-Se l'avviso compare lo stesso, premi **Ulteriori informazioni** e poi **Esegui comunque**.
+Everything is stored on your device, the app works offline and has no account or server of ours. Optional sync goes through a folder in your own Dropbox. See [PRIVACY.md](PRIVACY.md).
 
-## Collegamento alle banche (facoltativo)
+### Banks (optional)
 
-L'app funziona senza collegare nessuna banca. Su Windows e Linux si possono scaricare i movimenti di ING, Webank, N26 e HYPE tramite Enable Banking; **HYPE** e **Webank** sono in beta, provate ma non garantite. **Su Android le banche non sono supportate.**
+You can download bank transactions through [Enable Banking](https://enablebanking.com/). It uses **your own** Enable Banking application (the project's one is restricted to personal use): create an application in PRODUCTION with redirect `https://bashbbq.github.io/duckysaving/callback`, download its `.pem` key, then enter the Application ID and import the key in the app's **Banks** section. Steps in the [guide](docs/en/GUIDE.md#banks). Available on Windows, Linux and Android.
 
-L'app Enable Banking del progetto è «restricted», solo per uso personale del proprietario, quindi ognuno usa la propria:
+1. **Tried and working:** HYPE, Webank, N26, ING.
+2. **Other banks** depend on Enable Banking and are **not verified**. To try one: connect it; read balance and transactions; check amounts, dates and payees against your bank; renew the session when it expires. Please report the outcome in an [issue](https://github.com/BashBBQ/duckysaving/issues).
 
-1. Registrati su [enablebanking.com](https://enablebanking.com/sign-in/) (gratis per uso personale).
-2. Crea una tua applicazione in ambiente PRODUCTION, con redirect `https://bashbbq.github.io/duckysaving/callback`, e scarica la chiave `.pem` che ti viene data.
-3. Attiva l'applicazione con «Activate by linking accounts».
-4. In DuckySaving, sezione **Banche**, inserisci l'Application ID e premi **Importa chiave .pem**.
+### License
 
-La chiave resta nel portachiavi del tuo computer. Dettagli nella [guida](docs/GUIDA.md#banche).
+Free software under the [GNU GPL version 3 or later](LICENSE) (GPL-3.0-or-later). Dependency licenses: [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES) and the in-app **Licenses** page. To contribute see [CONTRIBUTING.en.md](CONTRIBUTING.en.md). Developer docs: [docs/](docs/).
 
-## Come si usa
+---
 
-La [guida all'uso](docs/GUIDA.md) spiega in breve il metodo a base zero e le schermate dell'app.
+<a id="italiano"></a>
 
-## Documentazione
+## Italiano
 
-| File | Contenuto |
-|---|---|
-| [docs/GUIDA.md](docs/GUIDA.md) | Guida all'uso: il metodo e come si usa l'app, con le immagini |
-| [docs/DECISIONI.md](docs/DECISIONI.md) | Scelte tecniche e relative motivazioni |
-| [docs/FUNZIONI.md](docs/FUNZIONI.md) | Funzioni previste, schermate e dati di esempio |
-| [docs/SETUP.md](docs/SETUP.md) | Cosa installare per compilare su Windows, Linux e Android |
+App di budget personale a base zero (metodo delle buste): ogni euro disponibile viene assegnato a una categoria prima di essere speso. Windows, Linux e Android, un'unica base di codice (Flutter). In italiano e in inglese.
 
-## Licenza
+<table>
+<tr>
+<td align="center"><img src="docs/immagini/budget.png" alt="Budget" width="420"><br>Budget</td>
+<td align="center"><img src="docs/immagini/transazioni.png" alt="Transazioni" width="420"><br>Transazioni</td>
+</tr>
+</table>
 
-DuckySaving è software libero, distribuito con licenza [GNU GPL versione 3](LICENSE) (solo versione 3). Le licenze delle dipendenze sono elencate in [docs/LICENZE_DIPENDENZE.md](docs/LICENZE_DIPENDENZE.md); i font Inter e Space Grotesk sono sotto SIL Open Font License (`assets/fonts/OFL-*.txt`). Per contribuire vedi [CONTRIBUTING.md](CONTRIBUTING.md).
+### Scaricare
+
+Ultima versione: **0.1.28**. Dalla [pagina dei download](https://bashbbq.github.io/duckysaving/) o dalle [release](https://github.com/BashBBQ/bashbbq.github.io/releases/latest).
+
+1. **Linux:** AppImage o archivio.
+2. **Windows:** zip, non firmato. Se SmartScreen avvisa: tasto destro sullo zip, **Proprietà**, spunta **Sblocca**, poi estrai; oppure **Ulteriori informazioni → Esegui comunque**.
+3. **Android:** APK (consenti l'installazione da questa fonte).
+
+### Il metodo a base zero
+
+Fai il budget solo del denaro che hai davvero. Ogni euro riceve un compito (affitto, spesa, risparmi…) finché **Da assegnare** arriva a zero; quando spendi, l'importo esce dalla busta di quella categoria. Vedi la [guida](docs/GUIDA.md).
+
+### I dati restano tuoi
+
+Tutto è sul tuo dispositivo, l'app funziona senza rete e non ha account né server nostri. La sincronizzazione, facoltativa, passa da una cartella del *tuo* Dropbox. Vedi [PRIVACY.md](PRIVACY.md).
+
+### Banche (facoltativo)
+
+I movimenti delle banche si scaricano tramite [Enable Banking](https://enablebanking.com/), con **la tua** applicazione (quella del progetto è limitata all'uso personale): crea un'applicazione in PRODUCTION con redirect `https://bashbbq.github.io/duckysaving/callback`, scarica la chiave `.pem`, poi in **Banche** inserisci l'Application ID e importa la chiave. Passi nella [guida](docs/GUIDA.md#banche). Disponibili su Windows, Linux e Android.
+
+1. **Provate e funzionanti:** HYPE, Webank, N26, ING.
+2. **Le altre banche** dipendono da Enable Banking e **non sono verificate**. Per provarne una: collegala; leggi saldo e movimenti; controlla importi, date e beneficiari confrontandoli con la banca; rinnova la sessione alla scadenza. Segnala l'esito con una [issue](https://github.com/BashBBQ/duckysaving/issues).
+
+### Licenza
+
+Software libero con licenza [GNU GPL versione 3 o successive](LICENSE) (GPL-3.0-or-later). Licenze delle dipendenze: [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES) e pagina **Licenze** nell'app. Per contribuire vedi [CONTRIBUTING.md](CONTRIBUTING.md). Documentazione per chi sviluppa: [docs/](docs/).

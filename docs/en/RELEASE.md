@@ -15,7 +15,7 @@ AppImage: `tool/crea_appimage.sh <version>` after `flutter build linux --release
 
 Manual steps to publish a new version (rules in `DECISIONS.md`, entries 30 and 36). The code repository is private: the files to download must also go in a release of the public repository `BashBBQ/bashbbq.github.io`, which is the page opened by «Download».
 
-1. Bump `version:` in `pubspec.yaml` (e.g. `0.1.3+4`) and the current version in both READMEs, with clean `flutter analyze` and `flutter test`.
+1. Bump `version:` in `pubspec.yaml` (e.g. `0.1.3+4`) and the current version in the README (twice: English and Italian), with clean `flutter analyze` and `flutter test`.
 2. Build: signed APK and Linux bundle on Linux, Windows zip on the Windows PC (`duckysaving-<version>-windows-x64.zip`, with `sqlite3mc.dll`). On Windows: `flutter clean`, `flutter pub get`, `flutter build windows --release`, then zip the content of `build\windows\x64\runner\Release`. Without `flutter clean` old files remain (`sqlite3.dll`, `native_assets.json`), which are not needed.
    Linux package: the archive must contain the files **directly** in `duckysaving-<version>/` (without the `bundle` folder). From the freshly built bundle:
 

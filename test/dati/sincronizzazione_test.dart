@@ -182,6 +182,30 @@ void main() {
     expect(cat.obiettivoImporto, 20000);
   });
 
+  test('un secondo giro senza modifiche non rilegge il registro', () async {
+    await a.impostaObiettivo(
+      id.categorie['Spesa alimentare']!,
+      const Obiettivo(importo: 10000),
+    );
+    await ra.invia(cartella);
+    expect(await rb.ricevi(cartella), greaterThan(0));
+    // Senza il contatore delle righe lette resta solo la cache a saltare il file.
+    await b.customStatement('DELETE FROM sinc_letti');
+    expect(await rb.ricevi(cartella), 0);
+
+    // Una riga aggiunta in coda viene applicata comunque.
+    await a.impostaObiettivo(
+      id.categorie['Spesa alimentare']!,
+      const Obiettivo(importo: 20000),
+    );
+    await ra.invia(cartella);
+    expect(await rb.ricevi(cartella), greaterThan(0));
+    final cat = (await b.categorieOrdinate())
+        .map((c) => c.$2)
+        .firstWhere((c) => c.id == id.categorie['Spesa alimentare']);
+    expect(cat.obiettivoImporto, 20000);
+  });
+
   test('il registro si scrive in coda e si riscrive se è cambiato', () async {
     final info = await ra.info();
     final file = File('${tmp.path}/${info.budgetId}/${info.dispositivo}.jsonl');

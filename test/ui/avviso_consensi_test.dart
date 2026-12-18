@@ -5,7 +5,6 @@ import 'package:duckysaving/dati/database.dart';
 import 'package:duckysaving/ui/banche/schermata_banche.dart';
 import 'package:duckysaving/ui/budget/schermata_budget.dart';
 import 'package:duckysaving/ui/stato_app.dart';
-import 'package:flutter/foundation.dart';
 import 'package:duckysaving/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -69,10 +68,6 @@ void main() {
           ),
         );
         await attendi();
-        if (defaultTargetPlatform == TargetPlatform.android) {
-          expect(find.byKey(avviso), findsNothing);
-          return;
-        }
         expect(find.text('Consenso scaduto: ING'), findsOneWidget);
 
         await tester.tap(find.text('Consenso scaduto: ING'));
@@ -85,6 +80,7 @@ void main() {
           await attendi();
         }
 
+        await tester.pumpAndSettle(); // Su Android la transizione è più lunga.
         await tester.tap(find.byTooltip('Nascondi fino al prossimo avvio'));
         await attendi();
         expect(find.byKey(avviso), findsNothing);

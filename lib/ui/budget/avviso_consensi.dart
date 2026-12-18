@@ -2,8 +2,6 @@
 /// per scadere: porta alla schermata Banche, dove c'è «Rinnova».
 library;
 
-import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/consenso_banca.dart';
@@ -23,9 +21,7 @@ class AvvisoConsensi extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Su Android le banche non sono supportate (DECISIONI 42).
-    if (defaultTargetPlatform == TargetPlatform.android ||
-        StatoApp.di(context).avvisoConsensiNascosto) {
+    if (StatoApp.di(context).avvisoConsensiNascosto) {
       return const SizedBox.shrink();
     }
     final l = context.l;

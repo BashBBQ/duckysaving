@@ -96,6 +96,12 @@ void main() {
     }
     expect(find.text('Chiave privata: manca'), findsOneWidget);
     expect(find.text('Collega banca'), findsOneWidget);
+    // Senza sincronizzazione l'opzione di condividere la sessione non c'è.
+    expect(
+      find.text('Condividi la sessione tra i miei dispositivi'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Serve la sincronizzazione'), findsOneWidget);
     expect(find.text('ING · Conto Corrente Arancio → Arancio'), findsOneWidget);
     expect(find.textContaining('Il consenso scade fra'), findsOneWidget);
     expect(find.text('Rinnova'), findsOneWidget);
@@ -105,9 +111,33 @@ void main() {
     expect(find.text('Negozio nuovo'), findsOneWidget);
     expect(find.text('«esselunga» → Spese: Spesa'), findsOneWidget);
 
+    // Indirizzo di ritorno: http rifiutato, https salvato, predefinito ripristinabile.
+    final ritorno = find.byKey(const Key('indirizzo-ritorno'));
+    Future<void> attendi() async {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump();
+    }
+
+    await tester.ensureVisible(ritorno);
+    await tester.enterText(ritorno, 'http://esempio.it/cb');
+    await tester.tap(find.byKey(const Key('salva-ritorno')));
+    await attendi();
+    expect(portachiavi.valori, isEmpty);
+    await tester.tap(find.text('Chiudi'));
+    await tester.pumpAndSettle();
+    await tester.enterText(ritorno, 'https://esempio.it/cb');
+    await tester.tap(find.byKey(const Key('salva-ritorno')));
+    await attendi();
+    expect(portachiavi.valori.values, ['https://esempio.it/cb']);
+    await tester.tap(find.byKey(const Key('ripristina-ritorno')));
+    await attendi();
+    expect(portachiavi.valori, isEmpty);
+
     // Application ID non valido: non si salva.
     await tester.enterText(find.byType(TextField).first, 'abc');
-    await tester.tap(find.text('Salva'));
+    await tester.tap(find.text('Salva').first);
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 20)),
     );
@@ -119,7 +149,7 @@ void main() {
 
     const id = '00000000-0000-4000-8000-000000000000';
     await tester.enterText(find.byType(TextField).first, id);
-    await tester.tap(find.text('Salva'));
+    await tester.tap(find.text('Salva').first);
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 20)),
     );

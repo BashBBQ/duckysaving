@@ -2,8 +2,6 @@
 /// telefono.
 library;
 
-import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -265,6 +263,11 @@ class BarraLaterale extends StatelessWidget {
               testo: voceAspetto(context),
               selezionata: false,
               onTap: () => mostraScegliAspetto(context),
+            ),
+            _VoceMenu(
+              testo: context.l.licenzeTitolo,
+              selezionata: false,
+              onTap: () => mostraLicenze(context),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -847,13 +850,11 @@ class _AltroTelefono extends StatelessWidget {
               ),
             ),
           ),
-          // Su Android le banche non sono supportate (DECISIONI 42).
-          if (defaultTargetPlatform != TargetPlatform.android)
-            ListTile(
-              title: Text(context.l.sezioneBanche),
-              subtitle: Text(context.l.bancheSub),
-              onTap: () => apriBanche(context),
-            ),
+          ListTile(
+            title: Text(context.l.sezioneBanche),
+            subtitle: Text(context.l.bancheSub),
+            onTap: () => apriBanche(context),
+          ),
           ListTile(
             title: Text(context.l.sezioneImporta),
             subtitle: Text(context.l.importaSub),
@@ -879,12 +880,24 @@ class _AltroTelefono extends StatelessWidget {
             subtitle: Text(nomeAspetto(context.l, SceltaAspetto.scelta.value)),
             onTap: () => mostraScegliAspetto(context),
           ),
+          ListTile(
+            title: Text(context.l.licenzeTitolo),
+            subtitle: const Text('GPL-3.0-or-later'),
+            onTap: () => mostraLicenze(context),
+          ),
           const InterruttoreAggiornamenti(),
         ],
       ),
     );
   }
 }
+
+/// Pagina «Licenze» di Flutter: elenca le licenze delle dipendenze.
+void mostraLicenze(BuildContext context) => showLicensePage(
+  context: context,
+  applicationName: 'DuckySaving',
+  applicationLegalese: 'GNU GPL v3 or later (GPL-3.0-or-later)',
+);
 
 Future<void> _salvaOrdine(BuildContext context, List<String> ids) =>
     StatoApp.leggi(context).db.riordinaConti(ids);

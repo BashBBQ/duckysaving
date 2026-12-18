@@ -12,4 +12,4 @@ Per una modifica al codice:
 4. Se cambi le tabelle in `lib/dati/database.dart`, esegui `dart run build_runner build`.
 5. Nei test e negli esempi usa solo dati inventati: mai nomi, importi, IBAN, carte, email o chiavi reali.
 
-Inviando una modifica accetti che sia distribuita con la licenza GPL-3.0 del progetto.
+Inviando una modifica accetti che sia distribuita con la licenza del progetto, GPL-3.0 o successive.

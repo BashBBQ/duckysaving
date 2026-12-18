@@ -40,7 +40,7 @@ Verifica del 30 novembre sull'elenco pubblico `https://enablebanking.com/api/asp
 
 ## Architettura proposta
 
-1. **Chiave sicura.** Nel portachiavi di sistema (libreria `flutter_secure_storage`: Keystore su Android, Secret Service su Linux, Credential Manager su Windows), mai nel database né nei budget sincronizzati con Dropbox. Anche id dell'app e sessioni vanno lì, **non** nel budget: il collegamento è per dispositivo. Il budget condiviso riceve solo le transazioni, come oggi.
+1. **Chiave sicura.** Nel portachiavi di sistema (libreria `flutter_secure_storage`: Keystore su Android, Secret Service su Linux, Credential Manager su Windows), mai nel database né nei budget sincronizzati con Dropbox. Anche id dell'app e sessioni vanno lì, **non** nel budget: il collegamento è per dispositivo. Il budget condiviso riceve solo le transazioni. Unica eccezione, solo se attivi «Condividi la sessione tra i miei dispositivi» in Banche (DECISIONI voce 74): la sessione e l'`uid` di ogni conto si copiano anche in file `.banca` della cartella condivisa (cifrati nei budget con password, **in chiaro** negli altri); Application ID e chiave `.pem` no, mai.
 2. **Ritorno dalla banca.** `redirect_url` registrato: `https://bashbbq.github.io/duckysaving/callback`. È una pagina statica (GitHub Pages) che legge `code`, `state` ed eventuale `error` dall'indirizzo e li mostra con un pulsante "Copia", senza inviarli né salvarli. Flusso: l'app chiama `POST /auth` con un `state` casuale e apre l'`url` nel browser; dopo l'accesso alla banca la pagina mostra il codice; l'utente lo copia e lo incolla nell'app, che controlla lo `state` mostrato e chiama `POST /sessions`. Funziona uguale su Windows, Linux e Android, senza server locale. Il codice vale pochi minuti e una sola volta.
 3. **Modulo isolato.** `lib/banche/`: `enable_banking.dart` (JWT con il pacchetto `cryptography`/`pointycastle`, chiamate HTTP) e logica pura in `lib/core/` (conversione importi, doppioni, regole), testabile senza rete. Importi: la stringa `"12.34"` si converte in centesimi spostando la virgola sulle cifre, mai con `double` (come per l'importazione dal foglio, voce 23).
 4. **Collegamento ai conti.** Nuova tabella `collegamenti_banca` (schema versione 10): `conto_id` esistente, banca, `uid` del conto lato banca, scadenza consenso, data dell'ultimo scarico. Si crea scegliendo, per ogni conto bancario, a quale conto dell'app corrisponde. Gli importi finiscono nei conti già esistenti.
@@ -70,3 +70,7 @@ Il collegamento è facoltativo e solo su desktop (su Android no). L'app Enable B
 - Il collegamento "personale" è per i soli conti collegati; non va usato per terzi.
 - Limiti giornalieri non verificati.
 - La pagina di ritorno dipende da GitHub Pages: se non risponde, il codice si legge comunque dall'indirizzo nella barra del browser (`?code=...`).
+
+## Callback proprio
+
+L'indirizzo di ritorno è modificabile in «Banche» (portachiavi del dispositivo, solo https, ripristinabile; predefinito il callback del progetto). Modello della pagina in `docs/modello-callback/`; passi nella guida, «Usare il tuo callback».

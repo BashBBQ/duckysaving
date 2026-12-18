@@ -9,6 +9,7 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/filtro_report.dart';
+import '../banche/sessione_condivisa.dart';
 import '../core/mese.dart';
 import '../dati/archivio_budget.dart';
 import '../dati/database.dart';
@@ -348,6 +349,21 @@ class StatoApp extends ChangeNotifier {
     } catch (_) {
       // Il budget resta usabile anche se la sincronizzazione non parte.
     }
+  }
+
+  /// Accesso alla sessione della banca nella cartella condivisa; `null` se il
+  /// budget non è sincronizzato. L'opzione può essere comunque spenta: lo dice
+  /// [SessioneCondivisa.attiva].
+  Future<SessioneCondivisa?> sessioneCondivisa() async {
+    final cartella = _sinc?.cartella;
+    if (cartella == null) return null;
+    final info = await RegistroSinc(db).info();
+    if (!info.attiva) return null;
+    return SessioneCondivisa(
+      cartella: cartella,
+      budget: info.budgetId!,
+      dispositivo: info.dispositivo!,
+    );
   }
 
   /// Ferma la sincronizzazione del budget aperto (dopo averla disattivata).

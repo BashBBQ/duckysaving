@@ -8,7 +8,7 @@ Una guida breve per cominciare. Le immagini usano i dati di esempio (inventati) 
 
 1. **Sincronizzazione con Dropbox** su Windows, Linux e Android: condividi un budget con **Sincronizzazione**, aprilo sugli altri dispositivi con **Apri un budget condiviso**; su Android **Sfoglia Dropbox** sceglie la cartella. Se un altro dispositivo elimina il budget dalla cartella, **Condividi di nuovo** lo rimette. Vedi [Sincronizzazione](#sincronizzazione-tra-dispositivi).
 2. **Nuovo anno da questo budget**, anche con **Nessun mese (solo riporto)**: si riparte con un budget pulito, portando conti, categorie e il disponibile. Vedi [Più budget](#più-budget).
-3. **Banche** (ING, Webank, N26, HYPE; Windows e Linux): movimenti scaricati da soli e **consensi da rinnovare**, con l'avviso «Da rinnovare». Vedi [Banche](#banche).
+3. **Banche** (ING, Webank, N26, HYPE; Windows, Linux e Android): movimenti scaricati da soli e **consensi da rinnovare**, con l'avviso «Da rinnovare». Vedi [Banche](#banche).
 4. **Budget protetti da password** e copie di sicurezza giornaliere. Vedi [Più budget](#più-budget).
 
 ## Primi passi
@@ -92,7 +92,20 @@ Ogni budget ha conti, categorie e transazioni suoi: per esempio quello di casa e
 
 **Copie del budget** (menu del budget aperto, o Altro sul telefono): **Salva una copia ora** prima di un cambiamento grosso; **Ripristina** riporta il budget aperto com'era in quella copia, dopo averne salvata una di com'è adesso. Le copie restano finché non le elimini; se il budget è condiviso, il ripristino passa agli altri dispositivi come ogni modifica. Ctrl+Z non annulla un ripristino: si torna indietro dalla copia fatta prima.
 
-**Aspetto:** dalla barra laterale (Altro sul telefono), **Aspetto** cambia colori, navigazione e disposizione di Budget e Transazioni: Classico, Paperella, Notte o Nebbia. La scelta vale per questo dispositivo.
+### Aspetto
+
+Dalla barra laterale (Altro sul telefono), **Aspetto** cambia colori, navigazione e disposizione di Budget e Transazioni. La scelta vale per questo dispositivo.
+
+1. **Classico:** l'aspetto di partenza.
+2. **Paperella:** sfondi caldi, giallo paperella e barra laterale a sinistra.
+
+   ![Aspetto Paperella](immagini/aspetto_paperella.png)
+3. **Notte:** tema scuro.
+
+   ![Aspetto Notte](immagini/aspetto_notte.png)
+4. **Nebbia:** tinte chiare e verdi, con la navigazione in alto.
+
+   ![Aspetto Nebbia](immagini/aspetto_nebbia.png)
 
 ### Proteggere un budget con una password
 
@@ -111,6 +124,7 @@ Dal menu del budget aperto, in "I miei budget", **Proteggi con password** cifra 
 Con il pulsante **"+"** accanto a CONTI nella barra laterale crei un **Nuovo conto**: nome, tipo (conto corrente, conto deposito, contanti, carta di credito), **saldo iniziale** e la data a cui vale. Il saldo iniziale va in "Da assegnare" del mese di quella data; per una carta di credito con un debito scrivilo con il meno.
 
 - **Fuori budget:** per investimenti, prestiti e crediti. Il saldo si segue, ma il conto non conta nel Totale, nel Budget e nel Report (tranne la scheda Patrimonio).
+- Un conto **chiuso** non compare più tra i conti scelti quando modifichi una transazione (resta quello già usato, se la transazione è sua); lo storico resta visibile.
 - Per cambiare nome, tipo o saldo iniziale di un conto usa **"Modifica conto"** in Transazioni, oppure il tasto destro sul conto nella barra laterale.
 - Toccando **Totale** sotto i conti si apre il registro di tutti i conti insieme. Se esistono conti fuori budget, sotto di loro c'è anche **Totalissimo**: la somma di tutti i conti aperti, in budget e fuori budget (i chiusi restano esclusi).
 
@@ -322,7 +336,7 @@ Nella schermata Sincronizzazione vedi quando è avvenuto l'ultimo allineamento e
 
 ## Banche
 
-Il collegamento alle banche è **facoltativo**: l'app funziona benissimo senza, scrivendo i movimenti a mano o importandoli da file. Con la sezione **Banche** l'app può scaricare da sola i movimenti di **ING**, **Webank**, **N26** e **HYPE** tramite Enable Banking, solo su Windows e Linux; **su Android le banche non sono supportate**. **HYPE** e **Webank** sono **in beta: provate ma non garantite**.
+Il collegamento alle banche è **facoltativo**: l'app funziona benissimo senza, scrivendo i movimenti a mano o importandoli da file. Con la sezione **Banche** l'app può scaricare da sola i movimenti di **ING**, **Webank**, **N26** e **HYPE** tramite Enable Banking, su Windows, Linux e Android. **HYPE, Webank, N26 e ING sono provate e funzionanti.** Le **altre banche** dipendono da Enable Banking e **non sono verificate** (vedi «Provare un'altra banca» sotto).
 
 **Cosa serve (una volta sola, gratis per uso personale).** L'app DuckySaving non ha un accesso condiviso alle banche: ognuno usa il proprio, perché l'app Enable Banking del progetto è in modalità «restricted», solo per uso personale del suo proprietario. Quindi:
 
@@ -331,7 +345,7 @@ Il collegamento alle banche è **facoltativo**: l'app funziona benissimo senza, 
 3. Premi **Activate by linking accounts** e collega una tua banca: l'app resta attiva solo per i conti tuoi.
 4. In DuckySaving, sezione **Banche**, scrivi l'**Application ID** e premi **Salva**, poi **Importa chiave .pem** e scegli il file scaricato (se il file ha come nome l'Application ID, l'app lo legge da sola). Dopo l'importazione il file `.pem` si può togliere dal computer.
 
-1. **Credenziali:** il passo 4 qui sopra (Application ID e chiave `.pem`). Restano nel portachiavi di questo computer, non nel budget né su Dropbox: su un altro computer vanno inserite di nuovo.
+1. **Credenziali:** il passo 4 qui sopra (Application ID e chiave `.pem`). Restano nel portachiavi di questo computer, non nel budget né su Dropbox: su un altro computer vanno inserite di nuovo. Per non rifare il consenso su ogni computer, in **Banche** puoi accendere **Condividi la sessione tra i miei dispositivi** (spenta di default, vale per tutti i dispositivi del budget, serve la sincronizzazione): la sessione di ogni conto va in un file nella cartella condivisa, cifrato se il budget ha una password, **in chiaro** se non ce l'ha (l'app ti avvisa e chiede «Ho capito»). Spegnendola i file vengono cancellati.
 2. **Collega banca:** scegli la banca; si apre il browser, accedi e autorizza. Una pagina di DuckySaving mostra un codice: copialo e incollalo nell'app (va bene anche l'indirizzo intero; vale una sola volta, se è già usato premi di nuovo «Collega banca»). Poi scegli a quale conto dell'app corrisponde ogni conto della banca; anche un conto fuori budget va bene, e il collegamento si cambia dopo da «Cambia conto dell'app…» nel menu del conto.
 3. **Aggiorna dalla banca:** scarica i movimenti contabilizzati. Prima del primo scarico scegli **Tutto** o **Dal** una data; la data si cambia dal menu del conto («Data di partenza…»). Un movimento già scaricato non si ripete. Lo stesso scarico, per tutte le banche insieme, parte dall'icona di aggiornamento accanto al nome DuckySaving (sul telefono, nella barra in alto): finito, compare «Aggiornato alle 9:40, 3 nuovi movimenti», che apre «Movimenti scaricati».
 4. **Spese scritte a mano:** un movimento con lo stesso importo di una tua spesa, nello stesso giorno o entro 5 giorni, la conferma invece di duplicarla (icona della banca nel registro). Se i candidati sono più d'uno, il movimento va in **Da abbinare**, che mostra il movimento e i candidati con tutti i dettagli: scegli «Stesso movimento» o «Nuovo», oppure **Ignora** per lasciarlo fuori. Le transazioni arrivate dalla banca, nuove o abbinate, sono già **riconciliate**; in quelle abbinate il testo della banca si aggiunge in coda alla tua nota. **Cerca doppioni** propone le coppie già importate due volte: confermi ogni coppia e puoi annullare. **Vedi i movimenti scaricati** mostra ogni movimento della banca e dove è finito: abbinato a una tua spesa o a una ricorrente, aggiunto come nuovo (con la categoria), da abbinare o ignorato; tocca una riga per aprire la transazione. Una transazione eliminata o spostata su un altro conto non viene ricreata dagli scarichi successivi: se serve, riscrivila a mano. I movimenti in una valuta diversa dall'euro non si importano.
@@ -346,11 +360,31 @@ Il collegamento alle banche è **facoltativo**: l'app funziona benissimo senza, 
 
 Senza rete l'app funziona come sempre: solo lo scarico ha bisogno della connessione.
 
+### Provare un'altra banca
+
+Per una banca non elencata sopra, non verificata:
+
+1. Collegala da **Collega banca**.
+2. Leggi saldo e movimenti con **Aggiorna dalla banca**.
+3. Controlla importi, date e beneficiari confrontandoli con l'app o il sito della banca.
+4. Alla scadenza del consenso rinnova la sessione con **Rinnova**.
+5. Segnala l'esito con una issue su [GitHub](https://github.com/BashBBQ/duckysaving/issues).
+
+### Usare il tuo callback (facoltativo)
+
+Di norma l'app usa la pagina ospitata dal progetto. Se preferisci una tua pagina (o un tuo redirect):
+
+1. **Ospita la pagina.** Copia `docs/modello-callback/callback.html` (nessuna dipendenza) su GitHub Pages o su un altro hosting statico https: l'indirizzo finale, per esempio `https://tuonome.github.io/callback.html`, è il tuo redirect.
+2. **Registralo in Enable Banking**, nella tua applicazione, come redirect URL: deve coincidere **esattamente** con quello che userà l'app.
+3. **Inseriscilo nell'app:** «Banche», «Indirizzo di ritorno», poi **Salva**. **Ripristina predefinito** torna a quello del progetto. Accetta solo `https://`; resta su questo dispositivo, non nel budget né su Dropbox.
+
+In alternativa va bene qualunque redirect https che possa mostrarti l'indirizzo: dopo l'accesso alla banca copia l'indirizzo **intero** dalla barra del browser (contiene `?code=…`) e incollalo nell'app al posto del codice.
+
 ## Dati e privacy
 
 1. **I dati restano sul tuo dispositivo.** Ogni budget è un file sul dispositivo; l'app funziona senza rete e non ha un suo server né un account. Nessuna statistica o telemetria.
 2. **Cosa passa da Dropbox** (solo se condividi un budget): le modifiche del budget, in una cartella del *tuo* Dropbox. Su Android l'app ottiene il permesso con l'autorizzazione di Dropbox, senza conoscere la tua password. Con **Proteggi con password** i file nella cartella sono cifrati, anche il nome. Se non condividi nulla, Dropbox non c'entra.
-3. **Cosa passa dalle banche** (solo se usi **Banche**): i movimenti e i saldi dei conti che colleghi arrivano dalla tua banca tramite Enable Banking e finiscono nel budget del dispositivo. La chiave e le sessioni restano nel portachiavi del computer, non nel budget né su Dropbox. Scollegando, le transazioni già scaricate restano.
+3. **Cosa passa dalle banche** (solo se usi **Banche**): i movimenti e i saldi dei conti che colleghi arrivano dalla tua banca tramite Enable Banking e finiscono nel budget del dispositivo. La chiave e le sessioni restano nel portachiavi del computer, non nel budget né su Dropbox (le sessioni vanno nella cartella condivisa solo se accendi «Condividi la sessione», vedi sopra). Scollegando, le transazioni già scaricate restano.
 4. **Aggiornamenti:** l'app legge solo un piccolo file pubblico con il numero dell'ultima versione e non invia dati.
 5. **Backup:** ogni giorno l'app salva una copia del budget (le ultime 14), e con **Salva una copia ora** ne fai una tu. Sono sullo stesso dispositivo: per proteggerti da un guasto o da un furto tieni anche una copia altrove, con **Esporta in Excel** o condividendo il budget con un secondo dispositivo.
 6. **Esportare e cancellare:** **Esporta in Excel** porta fuori tutti i dati (con **Anonimizza** se devi mostrarli). Eliminare un budget da «I miei budget» lo cancella dal dispositivo.

@@ -4,6 +4,7 @@ import 'dart:ui' show Locale;
 // consenso scaduto, una banca che fallisce mentre un'altra riesce.
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show Directory, File;
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
@@ -11,7 +12,10 @@ import 'package:duckysaving/banche/enable_banking.dart';
 import 'package:duckysaving/l10n/app_localizations.dart';
 import 'package:duckysaving/banche/portachiavi.dart';
 import 'package:duckysaving/dati/database.dart';
+import 'package:duckysaving/banche/sessione_condivisa.dart';
+import 'package:duckysaving/dati/sincronizzazione.dart';
 import 'package:duckysaving/ui/banche/aggiorna_banche.dart';
+
 import 'package:duckysaving/ui/banche/schermata_banche.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -307,5 +311,92 @@ void main() {
     expect(a.inCorso, isTrue);
     expect(await a.scarica(db, collegamenti, l), isNull);
     expect(await primo, isNotNull);
+  });
+
+  group('sessione condivisa', () {
+    late Directory tmp;
+    late SessioneCondivisa altro;
+    late SessioneCondivisa io;
+
+    setUp(() async {
+      tmp = Directory.systemTemp.createTempSync('scarico_condiviso');
+      final cartella = CartellaLocale(tmp.path);
+      altro = SessioneCondivisa(
+        cartella: cartella,
+        budget: 'b1',
+        dispositivo: 'altro',
+      );
+      io = SessioneCondivisa(
+        cartella: cartella,
+        budget: 'b1',
+        dispositivo: 'io',
+      );
+      await altro.accendi(segretiBanca, const []);
+    });
+    tearDown(() => tmp.deleteSync(recursive: true));
+
+    test('REVOKED_SESSION con sessione più nuova in cartella: adottata e '
+        'riprovato una volta', () async {
+      await credenziali();
+      await collega('h1', 'ING');
+      await altro.pubblica(
+        'h1',
+        (sessione: 's-nuova', uid: 'u-nuova'),
+        banca: 'ING',
+        scadenza: DateTime.now().add(const Duration(days: 30)),
+        creata: DateTime.now().add(const Duration(minutes: 1)),
+      );
+      risposte['u-h1'] = (
+        stato: 401,
+        corpo: '{"error": "REVOKED_SESSION", "message": "revocata"}',
+      );
+      final esito = await AggiornatoreBanche().scarica(
+        db,
+        await db.elencoCollegamentiBanca(),
+        l,
+        condivisa: io,
+      );
+      expect(esito!.problemi, isEmpty);
+      expect((await segretiBanca.sessione('h1'))?.uid, 'u-nuova');
+      expect(chiamate.where((u) => u.pathSegments[1] == 'u-nuova'), isNotEmpty);
+    });
+
+    test('REVOKED_SESSION senza alternativa: si propone «Rinnova»', () async {
+      await credenziali();
+      await collega('h1', 'ING');
+      risposte['u-h1'] = (
+        stato: 401,
+        corpo: '{"error": "REVOKED_SESSION", "message": "revocata"}',
+      );
+      final esito = await AggiornatoreBanche().scarica(
+        db,
+        await db.elencoCollegamentiBanca(),
+        l,
+        condivisa: io,
+      );
+      expect(esito!.daRinnovare, ['ING']);
+      expect(chiamate.length, 1);
+    });
+
+    test(
+      'opzione spenta: nessuna adozione, REVOKED_SESSION va a «Rinnova»',
+      () async {
+        await altro.spegni();
+        await credenziali();
+        await collega('h1', 'ING');
+        risposte['u-h1'] = (
+          stato: 401,
+          corpo: '{"error": "REVOKED_SESSION", "message": "revocata"}',
+        );
+        final esito = await AggiornatoreBanche().scarica(
+          db,
+          await db.elencoCollegamentiBanca(),
+          l,
+          condivisa: io,
+        );
+        expect(esito!.daRinnovare, ['ING']);
+        expect(tmp.listSync(recursive: true).whereType<File>(), isEmpty);
+      },
+    );
   });
 }

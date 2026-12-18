@@ -5,7 +5,6 @@ import 'package:duckysaving/dati/database.dart';
 import 'package:duckysaving/ui/banche/aggiorna_banche.dart';
 import 'package:duckysaving/ui/banche/schermata_banche.dart';
 import 'package:duckysaving/ui/stato_app.dart';
-import 'package:flutter/foundation.dart';
 import 'package:duckysaving/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,7 +28,7 @@ void main() {
   });
 
   testWidgets(
-    'il tasto c\'è solo sul desktop e con banche collegate',
+    'il tasto c\'è con banche collegate, anche su Android',
     variant: const TargetPlatformVariant({
       TargetPlatform.linux,
       TargetPlatform.windows,
@@ -78,12 +77,7 @@ void main() {
         ),
       );
       await attendi();
-      expect(
-        find.byKey(const Key('aggiorna-banche')),
-        defaultTargetPlatform == TargetPlatform.android
-            ? findsNothing
-            : findsOneWidget,
-      );
+      expect(find.byKey(const Key('aggiorna-banche')), findsOneWidget);
     },
   );
 

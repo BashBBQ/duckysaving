@@ -6,6 +6,8 @@ Le note delle release devono già includere Windows (zip `windows-x64`): pubblic
 
 **Automatico (al momento sospeso: Actions fermo per la quota minuti, usare i passi manuali sotto):** il workflow `Release` (`.github/workflows/release.yml`) compila e pubblica da solo a ogni tag `vX.Y.Z` (il tag deve coincidere con `version:` in `pubspec.yaml`). Dopo aver alzato la versione e unito in `main`: `git tag vX.Y.Z && git push origin vX.Y.Z`. Produce `duckysaving-X.Y.Z-linux-x64.tar.gz` (senza cartella `bundle`), `DuckySaving-X.Y.Z-x86_64.AppImage`, `duckysaving-X.Y.Z.apk` (firmato, controllato con `apksigner`, rifiutato se firmato in debug) e, se la build riesce, `duckysaving-X.Y.Z-windows-x64.zip`. La release `vX.Y.Z` nel repository del codice usa `GITHUB_TOKEN`; le note vanno poi completate con `gh release edit`. Avvio a mano o PR che toccano il workflow: compila e carica solo artefatti, nessuna release. Non tocca `versione.json` (passo 5, a mano).
 
+Prima di ogni merge (e prima di alzare la versione) eseguire `tool/verifica.sh`: format, analyze e test, perché Actions è fermo.
+
 Segreti del repository (Settings → Secrets → Actions) che il workflow si aspetta:
 
 - `ANDROID_KEYSTORE_BASE64` (keystore in base64: `base64 -w0 release.jks`), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`: senza, l'APK è solo di prova (`PROVA-NON-FIRMATO-…`, artefatto, mai nella release) e il job di release fallisce.
@@ -15,7 +17,7 @@ AppImage: `tool/crea_appimage.sh <versione>` dopo `flutter build linux --release
 
 Passi manuali per pubblicare una nuova versione (regole in `DECISIONI.md`, voci 30 e 36). Il repository del codice è privato: i file da scaricare vanno anche in una release del repository pubblico `BashBBQ/bashbbq.github.io`, che è la pagina aperta da «Scarica».
 
-1. Alzare `version:` in `pubspec.yaml` (es. `0.1.3+4`) e la «Versione attuale» nei due README, con `flutter analyze` e `flutter test` puliti.
+1. Alzare `version:` in `pubspec.yaml` (es. `0.1.3+4`) e la «Versione attuale» nel README (due volte: inglese e italiano), con `flutter analyze` e `flutter test` puliti.
 2. Compilare: APK firmato e bundle Linux sul Linux, zip Windows sul PC Windows (`duckysaving-<versione>-windows-x64.zip`, con `sqlite3mc.dll`). Su Windows: `flutter clean`, `flutter pub get`, `flutter build windows --release`, poi zippare il contenuto di `build\windows\x64\runner\Release`. Senza `flutter clean` restano file vecchi (`sqlite3.dll`, `native_assets.json`), che non servono.
    Pacchetto Linux: l'archivio deve contenere i file **direttamente** in `duckysaving-<versione>/` (senza la cartella `bundle`). Dal bundle appena compilato:
 

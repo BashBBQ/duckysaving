@@ -768,6 +768,10 @@ class RegistroSinc {
   // -------------------------------------------------------------------
   // Lettura e unione
 
+  /// Lunghezza e hash dell'ultimo testo letto e applicato per intero di ogni
+  /// file: i registri si rileggono a ogni giro e decodificarli costa a ogni riga.
+  final _testiLetti = <String, (int, int)>{};
+
   /// Legge i registri degli altri dispositivi e applica le modifiche nuove.
   /// Restituisce quante ne ha applicate.
   Future<int> ricevi(CartellaSinc cartella) async {
@@ -785,6 +789,9 @@ class RegistroSinc {
       if (altro == i.dispositivo) continue;
       final testo = await cartella.leggi(budget, file);
       if (testo == null) continue;
+      final chiave = '$budget/$file';
+      final impronta = (testo.length, testo.hashCode);
+      if (daRileggere == null && _testiLetti[chiave] == impronta) continue;
       final letto = await db
           .customSelect(
             'SELECT ultimo FROM sinc_letti WHERE dispositivo = ?',
@@ -792,6 +799,7 @@ class RegistroSinc {
           )
           .getSingleOrNull();
       var ultimo = letto?.read<int>('ultimo') ?? 0;
+      var completo = true; // senza righe rovinate o scritte a metà
       final nuove = <_Modifica>[];
       final righe = [
         for (final r in const LineSplitter().convert(testo))
@@ -803,6 +811,7 @@ class RegistroSinc {
           // L'ultima può essere scritta a metà: si rilegge al giro dopo.
           // Una rovinata in mezzo non migliora mai: si salta, altrimenti
           // ferma per sempre le righe di quel dispositivo.
+          completo = false;
           if (i == righe.length - 1) break;
           debugPrint('Sincronizzazione: riga illeggibile in $file, saltata');
           continue;
@@ -811,8 +820,12 @@ class RegistroSinc {
         if (m.numero <= ultimo && m.tabella != daRileggere) continue;
         nuove.add(m);
       }
-      if (nuove.isEmpty) continue;
+      if (nuove.isEmpty) {
+        if (completo) _testiLetti[chiave] = impronta;
+        continue;
+      }
       await _applica(nuove);
+      if (completo) _testiLetti[chiave] = impronta;
       if (nuove.last.numero > ultimo) ultimo = nuove.last.numero;
       await db.customStatement(
         'INSERT INTO sinc_letti (dispositivo, ultimo) VALUES (?, ?) '
