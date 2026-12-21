@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Budget protetti da password (DECISIONI.md, voce 38).
 ///
 /// - **Chiave dei dati.** Ogni budget protetto ha una chiave casuale di 256
@@ -40,13 +41,15 @@ class PasswordErrata implements Exception {
 /// Lunghezza minima di una password nuova.
 const lunghezzaMinimaPassword = 8;
 
-/// Controlla una password nuova: restituisce il messaggio da mostrare o
-/// `null` se va bene.
-String? controllaPasswordNuova(String password, String ripetuta) {
+/// Problema di una password nuova; il testo lo sceglie l'interfaccia.
+enum ErrorePasswordNuova { corta, nonCoincidono }
+
+/// Controlla una password nuova: restituisce il problema o `null` se va bene.
+ErrorePasswordNuova? controllaPasswordNuova(String password, String ripetuta) {
   if (password.length < lunghezzaMinimaPassword) {
-    return 'Almeno $lunghezzaMinimaPassword caratteri.';
+    return ErrorePasswordNuova.corta;
   }
-  if (password != ripetuta) return 'Le due password non coincidono.';
+  if (password != ripetuta) return ErrorePasswordNuova.nonCoincidono;
   return null;
 }
 

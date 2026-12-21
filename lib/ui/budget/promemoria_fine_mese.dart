@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Promemoria discreto negli ultimi giorni del mese: soldi ancora da
 /// assegnare e categorie in negativo.
 library;

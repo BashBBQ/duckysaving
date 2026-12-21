@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Schermata "Movimenti scaricati": lo storico dei movimenti arrivati dalle
 /// banche, con l'esito di ognuno (abbinato, nuovo, da abbinare, ignorato) e
 /// la transazione a cui è legato.

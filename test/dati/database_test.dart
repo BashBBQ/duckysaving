@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import 'dart:io';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
@@ -9,6 +10,7 @@ import 'package:duckysaving/core/mese.dart';
 import 'package:duckysaving/core/ricorrenza.dart';
 import 'package:duckysaving/dati/dati_esempio.dart';
 import 'package:duckysaving/dati/database.dart';
+import 'package:duckysaving/dati/giorno.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -323,7 +325,9 @@ void main() {
       );
       final nuove =
           await (db.select(db.transazioni)..where(
-                (t) => t.data.equals(taxi.data) & t.importo.abs().equals(4000),
+                (t) =>
+                    t.data.equalsValue(taxi.data) &
+                    t.importo.abs().equals(4000),
               ))
               .get();
       expect(nuove, hasLength(2));
@@ -1175,7 +1179,7 @@ void main() {
           await (db.select(db.transazioni)..where(
                 (t) =>
                     t.beneficiario.equals('Stipendio') &
-                    t.data.isBiggerOrEqualValue(DateTime(2026, 12)),
+                    t.data.dalGiorno(DateTime(2026, 12)),
               ))
               .get();
       expect(stipendi.map((t) => t.data), [DateTime(2026, 12, 27)]);

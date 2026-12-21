@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Schermata Report: dove vanno le entrate del periodo. In alto entrate,
 /// assegnato (o speso) e resto; poi la barra delle entrate divisa per gruppi,
 /// il flusso entrate → gruppi → categorie e le schede "voce per voce".

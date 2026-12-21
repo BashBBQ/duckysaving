@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 part of 'modulo_transazione.dart';
 
 extension _EditorParti on _ModuloTransazioneState {

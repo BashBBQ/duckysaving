@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Importazione dei movimenti della banca nel database: doppioni, abbinamenti,
 // categorie, collegamenti e "Da categorizzare".
 import 'dart:io';
@@ -681,6 +682,37 @@ void main() {
     // Una seconda volta non cambia nulla.
     expect(await db.unisciTrasferimentiBanca(a.idNuove), 0);
   });
+
+  // L'altra metà arriva in un secondo scarico, tre giorni dopo, attraverso
+  // il cambio dell'ora legale in Europa (28 marzo, 31 ottobre 2027) e negli
+  // Stati Uniti (14 marzo, 7 novembre 2027).
+  for (final (prima, dopo) in [
+    (DateTime(2027, 3, 26), DateTime(2027, 3, 29)),
+    (DateTime(2027, 10, 29), DateTime(2027, 11, 1)),
+    (DateTime(2027, 3, 12), DateTime(2027, 3, 15)),
+    (DateTime(2027, 11, 5), DateTime(2027, 11, 8)),
+  ]) {
+    test('bonifico del ${prima.day}/${prima.month} arrivato il '
+        '${dopo.day}/${dopo.month}: trasferimento', () async {
+      final webank = await db.creaConto('Webank', TipoConto.corrente);
+      for (final (uid, c) in [('h-ing', conto), ('h-wb', webank)]) {
+        await db.salvaCollegamentoBanca(
+          uid: uid,
+          contoId: c,
+          banca: uid,
+          descrizione: uid,
+          scadenzaConsenso: DateTime(2028, 5, 1),
+        );
+      }
+      await db.importaMovimentiBanca(conto, [
+        mov('i1', prima, -30000, 'Mario Rossi'),
+      ], uid: 'h-ing');
+      final b = await db.importaMovimentiBanca(webank, [
+        mov('w1', dopo, 30000, 'Mario Rossi'),
+      ], uid: 'h-wb');
+      expect(await db.unisciTrasferimentiBanca(b.idNuove), 1);
+    });
+  }
 
   test('trasferimento trasformato in spesa: l\'altra metà della banca '
       'resta', () async {

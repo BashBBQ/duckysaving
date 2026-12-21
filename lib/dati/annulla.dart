@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Annulla delle modifiche ai dati.
 ///
 /// Trigger temporanei (vivono solo nella connessione aperta) registrano, per

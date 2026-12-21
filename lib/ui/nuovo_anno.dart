@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Finestra "Nuovo anno da questo budget": nome, mese di partenza, mese
 /// modello e riporto del disponibile, poi crea il budget nuovo e lo apre.
 library;

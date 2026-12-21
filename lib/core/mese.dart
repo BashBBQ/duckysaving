@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import 'lingua.dart';
 
 /// Un mese di calendario, unità di base del budget.

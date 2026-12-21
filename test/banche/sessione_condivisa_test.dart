@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Sessione della banca condivisa tra i dispositivi (DECISIONI.md, voce 74).
 import 'dart:convert';
 import 'dart:io';

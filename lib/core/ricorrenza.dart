@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Calendario delle transazioni ricorrenti: quando cade ogni scadenza.
 ///
 /// Ogni scadenza si calcola dalla data di inizio e dal suo numero d'ordine,

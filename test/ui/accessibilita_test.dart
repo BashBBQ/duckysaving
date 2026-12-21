@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import 'package:duckysaving/l10n/contesto.dart';
 import 'package:duckysaving/ui/ordine_spese.dart';
 import 'package:duckysaving/ui/tema.dart';

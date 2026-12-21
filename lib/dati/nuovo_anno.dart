@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// "Nuovo anno da questo budget": riempie un budget vuoto partendo da uno
 /// esistente, senza le sue transazioni (`docs/DECISIONI.md`, voce 65).
 library;
@@ -8,6 +9,7 @@ import '../core/mese.dart';
 import '../core/ricorrenza.dart';
 import 'archivio_budget.dart';
 import 'database.dart';
+import 'giorno.dart';
 
 /// Nome proposto per il budget nuovo: l'anno in fondo al nome si aggiorna,
 /// altrimenti si aggiunge.
@@ -85,7 +87,7 @@ Future<void> preparaNuovoAnno({
     for (final r
         in await (da.selectOnly(da.transazioni)
               ..addColumns([da.transazioni.contoId, somma])
-              ..where(da.transazioni.data.isSmallerThanValue(inizio))
+              ..where(da.transazioni.data.primaDelGiorno(inizio))
               ..groupBy([da.transazioni.contoId]))
             .get())
       r.read(da.transazioni.contoId)!: r.read(somma) ?? 0,

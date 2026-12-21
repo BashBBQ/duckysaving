@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Finestre di dialogo: assegnare, impostare una categoria, creare conti e
 /// categorie, riconciliare.
 library;

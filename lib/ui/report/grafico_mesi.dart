@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 part of 'report_mensili.dart';
 
 /// Scala verticale con tacche "tonde" (1, 2, 2,5 o 5 per una potenza di

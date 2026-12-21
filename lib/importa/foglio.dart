@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Importazione da un foglio di calcolo qualsiasi (`.xlsx`, CSV, foglio
 /// Google scaricato): abbinamento delle colonne, lettura delle righe e
 /// riconoscimento dei doppioni.

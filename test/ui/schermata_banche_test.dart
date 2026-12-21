@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Schermata Banche: credenziali nel portachiavi (in memoria nei test),
 // conti collegati con l'avviso di scadenza, da categorizzare e regole.
 import 'package:drift/drift.dart' show Value;

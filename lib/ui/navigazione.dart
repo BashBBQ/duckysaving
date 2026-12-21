@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Navigazione su desktop degli aspetti senza barra laterale fissa: la barra
 /// in alto e la barra a icone. Conti, budget, esportazione e scelte stanno
 /// nella barra laterale di sempre, aperta come menu.

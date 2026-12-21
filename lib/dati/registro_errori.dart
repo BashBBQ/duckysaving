@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Registro degli errori, nella cartella dei dati dell'app: serve a capire
 /// dopo che cosa è andato storto.
 library;

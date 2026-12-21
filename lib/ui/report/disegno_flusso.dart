@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 part of 'grafici_report.dart';
 
 /// Larghezza minima del diagramma; sotto si scorre di lato.

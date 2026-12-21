@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import 'dart:io';
 
 import 'package:drift/native.dart';
@@ -6,6 +7,7 @@ import 'package:duckysaving/dati/database.dart';
 import 'package:duckysaving/dati/dati_esempio.dart';
 import 'package:duckysaving/dati/sincronizzazione.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/sqlite3.dart' as sqlite;
 
 ArchivioBudget archivioIn(Directory cartella) => ArchivioBudget(
   cartella,
@@ -238,6 +240,44 @@ void main() {
       expect(registro.read<int>('n'), 0);
     },
   );
+
+  test('una copia salvata alla versione 19 si ripristina senza lasciare '
+      'la copia di prima dello schema 20', () async {
+    final archivio = archivioIn(cartella);
+    final casa = await archivio.crea('Casa');
+    final db = archivio.apri(casa);
+    addTearDown(db.close);
+    final conto = await db.creaConto('Conto', TipoConto.corrente);
+    final id = await db.aggiungiTransazione(
+      contoId: conto,
+      data: DateTime(2027, 1, 1),
+      importo: -100,
+    );
+    final momento = await archivio.salvaCopia(casa, db);
+    // La copia com'era prima dello schema 20.
+    final file = Directory('${cartella.path}/backup/${casa.file}/copie')
+        .listSync()
+        .single;
+    final grezzo = sqlite.sqlite3.open(file.path);
+    grezzo.execute(
+      "UPDATE transazioni SET data = '2027-01-01T00:00:00.000 +01:00'",
+    );
+    grezzo.execute('PRAGMA user_version = 19');
+    grezzo.close();
+    await db.eliminaTransazione(id);
+
+    await archivio.ripristinaCopia(casa, db, momento);
+    final t = await db.select(db.transazioni).getSingle();
+    expect(t.data, DateTime(2027, 1, 1));
+    expect(
+      Directory('${cartella.path}/backup/${casa.file}.ripristino').existsSync(),
+      isFalse,
+    );
+    expect(
+      File('${cartella.path}/${casa.file}.ripristino.sqlite').existsSync(),
+      isFalse,
+    );
+  });
 
   test('una copia salvata a mano riporta il budget com\'era', () async {
     final archivio = archivioIn(cartella);

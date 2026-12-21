@@ -501,6 +501,15 @@
   },
   "password": "Password",
   "apri": "Apri",
+  "passwordCorta": "Almeno {minimo} caratteri.",
+  "@passwordCorta": {
+    "placeholders": {
+      "minimo": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordNonCoincidono": "Le due password non coincidono.",
   "scriviPasswordAttuale": "Scrivi la password attuale.",
   "operazioneNonRiuscita": "Operazione non riuscita: {errore}",
   "@operazioneNonRiuscita": {
@@ -3519,5 +3528,6 @@
   "bnCondividiConferma": "Condividi",
   "bnCondividiConfermaChiaro": "Condividi in chiaro",
   "bnCondividiAttivata": "Sessione condivisa tra i dispositivi.",
-  "bnCondividiSpenta": "Condivisione spenta: i file con le sessioni sono stati cancellati."
+  "bnCondividiSpenta": "Condivisione spenta: i file con le sessioni sono stati cancellati.",
+  "budgetDaVersionePiuNuova": "Questo budget è stato aggiornato da una versione più recente di DuckySaving. Aggiorna l'app per aprirlo."
 }

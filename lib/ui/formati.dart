@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Formati di date e testi per l'interfaccia.
 library;
 

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Importazione da foglio di calcolo: scelta del foglio, delle colonne e del
 /// conto, anteprima con doppioni e riepilogo, poi importazione.
 library;

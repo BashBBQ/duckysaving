@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Finestre della password dei budget protetti (DECISIONI.md, voce 38).
 library;
 
@@ -275,9 +276,16 @@ class _DialogoPasswordNuovaState<T> extends State<_DialogoPasswordNuova<T>> {
 
   Future<void> _conferma() async {
     if (_inCorso) return;
-    final erroreNuova = widget.conNuova
+    final problema = widget.conNuova
         ? controllaPasswordNuova(_nuova.text, _ripetuta.text)
         : null;
+    final erroreNuova = switch (problema) {
+      ErrorePasswordNuova.corta => context.l.passwordCorta(
+        lunghezzaMinimaPassword,
+      ),
+      ErrorePasswordNuova.nonCoincidono => context.l.passwordNonCoincidono,
+      null => null,
+    };
     final erroreVecchia = widget.conVecchia && _vecchia.text.isEmpty
         ? context.l.scriviPasswordAttuale
         : null;
@@ -386,6 +394,15 @@ class _DialogoPasswordNuovaState<T> extends State<_DialogoPasswordNuova<T>> {
   );
 }
 
+/// Il testo per l'utente di un errore all'apertura di un budget: quello
+/// dedicato se il file è di una versione più recente dell'app, altrimenti
+/// [generico] con il testo dell'errore.
+String testoErroreApertura(
+  AppLocalizations l,
+  Object errore,
+  String Function(String) generico,
+) => errore is BudgetDaVersionePiuNuova ? errore.testo(l) : generico('$errore');
+
 /// Schermata d'avvio quando l'ultimo budget aperto è protetto: chiede la
 /// password, oppure lascia aprire un altro budget.
 class SbloccoAvvio extends StatefulWidget {
@@ -395,6 +412,7 @@ class SbloccoAvvio extends StatefulWidget {
     required this.budget,
     required this.apri,
     this.lingua,
+    this.nonApribile,
   });
 
   /// La lingua scelta (`null` = quella del sistema).
@@ -402,6 +420,11 @@ class SbloccoAvvio extends StatefulWidget {
 
   final ArchivioBudget archivio;
   final VoceBudget budget;
+
+  /// Perché [budget] non si è aperto (per esempio [BudgetDaVersionePiuNuova]):
+  /// se c'è, la schermata mostra l'errore al posto della password e lascia
+  /// scegliere un altro budget.
+  final Object? nonApribile;
 
   /// Avvia l'app sul budget [voce], aperto in [db].
   final void Function(
@@ -418,6 +441,7 @@ class SbloccoAvvio extends StatefulWidget {
 class _SbloccoAvvioState extends State<SbloccoAvvio> {
   final _campo = TextEditingController();
   late VoceBudget _budget = widget.budget;
+  late Object? _nonApribile = widget.nonApribile;
   List<VoceBudget> _altri = const [];
   String Function(AppLocalizations)? _errore;
   bool _inCorso = false;
@@ -452,6 +476,12 @@ class _SbloccoAvvioState extends State<SbloccoAvvio> {
         _errore = (l) => l.passwordErrata;
         _inCorso = false;
       });
+    } on BudgetDaVersionePiuNuova catch (e) {
+      // La password era giusta: è il budget a essere troppo nuovo.
+      setState(() {
+        _nonApribile = e;
+        _inCorso = false;
+      });
     } catch (e) {
       setState(() {
         _errore = (l) => l.nonRiescoAprireBudget('$e');
@@ -461,16 +491,31 @@ class _SbloccoAvvioState extends State<SbloccoAvvio> {
   }
 
   Future<void> _scegli(VoceBudget voce) async {
+    if (_inCorso) return;
     if (widget.archivio.protetto(voce)) {
       setState(() {
         _budget = voce;
+        _nonApribile = null;
         _errore = null;
         _campo.clear();
       });
       return;
     }
-    await widget.archivio.segnaAperto(voce);
-    widget.apri(voce, widget.archivio.apri(voce), null);
+    setState(() => _inCorso = true);
+    try {
+      final db = await widget.archivio.apriConChiave(voce, null);
+      await widget.archivio.segnaAperto(voce);
+      widget.apri(voce, db, null);
+    } catch (e) {
+      // Un budget che non si apre non blocca gli altri: resta la scelta.
+      if (!mounted) return;
+      setState(() {
+        _budget = voce;
+        _nonApribile = e;
+        _errore = null;
+        _inCorso = false;
+      });
+    }
   }
 
   @override
@@ -506,9 +551,13 @@ class _SbloccoAvvioState extends State<SbloccoAvvio> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Icon(
-                            Icons.lock_outline,
+                            _nonApribile == null
+                                ? Icons.lock_outline
+                                : Icons.error_outline,
                             size: 40,
-                            color: Colori.accento,
+                            color: _nonApribile == null
+                                ? Colori.accento
+                                : Colori.errore,
                           ),
                           const SizedBox(height: 12),
                           Text(
@@ -522,38 +571,51 @@ class _SbloccoAvvioState extends State<SbloccoAvvio> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            context.l.budgetProtetto,
+                            _nonApribile == null
+                                ? context.l.budgetProtetto
+                                : testoErroreApertura(
+                                    context.l,
+                                    _nonApribile!,
+                                    context.l.nonRiescoAprireBudget,
+                                  ),
                             textAlign: TextAlign.center,
-                            style: stile(colore: Colori.testoTenue),
+                            style: stile(
+                              colore: _nonApribile == null
+                                  ? Colori.testoTenue
+                                  : Colori.errore,
+                            ),
                           ),
                           const SizedBox(height: 16),
-                          CampoPassword(
-                            controller: _campo,
-                            etichetta: context.l.password,
-                            errore: _errore?.call(context.l),
-                            autofocus: true,
-                            abilitato: !_inCorso,
-                            onSubmitted: (_) => _sblocca(),
-                          ),
-                          const SizedBox(height: 16),
-                          FilledButton(
-                            onPressed: _inCorso ? null : _sblocca,
-                            child: _inCorso
-                                ? SizedBox(
-                                    width: 16,
-                                    height: 16,
-                                    child: CircularProgressIndicator(
-                                      semanticsLabel:
-                                          context.l.caricamentoInCorso,
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : Text(context.l.apri),
-                          ),
-                          TextButton(
-                            onPressed: () => mostraPasswordDimenticata(context),
-                            child: Text(context.l.passwordDimenticataDomanda),
-                          ),
+                          if (_nonApribile == null) ...[
+                            CampoPassword(
+                              controller: _campo,
+                              etichetta: context.l.password,
+                              errore: _errore?.call(context.l),
+                              autofocus: true,
+                              abilitato: !_inCorso,
+                              onSubmitted: (_) => _sblocca(),
+                            ),
+                            const SizedBox(height: 16),
+                            FilledButton(
+                              onPressed: _inCorso ? null : _sblocca,
+                              child: _inCorso
+                                  ? SizedBox(
+                                      width: 16,
+                                      height: 16,
+                                      child: CircularProgressIndicator(
+                                        semanticsLabel:
+                                            context.l.caricamentoInCorso,
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : Text(context.l.apri),
+                            ),
+                            TextButton(
+                              onPressed: () =>
+                                  mostraPasswordDimenticata(context),
+                              child: Text(context.l.passwordDimenticataDomanda),
+                            ),
+                          ],
                           if (altri.isNotEmpty) ...[
                             const Divider(height: 32),
                             Text(

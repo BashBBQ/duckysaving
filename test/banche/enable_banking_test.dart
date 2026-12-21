@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Client di Enable Banking: lettura della chiave, JWT, codice incollato e
 // chiamate con un trasporto finto. Le chiavi qui sotto sono generate per i
 // test e non valgono per nessuna app.

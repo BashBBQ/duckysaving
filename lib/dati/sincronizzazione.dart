@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Sincronizzazione di un budget tra più dispositivi (DECISIONI.md, voce 3).
 ///
 /// Non si copia il database: ogni dispositivo tiene un **registro delle
@@ -1121,22 +1122,36 @@ class RegistroSinc {
                 )
                 .get();
             if (gia.isNotEmpty) continue;
-            await _applicaUna(tabella, m);
-            applicate = true;
-            await db.customStatement(
-              'INSERT INTO sinc_registro '
-              '(dispositivo, numero, ora, tabella, chiave, colonna, valore) '
-              'VALUES (?, ?, ?, ?, ?, ?, ?)',
-              [
-                m.dispositivo,
-                m.numero,
-                m.ora,
-                m.tabella,
-                m.chiave,
-                m.colonna,
-                m.valore,
-              ],
-            );
+            // Una modifica che non si applica (colonna obbligatoria mancante,
+            // chiave illeggibile) si salta da sola: un SAVEPOINT annulla ciò
+            // che aveva già scritto, senza fermare la transazione.
+            await db.customStatement('SAVEPOINT modifica');
+            try {
+              await _applicaUna(tabella, m);
+              await db.customStatement(
+                'INSERT INTO sinc_registro '
+                '(dispositivo, numero, ora, tabella, chiave, colonna, valore) '
+                'VALUES (?, ?, ?, ?, ?, ?, ?)',
+                [
+                  m.dispositivo,
+                  m.numero,
+                  m.ora,
+                  m.tabella,
+                  m.chiave,
+                  m.colonna,
+                  m.valore,
+                ],
+              );
+              await db.customStatement('RELEASE modifica');
+              applicate = true;
+            } catch (e) {
+              await db.customStatement('ROLLBACK TO modifica');
+              await db.customStatement('RELEASE modifica');
+              debugPrint(
+                'Sincronizzazione: modifica ${m.dispositivo}/${m.numero} '
+                'non applicabile, saltata ($e)',
+              );
+            }
           }
           await _sistemaOrfani(tabelle);
           await db.customStatement(
@@ -1235,6 +1250,18 @@ class RegistroSinc {
     _ => Variable.withString(jsonEncode(p)),
   };
 
+  /// Le colonne-giorno possono arrivare nel formato vecchio
+  /// (`2027-01-01T00:00:00.000 +01:00`): da registri e riassunti scritti
+  /// prima dello schema 20 o da un dispositivo non aggiornato. Si salvano
+  /// come `AAAA-MM-GG`, le prime 10 lettere, che sono già il giorno scelto.
+  static Object? _soloGiorno(String tabella, String colonna, Object? valore) =>
+      valore is String &&
+          valore.length > 10 &&
+          (DatabaseDuckySaving.colonneGiorno[tabella]?.contains(colonna) ??
+              false)
+      ? valore.substring(0, 10)
+      : valore;
+
   Future<void> _applicaUna(TableInfo tabella, _Modifica m) async {
     final nome = m.tabella;
     // I nomi di colonna finiscono nell'SQL: si accettano solo quelli della
@@ -1303,7 +1330,7 @@ class RegistroSinc {
       campi = {
         for (final MapEntry(:key, :value)
             in (jsonDecode(m.valore!) as Map<String, Object?>).entries)
-          if (colonneNote.contains(key)) key: value,
+          if (colonneNote.contains(key)) key: _soloGiorno(nome, key, value),
       };
       final esiste = await _esiste(
         'SELECT 1 FROM $nome WHERE $dove',
@@ -1345,13 +1372,24 @@ class RegistroSinc {
           }
           await db.customStatement(
             'UPDATE $nome SET $colonna = ? WHERE $dove',
-            [_sql(jsonDecode(r.read<String>('valore'))), ...valoriChiave],
+            [
+              _sql(
+                _soloGiorno(
+                  nome,
+                  colonna,
+                  jsonDecode(r.read<String>('valore')),
+                ),
+              ),
+              ...valoriChiave,
+            ],
           );
         }
         return;
       }
     } else {
-      campi = {m.colonna!: jsonDecode(m.valore!)};
+      campi = {
+        m.colonna!: _soloGiorno(nome, m.colonna!, jsonDecode(m.valore!)),
+      };
     }
     // Riga già presente: ogni campo cambia solo se nessuna modifica più
     // recente lo ha già toccato.

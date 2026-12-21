@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Esportazione in Excel: le transazioni di tutti i conti, il Budget dei
 /// mesi del periodo e la tabella "Entrate e uscite" mese per mese.
 library;

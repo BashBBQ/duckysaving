@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Scorrimento automatico della lista durante il trascinamento di una
 /// categoria, quando la lista riordinabile è dentro un'altra lista che scorre.
 library;

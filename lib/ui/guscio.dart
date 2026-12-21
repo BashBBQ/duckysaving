@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Struttura delle schermate: barra laterale su desktop, barra in basso su
 /// telefono.
 library;

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Dati di esempio dei mockup (vedi `docs/FUNZIONI.md`), usati nei test e,
 /// più avanti, come dimostrazione al primo avvio.
 ///

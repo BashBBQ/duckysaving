@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Entrate "Da assegnare: mese prossimo": contano nel mese dopo la loro data.
 import 'dart:io';
 

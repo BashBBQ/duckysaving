@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Scadenza del consenso di una banca collegata: la usano la schermata Banche
 /// e l'avviso nel Budget. Si basa solo sulla data salvata, senza rete.
 library;

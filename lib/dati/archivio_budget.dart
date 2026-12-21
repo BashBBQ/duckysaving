@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Più budget sullo stesso dispositivo.
 ///
 /// Ogni budget è un database SQLite a sé, in un proprio file nella cartella
@@ -195,13 +196,27 @@ class ArchivioBudget {
   }
 
   /// Apre [voce] con la chiave dei dati [chiave] (`null` se non è protetto).
+  ///
+  /// Il database si apre davvero qui (Drift di norma aspetta la prima
+  /// lettura), così un budget che non si può aprire dà subito l'errore, prima
+  /// di cambiare schermata: [BudgetDaVersionePiuNuova] se il file è di una
+  /// versione dell'app più recente. In tal caso il file non viene toccato.
   Future<DatabaseDuckySaving> apriConChiave(
     VoceBudget voce,
     List<int>? chiave,
-  ) async => apri(
-    voce,
-    chiaveDb: chiave == null ? null : await chiaveDatabase(chiave),
-  );
+  ) async {
+    final db = apri(
+      voce,
+      chiaveDb: chiave == null ? null : await chiaveDatabase(chiave),
+    );
+    try {
+      await db.customSelect('SELECT 1').get();
+    } catch (_) {
+      await db.close();
+      rethrow;
+    }
+    return db;
+  }
 
   // -------------------------------------------------------------------
   // Password
@@ -591,6 +606,12 @@ class ArchivioBudget {
     if (!sorgente.existsSync()) {
       throw StateError('Backup non trovato: ${sorgente.path}');
     }
+    // Prima di creare la voce: un errore qui non lascia un budget orfano.
+    final p = protezione(voce);
+    final cifrato = p != null && _inChiaro(sorgente) == false;
+    if (cifrato && chiave == null) {
+      throw StateError('Serve la password per aprire questo backup.');
+    }
     _carica();
     final data =
         '${giorno.day.toString().padLeft(2, '0')}/'
@@ -604,30 +625,32 @@ class ArchivioBudget {
       nome = '${voce.nome} (backup del $data, $n)';
     }
     final nuova = await crea(nome);
-    sorgente.copySync('${cartella.path}/${nuova.file}.sqlite');
-    final p = protezione(voce);
-    String? chiaveDb;
-    if (p != null &&
-        _inChiaro(File('${cartella.path}/${nuova.file}.sqlite')) == false) {
-      if (chiave == null) {
-        throw StateError('Serve la password per aprire questo backup.');
-      }
-      salvaProtezione(nuova, p);
-      chiaveDb = await chiaveDatabase(chiave);
-    }
-    final db = apriDatabase(nuova.file, chiaveDb);
     try {
-      for (final tabella in ['sinc_info', 'sinc_registro', 'sinc_letti']) {
-        final c = await db
-            .customSelect(
-              "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
-              variables: [Variable.withString(tabella)],
-            )
-            .get();
-        if (c.isNotEmpty) await db.customStatement('DELETE FROM $tabella');
+      sorgente.copySync('${cartella.path}/${nuova.file}.sqlite');
+      String? chiaveDb;
+      if (cifrato) {
+        salvaProtezione(nuova, p);
+        chiaveDb = await chiaveDatabase(chiave!);
       }
-    } finally {
-      await db.close();
+      final db = apriDatabase(nuova.file, chiaveDb);
+      try {
+        for (final tabella in ['sinc_info', 'sinc_registro', 'sinc_letti']) {
+          final c = await db
+              .customSelect(
+                "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+                variables: [Variable.withString(tabella)],
+              )
+              .get();
+          if (c.isNotEmpty) await db.customStatement('DELETE FROM $tabella');
+        }
+      } finally {
+        await db.close();
+      }
+    } on BudgetDaVersionePiuNuova {
+      // Il backup è di una versione più recente: non resta un budget vuoto
+      // (il file del backup non è stato toccato, si è aperta solo la copia).
+      await elimina(nuova);
+      rethrow;
     }
     return nuova;
   }
@@ -746,12 +769,21 @@ class ArchivioBudget {
             .get();
         righe[t.actualTableName] = [for (final x in r) x.data];
       }
+    } on BudgetDaVersionePiuNuova {
+      // Copia di una versione più recente: non si ripristina, e la copia di
+      // sicurezza appena fatta non serve (il budget non è cambiato).
+      await eliminaCopia(voce, prima);
+      rethrow;
     } finally {
       await copia.close();
       for (final suffisso in ['', '-wal', '-shm', '-journal']) {
         final f = File('${lettura.path}$suffisso');
         if (f.existsSync()) f.deleteSync();
       }
+      // Una copia di prima dello schema 20 migra all'apertura e lascia la
+      // sua copia di sicurezza, che nessuno cancellerebbe più.
+      final backup = Directory('${cartella.path}/backup/$nomeLettura');
+      if (backup.existsSync()) backup.deleteSync(recursive: true);
     }
     await db.customStatement('PRAGMA foreign_keys = OFF');
     try {

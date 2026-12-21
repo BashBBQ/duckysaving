@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Dropbox senza rete: accesso e rinnovo del token, errori di rete e di
 // consenso, scarico e caricamento, collegamento salvato sul disco.
 import 'dart:convert';

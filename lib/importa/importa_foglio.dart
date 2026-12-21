@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Dal foglio letto al database: abbinamento di conti e categorie per nome,
 /// riconoscimento dei doppioni, anteprima e scrittura.
 ///

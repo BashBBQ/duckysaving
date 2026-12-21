@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Modulo "Nuova transazione": uscita, entrata o trasferimento tra conti.
 library;
 

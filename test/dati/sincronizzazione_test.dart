@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -180,6 +181,45 @@ void main() {
         .map((c) => c.$2)
         .firstWhere((c) => c.id == id.categorie['Spesa alimentare']);
     expect(cat.obiettivoImporto, 20000);
+  });
+
+  test('una modifica che non si applica non ferma le altre', () async {
+    await a.creaGruppo('Uno');
+    await a.creaGruppo('Due');
+    await a.creaGruppo('Tre');
+    await ra.invia(cartella);
+    final info = await ra.info();
+    final file = File('${tmp.path}/${info.budgetId}/${info.dispositivo}.jsonl');
+    final righe = const LineSplitter().convert(await file.readAsString());
+    // Al gruppo «Due» manca la colonna obbligatoria `nome`.
+    final i = righe.indexWhere((r) => r.contains('"Due"'));
+    final m = jsonDecode(righe[i]) as Map<String, Object?>;
+    (m['v'] as Map).remove('nome');
+    righe[i] = jsonEncode(m);
+    await file.writeAsString('${righe.join('\n')}\n');
+
+    await rb.ricevi(cartella);
+
+    final nomi = (await b.select(b.gruppiCategorie).get()).map((g) => g.nome);
+    expect(nomi, containsAll(['Uno', 'Tre']));
+    expect(nomi, isNot(contains('Due')));
+    final letti = await b
+        .customSelect(
+          'SELECT ultimo FROM sinc_letti WHERE dispositivo = ?',
+          variables: [Variable.withString(info.dispositivo!)],
+        )
+        .getSingle();
+    expect(letti.read<int>('ultimo'), (m['n'] as int) + 1);
+    final registro = await b
+        .customSelect(
+          'SELECT 1 FROM sinc_registro WHERE dispositivo = ? AND numero = ?',
+          variables: [
+            Variable.withString(info.dispositivo!),
+            Variable.withInt(m['n'] as int),
+          ],
+        )
+        .get();
+    expect(registro, isEmpty);
   });
 
   test('un secondo giro senza modifiche non rilegge il registro', () async {

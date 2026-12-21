@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Etichette tradotte degli elenchi del Report.
 library;
 

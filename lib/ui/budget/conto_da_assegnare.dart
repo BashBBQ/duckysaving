@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// "Come si arriva a Da assegnare": il conto del mese, a scomparsa.
 library;
 

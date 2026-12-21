@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // "Come lo speso": nella finestra della categoria e nel menu sull'assegnato.
 import 'package:drift/native.dart';
 import 'package:duckysaving/core/importo.dart';

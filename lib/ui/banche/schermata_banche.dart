@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Schermata "Banche": credenziali di Enable Banking, collegamento delle banche,
 /// scarico dei movimenti, movimenti da categorizzare e regole (BANCHE.md).
 library;

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Segreti del collegamento alle banche nel portachiavi di sistema
 /// (Secret Service su Linux, Credential Manager su Windows, Keystore su
 /// Android): id dell'app, chiave privata e sessioni. Mai nel budget né nel

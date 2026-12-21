@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:duckysaving/core/mese.dart';

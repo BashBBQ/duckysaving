@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import 'package:duckysaving/core/ricorrenza.dart';
 import 'package:duckysaving/dati/database.dart';
 import 'package:duckysaving/ui/ricorrenti/schermata_ricorrenti.dart';

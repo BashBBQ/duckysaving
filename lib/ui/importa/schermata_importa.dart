@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Schermata "Importa": dai file esportati da YNAB 4 e da fogli di calcolo
 /// (Excel, CSV, Google Fogli).
 library;

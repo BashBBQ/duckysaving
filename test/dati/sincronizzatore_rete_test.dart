@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Il sincronizzatore con una cartella che si guasta e poi torna: l'errore si
 // mostra, i dati non si perdono e il giro dopo recupera.
 import 'dart:io';

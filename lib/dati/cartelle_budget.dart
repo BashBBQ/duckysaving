@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Nomi leggibili delle sottocartelle dei budget condivisi.
 ///
 /// Nella cartella condivisa ogni budget ha una sottocartella. All'inizio si

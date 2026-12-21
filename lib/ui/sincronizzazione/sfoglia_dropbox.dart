@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Finestra per scegliere una cartella di Dropbox senza scriverne il percorso.
 library;
 

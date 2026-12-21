@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Aggiornamento dei movimenti dalle banche collegate, raggiungibile da ogni
 /// schermata: il tasto nella barra laterale (desktop) o in alto (telefono),
 /// con la riga «Aggiornato alle 9:40, 3 nuovi movimenti».

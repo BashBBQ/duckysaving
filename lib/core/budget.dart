@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Logica del budget a base zero, indipendente dal database.
 ///
 /// Regole:

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Harness di misura delle prestazioni.
 // Salvare come test/prestazioni/benchmark_test.dart e leggere il documento
 // "Verifica delle prestazioni" per il protocollo.

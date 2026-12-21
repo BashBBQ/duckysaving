@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// L'aspetto scelto dall'utente, salvato sul dispositivo, e il dialogo per
 /// sceglierlo.
 library;

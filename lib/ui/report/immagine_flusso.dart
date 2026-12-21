@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Condivisione e salvataggio come immagine PNG dei diagrammi a flusso.
 library;
 

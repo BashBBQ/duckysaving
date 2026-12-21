@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Scelta del mese mostrato: frecce, titolo e calendario dei mesi. È la
 /// stessa in Budget e Report.
 library;

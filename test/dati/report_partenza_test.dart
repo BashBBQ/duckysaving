@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Report di un budget che parte con soldi già presenti ("Nuovo anno"): i
 // saldi iniziali non sono guadagni del periodo né assegnato in eccesso.
 import 'package:drift/native.dart';

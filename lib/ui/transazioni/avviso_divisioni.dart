@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Avviso per le transazioni divise le cui parti non tornano (di norma dopo
 /// la sincronizzazione, se due dispositivi hanno cambiato la stessa).
 library;

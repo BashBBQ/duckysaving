@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Semaforo della spesa: per i mesi (calendario dei mesi) e per i giorni
 /// (calendario del mese nel Report). Importi in centesimi interi.
 library;

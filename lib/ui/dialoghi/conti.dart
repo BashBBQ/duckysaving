@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 part of '../dialoghi.dart';
 
 String nomeTipoConto(AppLocalizations l, TipoConto t) => switch (t) {

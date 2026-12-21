@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Gruppi e categorie proposti a chi inizia da zero, senza importi.
 library;
 

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Importi di denaro espressi in centesimi interi.
 ///
 /// L'app non usa mai la virgola mobile per il denaro: ogni importo è un `int`
@@ -300,6 +301,13 @@ int? centesimiDaNumero(String testo) {
 /// "1.234,56", "-1,234.56", "€ 12,5", "(12,00)", "12,00-", "12.345" (punto
 /// delle migliaia). Con punti e virgole insieme, l'ultimo separatore è quello
 /// dei decimali; con un solo separatore seguito da tre cifre sono migliaia.
+///
+/// Non si fonde con [analizzaImporto], per scelta: questa legge i file (YNAB,
+/// fogli) senza sapere la lingua e accetta di tutto (parentesi, meno in
+/// coda, "EUR", più di due decimali arrotondati, "0.123" come 12 centesimi);
+/// l'altra legge ciò che si digita, segue la lingua scelta ("1,234" in
+/// italiano è un errore) e rifiuta ciò che è ambiguo. I test in
+/// `importo_test.dart` fissano le differenze.
 int centesimiDaTesto(String testo) {
   var t = testo
       .replaceAll(RegExp(r"[\s\u00A0\u202F€$£']|EUR|eur"), '')

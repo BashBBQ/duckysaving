@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Prepara (e con --pubblica carica) il file pubblico versione.json che l'app
 // legge per sapere se c'è una versione nuova (DECISIONI.md, voce 30).
 //

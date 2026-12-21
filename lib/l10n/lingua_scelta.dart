@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// La lingua scelta dall'utente, salvata sul dispositivo.
 ///
 /// `null` vuol dire «quella del sistema»: se il sistema è in italiano l'app è

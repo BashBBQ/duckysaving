@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 part of 'report_mensili.dart';
 
 /// Quanti beneficiari si mostrano prima di "Mostra tutti".

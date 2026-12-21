@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Enable Banking senza rete: errori di rete, di chiave e di consenso.
 import 'dart:convert';
 

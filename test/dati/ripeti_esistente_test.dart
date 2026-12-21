@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// «Ripeti» su una transazione già nel registro: diventa la prima volta di
 /// una nuova ricorrente.
 library;

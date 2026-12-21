@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 part of '../dialoghi.dart';
 
 /// Assegnato di [voce] nel suo mese e gestione dello sforamento di una

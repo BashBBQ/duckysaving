@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Segreti delle banche nel portachiavi: salvataggio, valori rovinati e
 // portachiavi che non risponde, senza toccare quello vero del sistema.
 import 'package:duckysaving/banche/portachiavi.dart';

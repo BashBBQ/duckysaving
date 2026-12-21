@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Avviso discreto in cima all'app quando esiste una versione più recente,
 /// e interruttore per il controllo nella schermata Altro.
 library;

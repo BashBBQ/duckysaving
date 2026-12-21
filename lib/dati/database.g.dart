@@ -1627,15 +1627,15 @@ class $TransazioniTable extends Transazioni
       'REFERENCES conti (id)',
     ),
   );
-  static const VerificationMeta _dataMeta = const VerificationMeta('data');
   @override
-  late final GeneratedColumn<DateTime> data = GeneratedColumn<DateTime>(
-    'data',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
+  late final GeneratedColumnWithTypeConverter<DateTime, String> data =
+      GeneratedColumn<String>(
+        'data',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($TransazioniTable.$converterdata);
   static const VerificationMeta _importoMeta = const VerificationMeta(
     'importo',
   );
@@ -1800,14 +1800,6 @@ class $TransazioniTable extends Transazioni
     } else if (isInserting) {
       context.missing(_contoIdMeta);
     }
-    if (data.containsKey('data')) {
-      context.handle(
-        _dataMeta,
-        this.data.isAcceptableOrUnknown(data['data']!, _dataMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_dataMeta);
-    }
     if (data.containsKey('importo')) {
       context.handle(
         _importoMeta,
@@ -1908,10 +1900,12 @@ class $TransazioniTable extends Transazioni
         DriftSqlType.string,
         data['${effectivePrefix}conto_id'],
       )!,
-      data: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}data'],
-      )!,
+      data: $TransazioniTable.$converterdata.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}data'],
+        )!,
+      ),
       importo: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}importo'],
@@ -1959,11 +1953,16 @@ class $TransazioniTable extends Transazioni
   $TransazioniTable createAlias(String alias) {
     return $TransazioniTable(attachedDatabase, alias);
   }
+
+  static TypeConverter<DateTime, String> $converterdata =
+      const ConvertitoreGiorno();
 }
 
 class Transazione extends DataClass implements Insertable<Transazione> {
   final String id;
   final String contoId;
+
+  /// Giorno di calendario, testo `AAAA-MM-GG` (`giorno.dart`).
   final DateTime data;
 
   /// Centesimi: negativi per le uscite, positivi per le entrate.
@@ -2014,7 +2013,11 @@ class Transazione extends DataClass implements Insertable<Transazione> {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
     map['conto_id'] = Variable<String>(contoId);
-    map['data'] = Variable<DateTime>(data);
+    {
+      map['data'] = Variable<String>(
+        $TransazioniTable.$converterdata.toSql(data),
+      );
+    }
     map['importo'] = Variable<int>(importo);
     if (!nullToAbsent || beneficiario != null) {
       map['beneficiario'] = Variable<String>(beneficiario);
@@ -2280,7 +2283,7 @@ class TransazioniCompanion extends UpdateCompanion<Transazione> {
   static Insertable<Transazione> custom({
     Expression<String>? id,
     Expression<String>? contoId,
-    Expression<DateTime>? data,
+    Expression<String>? data,
     Expression<int>? importo,
     Expression<String>? beneficiario,
     Expression<String>? categoriaId,
@@ -2355,7 +2358,9 @@ class TransazioniCompanion extends UpdateCompanion<Transazione> {
       map['conto_id'] = Variable<String>(contoId.value);
     }
     if (data.present) {
-      map['data'] = Variable<DateTime>(data.value);
+      map['data'] = Variable<String>(
+        $TransazioniTable.$converterdata.toSql(data.value),
+      );
     }
     if (importo.present) {
       map['importo'] = Variable<int>(importo.value);
@@ -2908,24 +2913,24 @@ class $RicorrenzeTable extends Ricorrenze
         type: DriftSqlType.string,
         requiredDuringInsert: true,
       ).withConverter<Frequenza>($RicorrenzeTable.$converterfrequenza);
-  static const VerificationMeta _inizioMeta = const VerificationMeta('inizio');
   @override
-  late final GeneratedColumn<DateTime> inizio = GeneratedColumn<DateTime>(
-    'inizio',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _fineMeta = const VerificationMeta('fine');
+  late final GeneratedColumnWithTypeConverter<DateTime, String> inizio =
+      GeneratedColumn<String>(
+        'inizio',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($RicorrenzeTable.$converterinizio);
   @override
-  late final GeneratedColumn<DateTime> fine = GeneratedColumn<DateTime>(
-    'fine',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
+  late final GeneratedColumnWithTypeConverter<DateTime?, String> fine =
+      GeneratedColumn<String>(
+        'fine',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<DateTime?>($RicorrenzeTable.$converterfinen);
   static const VerificationMeta _generateMeta = const VerificationMeta(
     'generate',
   );
@@ -3083,20 +3088,6 @@ class $RicorrenzeTable extends Ricorrenze
         nota.isAcceptableOrUnknown(data['nota']!, _notaMeta),
       );
     }
-    if (data.containsKey('inizio')) {
-      context.handle(
-        _inizioMeta,
-        inizio.isAcceptableOrUnknown(data['inizio']!, _inizioMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_inizioMeta);
-    }
-    if (data.containsKey('fine')) {
-      context.handle(
-        _fineMeta,
-        fine.isAcceptableOrUnknown(data['fine']!, _fineMeta),
-      );
-    }
     if (data.containsKey('generate')) {
       context.handle(
         _generateMeta,
@@ -3182,13 +3173,17 @@ class $RicorrenzeTable extends Ricorrenze
           data['${effectivePrefix}frequenza'],
         )!,
       ),
-      inizio: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}inizio'],
-      )!,
-      fine: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}fine'],
+      inizio: $RicorrenzeTable.$converterinizio.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}inizio'],
+        )!,
+      ),
+      fine: $RicorrenzeTable.$converterfinen.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}fine'],
+        ),
       ),
       generate: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
@@ -3222,6 +3217,12 @@ class $RicorrenzeTable extends Ricorrenze
       const EnumNameConverter<TipoMovimento>(TipoMovimento.values);
   static JsonTypeConverter2<Frequenza, String, String> $converterfrequenza =
       const EnumNameConverter<Frequenza>(Frequenza.values);
+  static TypeConverter<DateTime, String> $converterinizio =
+      const ConvertitoreGiorno();
+  static TypeConverter<DateTime, String> $converterfine =
+      const ConvertitoreGiorno();
+  static TypeConverter<DateTime?, String?> $converterfinen =
+      NullAwareTypeConverter.wrap($converterfine);
 }
 
 class Ricorrenza extends DataClass implements Insertable<Ricorrenza> {
@@ -3314,9 +3315,15 @@ class Ricorrenza extends DataClass implements Insertable<Ricorrenza> {
         $RicorrenzeTable.$converterfrequenza.toSql(frequenza),
       );
     }
-    map['inizio'] = Variable<DateTime>(inizio);
+    {
+      map['inizio'] = Variable<String>(
+        $RicorrenzeTable.$converterinizio.toSql(inizio),
+      );
+    }
     if (!nullToAbsent || fine != null) {
-      map['fine'] = Variable<DateTime>(fine);
+      map['fine'] = Variable<String>(
+        $RicorrenzeTable.$converterfinen.toSql(fine),
+      );
     }
     map['generate'] = Variable<int>(generate);
     map['automatica'] = Variable<bool>(automatica);
@@ -3611,8 +3618,8 @@ class RicorrenzeCompanion extends UpdateCompanion<Ricorrenza> {
     Expression<String>? categoriaId,
     Expression<String>? nota,
     Expression<String>? frequenza,
-    Expression<DateTime>? inizio,
-    Expression<DateTime>? fine,
+    Expression<String>? inizio,
+    Expression<String>? fine,
     Expression<int>? generate,
     Expression<bool>? automatica,
     Expression<bool>? meseSuccessivo,
@@ -3716,10 +3723,14 @@ class RicorrenzeCompanion extends UpdateCompanion<Ricorrenza> {
       );
     }
     if (inizio.present) {
-      map['inizio'] = Variable<DateTime>(inizio.value);
+      map['inizio'] = Variable<String>(
+        $RicorrenzeTable.$converterinizio.toSql(inizio.value),
+      );
     }
     if (fine.present) {
-      map['fine'] = Variable<DateTime>(fine.value);
+      map['fine'] = Variable<String>(
+        $RicorrenzeTable.$converterfinen.toSql(fine.value),
+      );
     }
     if (generate.present) {
       map['generate'] = Variable<int>(generate.value);
@@ -3796,15 +3807,15 @@ class $ScadenzeInAttesaTable extends ScadenzeInAttesa
       'REFERENCES ricorrenze (id)',
     ),
   );
-  static const VerificationMeta _dataMeta = const VerificationMeta('data');
   @override
-  late final GeneratedColumn<DateTime> data = GeneratedColumn<DateTime>(
-    'data',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
+  late final GeneratedColumnWithTypeConverter<DateTime, String> data =
+      GeneratedColumn<String>(
+        'data',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($ScadenzeInAttesaTable.$converterdata);
   @override
   List<GeneratedColumn> get $columns => [id, ricorrenzaId, data];
   @override
@@ -3835,14 +3846,6 @@ class $ScadenzeInAttesaTable extends ScadenzeInAttesa
     } else if (isInserting) {
       context.missing(_ricorrenzaIdMeta);
     }
-    if (data.containsKey('data')) {
-      context.handle(
-        _dataMeta,
-        this.data.isAcceptableOrUnknown(data['data']!, _dataMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_dataMeta);
-    }
     return context;
   }
 
@@ -3860,10 +3863,12 @@ class $ScadenzeInAttesaTable extends ScadenzeInAttesa
         DriftSqlType.string,
         data['${effectivePrefix}ricorrenza_id'],
       )!,
-      data: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}data'],
-      )!,
+      data: $ScadenzeInAttesaTable.$converterdata.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}data'],
+        )!,
+      ),
     );
   }
 
@@ -3871,6 +3876,9 @@ class $ScadenzeInAttesaTable extends ScadenzeInAttesa
   $ScadenzeInAttesaTable createAlias(String alias) {
     return $ScadenzeInAttesaTable(attachedDatabase, alias);
   }
+
+  static TypeConverter<DateTime, String> $converterdata =
+      const ConvertitoreGiorno();
 }
 
 class ScadenzaInAttesa extends DataClass
@@ -3888,7 +3896,11 @@ class ScadenzaInAttesa extends DataClass
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
     map['ricorrenza_id'] = Variable<String>(ricorrenzaId);
-    map['data'] = Variable<DateTime>(data);
+    {
+      map['data'] = Variable<String>(
+        $ScadenzeInAttesaTable.$converterdata.toSql(data),
+      );
+    }
     return map;
   }
 
@@ -3983,7 +3995,7 @@ class ScadenzeInAttesaCompanion extends UpdateCompanion<ScadenzaInAttesa> {
   static Insertable<ScadenzaInAttesa> custom({
     Expression<String>? id,
     Expression<String>? ricorrenzaId,
-    Expression<DateTime>? data,
+    Expression<String>? data,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -4018,7 +4030,9 @@ class ScadenzeInAttesaCompanion extends UpdateCompanion<ScadenzaInAttesa> {
       map['ricorrenza_id'] = Variable<String>(ricorrenzaId.value);
     }
     if (data.present) {
-      map['data'] = Variable<DateTime>(data.value);
+      map['data'] = Variable<String>(
+        $ScadenzeInAttesaTable.$converterdata.toSql(data.value),
+      );
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -4111,17 +4125,15 @@ class $CollegamentiBancaTable extends CollegamentiBanca
         type: DriftSqlType.dateTime,
         requiredDuringInsert: false,
       );
-  static const VerificationMeta _dataInizioMeta = const VerificationMeta(
-    'dataInizio',
-  );
   @override
-  late final GeneratedColumn<DateTime> dataInizio = GeneratedColumn<DateTime>(
-    'data_inizio',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
+  late final GeneratedColumnWithTypeConverter<DateTime?, String> dataInizio =
+      GeneratedColumn<String>(
+        'data_inizio',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<DateTime?>($CollegamentiBancaTable.$converterdataInizion);
   static const VerificationMeta _inizioSceltoMeta = const VerificationMeta(
     'inizioScelto',
   );
@@ -4223,12 +4235,6 @@ class $CollegamentiBancaTable extends CollegamentiBanca
         ),
       );
     }
-    if (data.containsKey('data_inizio')) {
-      context.handle(
-        _dataInizioMeta,
-        dataInizio.isAcceptableOrUnknown(data['data_inizio']!, _dataInizioMeta),
-      );
-    }
     if (data.containsKey('inizio_scelto')) {
       context.handle(
         _inizioSceltoMeta,
@@ -4277,9 +4283,11 @@ class $CollegamentiBancaTable extends CollegamentiBanca
         DriftSqlType.dateTime,
         data['${effectivePrefix}ultimo_scarico'],
       ),
-      dataInizio: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}data_inizio'],
+      dataInizio: $CollegamentiBancaTable.$converterdataInizion.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}data_inizio'],
+        ),
       ),
       inizioScelto: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
@@ -4296,6 +4304,11 @@ class $CollegamentiBancaTable extends CollegamentiBanca
   $CollegamentiBancaTable createAlias(String alias) {
     return $CollegamentiBancaTable(attachedDatabase, alias);
   }
+
+  static TypeConverter<DateTime, String> $converterdataInizio =
+      const ConvertitoreGiorno();
+  static TypeConverter<DateTime?, String?> $converterdataInizion =
+      NullAwareTypeConverter.wrap($converterdataInizio);
 }
 
 class CollegamentoBanca extends DataClass
@@ -4348,7 +4361,9 @@ class CollegamentoBanca extends DataClass
       map['ultimo_scarico'] = Variable<DateTime>(ultimoScarico);
     }
     if (!nullToAbsent || dataInizio != null) {
-      map['data_inizio'] = Variable<DateTime>(dataInizio);
+      map['data_inizio'] = Variable<String>(
+        $CollegamentiBancaTable.$converterdataInizion.toSql(dataInizio),
+      );
     }
     map['inizio_scelto'] = Variable<bool>(inizioScelto);
     map['ordine'] = Variable<int>(ordine);
@@ -4542,7 +4557,7 @@ class CollegamentiBancaCompanion extends UpdateCompanion<CollegamentoBanca> {
     Expression<String>? descrizione,
     Expression<DateTime>? scadenzaConsenso,
     Expression<DateTime>? ultimoScarico,
-    Expression<DateTime>? dataInizio,
+    Expression<String>? dataInizio,
     Expression<bool>? inizioScelto,
     Expression<int>? ordine,
     Expression<int>? rowid,
@@ -4609,7 +4624,9 @@ class CollegamentiBancaCompanion extends UpdateCompanion<CollegamentoBanca> {
       map['ultimo_scarico'] = Variable<DateTime>(ultimoScarico.value);
     }
     if (dataInizio.present) {
-      map['data_inizio'] = Variable<DateTime>(dataInizio.value);
+      map['data_inizio'] = Variable<String>(
+        $CollegamentiBancaTable.$converterdataInizion.toSql(dataInizio.value),
+      );
     }
     if (inizioScelto.present) {
       map['inizio_scelto'] = Variable<bool>(inizioScelto.value);
@@ -4948,15 +4965,15 @@ class $MovimentiDaAbbinareTable extends MovimentiDaAbbinare
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _dataMeta = const VerificationMeta('data');
   @override
-  late final GeneratedColumn<DateTime> data = GeneratedColumn<DateTime>(
-    'data',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
+  late final GeneratedColumnWithTypeConverter<DateTime, String> data =
+      GeneratedColumn<String>(
+        'data',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($MovimentiDaAbbinareTable.$converterdata);
   static const VerificationMeta _importoMeta = const VerificationMeta(
     'importo',
   );
@@ -5045,14 +5062,6 @@ class $MovimentiDaAbbinareTable extends MovimentiDaAbbinare
     } else if (isInserting) {
       context.missing(_idEsternoMeta);
     }
-    if (data.containsKey('data')) {
-      context.handle(
-        _dataMeta,
-        this.data.isAcceptableOrUnknown(data['data']!, _dataMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_dataMeta);
-    }
     if (data.containsKey('importo')) {
       context.handle(
         _importoMeta,
@@ -5105,10 +5114,12 @@ class $MovimentiDaAbbinareTable extends MovimentiDaAbbinare
         DriftSqlType.string,
         data['${effectivePrefix}id_esterno'],
       )!,
-      data: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}data'],
-      )!,
+      data: $MovimentiDaAbbinareTable.$converterdata.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}data'],
+        )!,
+      ),
       importo: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}importo'],
@@ -5132,6 +5143,9 @@ class $MovimentiDaAbbinareTable extends MovimentiDaAbbinare
   $MovimentiDaAbbinareTable createAlias(String alias) {
     return $MovimentiDaAbbinareTable(attachedDatabase, alias);
   }
+
+  static TypeConverter<DateTime, String> $converterdata =
+      const ConvertitoreGiorno();
 }
 
 class MovimentoDaAbbinare extends DataClass
@@ -5166,7 +5180,11 @@ class MovimentoDaAbbinare extends DataClass
     map['id'] = Variable<String>(id);
     map['conto_id'] = Variable<String>(contoId);
     map['id_esterno'] = Variable<String>(idEsterno);
-    map['data'] = Variable<DateTime>(data);
+    {
+      map['data'] = Variable<String>(
+        $MovimentiDaAbbinareTable.$converterdata.toSql(data),
+      );
+    }
     map['importo'] = Variable<int>(importo);
     if (!nullToAbsent || beneficiario != null) {
       map['beneficiario'] = Variable<String>(beneficiario);
@@ -5342,7 +5360,7 @@ class MovimentiDaAbbinareCompanion
     Expression<String>? id,
     Expression<String>? contoId,
     Expression<String>? idEsterno,
-    Expression<DateTime>? data,
+    Expression<String>? data,
     Expression<int>? importo,
     Expression<String>? beneficiario,
     Expression<String>? causale,
@@ -5399,7 +5417,9 @@ class MovimentiDaAbbinareCompanion
       map['id_esterno'] = Variable<String>(idEsterno.value);
     }
     if (data.present) {
-      map['data'] = Variable<DateTime>(data.value);
+      map['data'] = Variable<String>(
+        $MovimentiDaAbbinareTable.$converterdata.toSql(data.value),
+      );
     }
     if (importo.present) {
       map['importo'] = Variable<int>(importo.value);
@@ -5482,15 +5502,15 @@ class $StoricoBancaTable extends StoricoBanca
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _dataMeta = const VerificationMeta('data');
   @override
-  late final GeneratedColumn<DateTime> data = GeneratedColumn<DateTime>(
-    'data',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
+  late final GeneratedColumnWithTypeConverter<DateTime, String> data =
+      GeneratedColumn<String>(
+        'data',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($StoricoBancaTable.$converterdata);
   static const VerificationMeta _importoMeta = const VerificationMeta(
     'importo',
   );
@@ -5608,14 +5628,6 @@ class $StoricoBancaTable extends StoricoBanca
         banca.isAcceptableOrUnknown(data['banca']!, _bancaMeta),
       );
     }
-    if (data.containsKey('data')) {
-      context.handle(
-        _dataMeta,
-        this.data.isAcceptableOrUnknown(data['data']!, _dataMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_dataMeta);
-    }
     if (data.containsKey('importo')) {
       context.handle(
         _importoMeta,
@@ -5682,10 +5694,12 @@ class $StoricoBancaTable extends StoricoBanca
         DriftSqlType.string,
         data['${effectivePrefix}banca'],
       ),
-      data: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}data'],
-      )!,
+      data: $StoricoBancaTable.$converterdata.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}data'],
+        )!,
+      ),
       importo: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}importo'],
@@ -5720,6 +5734,8 @@ class $StoricoBancaTable extends StoricoBanca
     return $StoricoBancaTable(attachedDatabase, alias);
   }
 
+  static TypeConverter<DateTime, String> $converterdata =
+      const ConvertitoreGiorno();
   static JsonTypeConverter2<EsitoBanca, String, String> $converteresito =
       const EnumNameConverter<EsitoBanca>(EsitoBanca.values);
 }
@@ -5769,7 +5785,11 @@ class MovimentoStorico extends DataClass
     if (!nullToAbsent || banca != null) {
       map['banca'] = Variable<String>(banca);
     }
-    map['data'] = Variable<DateTime>(data);
+    {
+      map['data'] = Variable<String>(
+        $StoricoBancaTable.$converterdata.toSql(data),
+      );
+    }
     map['importo'] = Variable<int>(importo);
     if (!nullToAbsent || beneficiario != null) {
       map['beneficiario'] = Variable<String>(beneficiario);
@@ -6007,7 +6027,7 @@ class StoricoBancaCompanion extends UpdateCompanion<MovimentoStorico> {
     Expression<String>? contoId,
     Expression<String>? idEsterno,
     Expression<String>? banca,
-    Expression<DateTime>? data,
+    Expression<String>? data,
     Expression<int>? importo,
     Expression<String>? beneficiario,
     Expression<String>? causale,
@@ -6078,7 +6098,9 @@ class StoricoBancaCompanion extends UpdateCompanion<MovimentoStorico> {
       map['banca'] = Variable<String>(banca.value);
     }
     if (data.present) {
-      map['data'] = Variable<DateTime>(data.value);
+      map['data'] = Variable<String>(
+        $StoricoBancaTable.$converterdata.toSql(data.value),
+      );
     }
     if (importo.present) {
       map['importo'] = Variable<int>(importo.value);
@@ -8313,10 +8335,11 @@ class $$TransazioniTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get data => $composableBuilder(
-    column: $table.data,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnWithTypeConverterFilters<DateTime, DateTime, String> get data =>
+      $composableBuilder(
+        column: $table.data,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
   ColumnFilters<int> get importo => $composableBuilder(
     column: $table.importo,
@@ -8449,7 +8472,7 @@ class $$TransazioniTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get data => $composableBuilder(
+  ColumnOrderings<String> get data => $composableBuilder(
     column: $table.data,
     builder: (column) => ColumnOrderings(column),
   );
@@ -8558,7 +8581,7 @@ class $$TransazioniTableAnnotationComposer
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get data =>
+  GeneratedColumnWithTypeConverter<DateTime, String> get data =>
       $composableBuilder(column: $table.data, builder: (column) => column);
 
   GeneratedColumn<int> get importo =>
@@ -9447,15 +9470,17 @@ class $$RicorrenzeTableFilterComposer
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
 
-  ColumnFilters<DateTime> get inizio => $composableBuilder(
-    column: $table.inizio,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnWithTypeConverterFilters<DateTime, DateTime, String> get inizio =>
+      $composableBuilder(
+        column: $table.inizio,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
-  ColumnFilters<DateTime> get fine => $composableBuilder(
-    column: $table.fine,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnWithTypeConverterFilters<DateTime?, DateTime, String> get fine =>
+      $composableBuilder(
+        column: $table.fine,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
   ColumnFilters<int> get generate => $composableBuilder(
     column: $table.generate,
@@ -9616,12 +9641,12 @@ class $$RicorrenzeTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get inizio => $composableBuilder(
+  ColumnOrderings<String> get inizio => $composableBuilder(
     column: $table.inizio,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get fine => $composableBuilder(
+  ColumnOrderings<String> get fine => $composableBuilder(
     column: $table.fine,
     builder: (column) => ColumnOrderings(column),
   );
@@ -9750,10 +9775,10 @@ class $$RicorrenzeTableAnnotationComposer
   GeneratedColumnWithTypeConverter<Frequenza, String> get frequenza =>
       $composableBuilder(column: $table.frequenza, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get inizio =>
+  GeneratedColumnWithTypeConverter<DateTime, String> get inizio =>
       $composableBuilder(column: $table.inizio, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get fine =>
+  GeneratedColumnWithTypeConverter<DateTime?, String> get fine =>
       $composableBuilder(column: $table.fine, builder: (column) => column);
 
   GeneratedColumn<int> get generate =>
@@ -10163,10 +10188,11 @@ class $$ScadenzeInAttesaTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get data => $composableBuilder(
-    column: $table.data,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnWithTypeConverterFilters<DateTime, DateTime, String> get data =>
+      $composableBuilder(
+        column: $table.data,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
   $$RicorrenzeTableFilterComposer get ricorrenzaId {
     final $$RicorrenzeTableFilterComposer composer = $composerBuilder(
@@ -10206,7 +10232,7 @@ class $$ScadenzeInAttesaTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get data => $composableBuilder(
+  ColumnOrderings<String> get data => $composableBuilder(
     column: $table.data,
     builder: (column) => ColumnOrderings(column),
   );
@@ -10247,7 +10273,7 @@ class $$ScadenzeInAttesaTableAnnotationComposer
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get data =>
+  GeneratedColumnWithTypeConverter<DateTime, String> get data =>
       $composableBuilder(column: $table.data, builder: (column) => column);
 
   $$RicorrenzeTableAnnotationComposer get ricorrenzaId {
@@ -10483,10 +10509,11 @@ class $$CollegamentiBancaTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get dataInizio => $composableBuilder(
-    column: $table.dataInizio,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnWithTypeConverterFilters<DateTime?, DateTime, String> get dataInizio =>
+      $composableBuilder(
+        column: $table.dataInizio,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
   ColumnFilters<bool> get inizioScelto => $composableBuilder(
     column: $table.inizioScelto,
@@ -10556,7 +10583,7 @@ class $$CollegamentiBancaTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get dataInizio => $composableBuilder(
+  ColumnOrderings<String> get dataInizio => $composableBuilder(
     column: $table.dataInizio,
     builder: (column) => ColumnOrderings(column),
   );
@@ -10625,10 +10652,11 @@ class $$CollegamentiBancaTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<DateTime> get dataInizio => $composableBuilder(
-    column: $table.dataInizio,
-    builder: (column) => column,
-  );
+  GeneratedColumnWithTypeConverter<DateTime?, String> get dataInizio =>
+      $composableBuilder(
+        column: $table.dataInizio,
+        builder: (column) => column,
+      );
 
   GeneratedColumn<bool> get inizioScelto => $composableBuilder(
     column: $table.inizioScelto,
@@ -11175,10 +11203,11 @@ class $$MovimentiDaAbbinareTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get data => $composableBuilder(
-    column: $table.data,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnWithTypeConverterFilters<DateTime, DateTime, String> get data =>
+      $composableBuilder(
+        column: $table.data,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
   ColumnFilters<int> get importo => $composableBuilder(
     column: $table.importo,
@@ -11243,7 +11272,7 @@ class $$MovimentiDaAbbinareTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get data => $composableBuilder(
+  ColumnOrderings<String> get data => $composableBuilder(
     column: $table.data,
     builder: (column) => ColumnOrderings(column),
   );
@@ -11307,7 +11336,7 @@ class $$MovimentiDaAbbinareTableAnnotationComposer
   GeneratedColumn<String> get idEsterno =>
       $composableBuilder(column: $table.idEsterno, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get data =>
+  GeneratedColumnWithTypeConverter<DateTime, String> get data =>
       $composableBuilder(column: $table.data, builder: (column) => column);
 
   GeneratedColumn<int> get importo =>
@@ -11553,10 +11582,11 @@ class $$StoricoBancaTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get data => $composableBuilder(
-    column: $table.data,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnWithTypeConverterFilters<DateTime, DateTime, String> get data =>
+      $composableBuilder(
+        column: $table.data,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
   ColumnFilters<int> get importo => $composableBuilder(
     column: $table.importo,
@@ -11619,7 +11649,7 @@ class $$StoricoBancaTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get data => $composableBuilder(
+  ColumnOrderings<String> get data => $composableBuilder(
     column: $table.data,
     builder: (column) => ColumnOrderings(column),
   );
@@ -11676,7 +11706,7 @@ class $$StoricoBancaTableAnnotationComposer
   GeneratedColumn<String> get banca =>
       $composableBuilder(column: $table.banca, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get data =>
+  GeneratedColumnWithTypeConverter<DateTime, String> get data =>
       $composableBuilder(column: $table.data, builder: (column) => column);
 
   GeneratedColumn<int> get importo =>

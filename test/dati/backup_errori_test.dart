@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Backup: una copia alla volta per budget e registro degli errori.
 import 'dart:io';
 

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Valori nel portachiavi: in base64, così la chiave .pem su più righe non
 // rompe il JSON del plugin su Linux.
 import 'package:duckysaving/banche/portachiavi.dart';

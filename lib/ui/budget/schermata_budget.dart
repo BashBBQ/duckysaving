@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Schermata Budget: il mese, "Da assegnare" e la tabella delle categorie.
 library;
 

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Lettura di un foglio Google dal suo link, senza accedere all'account:
 /// si scarica l'esportazione `.xlsx` che Google offre per i fogli condivisi
 /// con "Chiunque abbia il link" (o pubblicati sul web).

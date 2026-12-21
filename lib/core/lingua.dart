@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// La lingua in uso, per i testi e i formati prodotti fuori dall'interfaccia
 /// (nomi dei mesi, importi, nomi generati nei dati, errori dei servizi).
 ///

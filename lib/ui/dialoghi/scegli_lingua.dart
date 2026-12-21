@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Scelta della lingua dell'app: quella del sistema, italiano o inglese.
 library;
 

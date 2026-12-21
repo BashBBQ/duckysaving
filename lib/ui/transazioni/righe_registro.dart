@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 part of 'schermata_transazioni.dart';
 
 /// Il saldo iniziale si cambia da "Modifica conto", non da qui.

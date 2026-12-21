@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 part of 'schermata_budget.dart';
 
 // I pezzi del Budget che cambiano con l'aspetto. Il Classico non li usa.

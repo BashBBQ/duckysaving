@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import 'dart:convert';
 import 'dart:io';
 
@@ -168,6 +169,13 @@ void main() {
       // Il backup di un budget protetto è cifrato e si riapre con la chiave.
       await archivio.backup(casa, db, oggi: DateTime(2026, 11, 2));
       expect(compareInChiaro(cartella, 'segretissimo'), false);
+      // Senza chiave il ripristino fallisce e non lascia voci in più.
+      final prima = (await archivio.elenco()).length;
+      expect(
+        () => archivio.ripristinaBackup(casa, DateTime(2026, 11, 2)),
+        throwsStateError,
+      );
+      expect((await archivio.elenco()).length, prima);
       final copia = await archivio.ripristinaBackup(
         casa,
         DateTime(2026, 11, 2),

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Barra dei filtri del Report: conti, categorie e beneficiari.
 library;
 

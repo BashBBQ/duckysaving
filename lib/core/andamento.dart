@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Report su più mesi e per beneficiario: l'andamento della spesa mese per
 /// mese divisa per gruppi, la tabella delle entrate e delle uscite con totale,
 /// media e netto, il patrimonio a fine mese e la spesa per beneficiario.

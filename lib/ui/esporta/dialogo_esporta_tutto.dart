@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Finestra «Esporta in Excel» di Altro: periodo, anonimizzazione e
 /// salvataggio nella cartella scelta.
 library;

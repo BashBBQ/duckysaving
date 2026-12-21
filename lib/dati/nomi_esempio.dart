@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Nomi di conti, gruppi, categorie e beneficiari proposti all'inizio e nei
 /// dati di esempio, nella lingua corrente.
 ///

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Lettura dei file esportati da YNAB 4 ("YNAB classic", File > Export):
 /// il registro delle transazioni (`Register.csv`) e il budget mese per mese
 /// (`Budget.csv`).

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import '../l10n/contesto.dart';
 
 import 'package:flutter/foundation.dart';

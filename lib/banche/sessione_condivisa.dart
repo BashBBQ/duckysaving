@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Sessione della banca condivisa tra i dispositivi dello stesso budget
 /// (DECISIONI.md, voce 74). Opzione spenta di default: senza il marcatore
 /// nella cartella condivisa non si legge e non si scrive nulla.

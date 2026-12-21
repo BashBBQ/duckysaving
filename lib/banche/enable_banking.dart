@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Client di Enable Banking (BANCHE.md): JWT RS256 firmato in locale con la
 /// chiave privata dell'app, autorizzazione nel browser, scarico di conti e
 /// movimenti. La chiave non lascia mai il dispositivo e non va mai nei log.

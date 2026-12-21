@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Scrittura nel database di un [PianoYnab4].
 library;
 

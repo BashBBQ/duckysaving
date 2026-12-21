@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 part of 'grafici_report.dart';
 
 /// Barra unica larga quanto le entrate (o il totale, se è più grande): un

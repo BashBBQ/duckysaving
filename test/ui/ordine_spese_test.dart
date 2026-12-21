@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import 'package:duckysaving/dati/database.dart';
 import 'package:duckysaving/ui/ordine_spese.dart';
 import 'package:flutter_test/flutter_test.dart';

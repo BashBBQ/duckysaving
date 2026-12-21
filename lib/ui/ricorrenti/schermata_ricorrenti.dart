@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Schermata Ricorrenti: le transazioni che si ripetono, con la prossima
 /// scadenza di ognuna.
 library;

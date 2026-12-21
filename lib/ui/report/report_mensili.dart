@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Le schede del Report oltre a "Dove vanno i soldi": spesa per beneficiario,
 /// andamento della spesa mese per mese, entrate e uscite in tabella e
 /// patrimonio a fine mese.

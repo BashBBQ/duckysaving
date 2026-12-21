@@ -54,7 +54,7 @@ cerca() { # descrizione, regex esteso, [opzioni grep]
 }
 cerca "token o chiavi" '(sl\.[A-Za-z0-9_-]{30,}|ghp_[A-Za-z0-9]{20,}|github_pat_|api[_-]?key[[:space:]]*[:=][[:space:]]*.[A-Za-z0-9]{16,})'
 cerca "IBAN reali (ammessi solo IT00… e quello di esempio IT60X0542811101000000123456)" 'IT(0[1-9]|[1-9][0-9])[A-Z][0-9]{10}[0-9A-Z]{12}' --exclude=enable_banking_test.dart
-cerca "email personali" '[A-Za-z0-9._%+-]+@(gmail|outlook|hotmail|yahoo|libero|icloud)\.[a-z]+' -i
+cerca "email personali" '[A-Za-z0-9._%+-]+@(gmail|outlook|hotmail|yahoo|libero|icloud)\.[a-z]+' -i --exclude=THIRD_PARTY_LICENSES
 cerca "riferimenti a Claude o Anthropic" '(claude|anthropic)' -i
 cerca "nome o email del proprietario" '(vinsmano|\bVinS\b)' -i
 # UUID: ammessi solo quelli fittizi dei test

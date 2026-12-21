@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Controllo facoltativo degli aggiornamenti (DECISIONI.md, voce 30).
 ///
 /// L'app legge un piccolo file pubblico, [indirizzoVersione], con l'ultima

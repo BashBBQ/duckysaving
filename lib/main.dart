@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import 'dart:async';
 import 'dart:io' show Platform;
 import 'dart:typed_data';
@@ -78,7 +79,23 @@ Future<void> main() async {
       ),
     );
   } else {
-    avvia(budget, archivio.apri(budget), null);
+    try {
+      // Il database si apre ora: un budget che non si può aprire (per
+      // esempio di una versione più recente) non porta a una schermata piena
+      // di errori, ma a una scelta tra gli altri budget.
+      avvia(budget, await archivio.apriConChiave(budget, null), null);
+    } catch (e) {
+      debugPrint('Il budget "${budget.nome}" non si apre: $e');
+      runApp(
+        SbloccoAvvio(
+          archivio: archivio,
+          budget: budget,
+          apri: avvia,
+          lingua: ScelteLingua.scelta,
+          nonApribile: e,
+        ),
+      );
+    }
   }
 }
 
@@ -258,15 +275,34 @@ class _DuckySavingAppState extends State<DuckySavingApp>
           if (v.id != voce.id) v,
       ];
       // Meglio uno senza password, che si apre da solo.
-      final prossimo =
-          altri.where((v) => !archivio.protetto(v)).firstOrNull ??
-          altri.firstOrNull ??
+      final candidati = [
+        ...altri.where((v) => !archivio.protetto(v)),
+        ...altri.where(archivio.protetto),
+      ];
+      BudgetDaVersionePiuNuova? troppoNuovo;
+      var passato = candidati.isEmpty;
+      for (final prossimo in candidati) {
+        try {
+          await _apriBudget(prossimo);
+          passato = true;
+          break;
+        } on BudgetDaVersionePiuNuova catch (e) {
+          // Un budget di una versione più recente non si apre: si prova il
+          // successivo.
+          troppoNuovo = e;
+        }
+      }
+      // Tutti gli altri sono troppo nuovi: quello aperto resta.
+      if (!passato && troppoNuovo != null) throw troppoNuovo;
+      if (candidati.isEmpty) {
+        await _apriBudget(
           await archivio.crea(
             voce.nome.toLowerCase() == nomePrimoBudget.toLowerCase()
                 ? lCorrente.nuovoBudget
                 : nomePrimoBudget,
-          );
-      await _apriBudget(prossimo);
+          ),
+        );
+      }
       // Password annullata: il budget resta aperto e non si tocca.
       if (stato.budget?.id == voce.id) return;
       await _chiusura;

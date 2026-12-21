@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Scarico dei fogli Google senza rete: esiti di ogni risposta.
 import 'dart:io';
 import 'dart:typed_data';

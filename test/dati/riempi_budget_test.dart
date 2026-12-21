@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // "Riempi il budget": le sette opzioni, gli arrotondamenti e l'annulla.
 import 'package:drift/native.dart';
 import 'package:duckysaving/core/budget.dart';

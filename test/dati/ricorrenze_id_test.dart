@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Gli id delle transazioni e delle scadenze preparate dalle ricorrenti:
 /// non devono scontrarsi quando la serie riparte, né creare doppioni tra
 /// dispositivi.

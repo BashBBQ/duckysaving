@@ -1,9 +1,11 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// "Copie del budget": salvare a mano una copia del budget aperto e
 /// tornarci se qualcosa va storto.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../dati/database.dart' show BudgetDaVersionePiuNuova;
 import '../dati/registro_errori.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/contesto.dart';
@@ -53,7 +55,9 @@ class _CopieBudgetState extends State<_CopieBudget> {
     try {
       messaggio = await azione();
     } catch (e) {
-      messaggio = spazioEsaurito(e)
+      messaggio = e is BudgetDaVersionePiuNuova
+          ? e.testo(l)
+          : spazioEsaurito(e)
           ? l.nonCiSonoRiuscitoDisco
           : l.nonCiSonoRiuscito('$e');
     }

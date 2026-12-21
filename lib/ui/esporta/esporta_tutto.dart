@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// «Esporta in Excel» da Altro: tutto il budget in un file `.xlsx`, pensato
 /// anche per essere letto da un altro programma (per esempio un'IA).
 /// Fogli Transazioni, Budget per mese, Conti, Categorie, Ricorrenti e Info;

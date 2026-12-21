@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Il promemoria degli ultimi giorni del mese nel Budget.
 import 'dart:io';
 

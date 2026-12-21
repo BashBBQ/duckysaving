@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Genera docs/LICENZE_DIPENDENZE.md: pacchetti usati da DuckySaving, versione
 // e tipo di licenza (letto dal file LICENSE di ogni pacchetto); genera anche
 // THIRD_PARTY_LICENSES con i testi completi.

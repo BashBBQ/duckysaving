@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Ordinamento comune degli elenchi di spese nei dettagli (Report e Budget):
 /// intestazione con le voci «Data» e «Importo».
 library;

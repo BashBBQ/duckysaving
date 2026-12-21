@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 part of '../dialoghi.dart';
 
 /// Sposta denaro da "Da assegnare" a una categoria.

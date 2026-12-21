@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Finestra di attesa mentre si scarica un budget condiviso.
 library;
 

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 part of 'schermata_budget.dart';
 
 class _BudgetTelefono extends StatefulWidget {

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:duckysaving/core/movimenti_banca.dart';
@@ -75,6 +76,28 @@ void main() {
       expect(await db.select(db.transazioni).get(), hasLength(1));
     },
   );
+
+  // Cinque giorni prima della scadenza, attraverso il cambio dell'ora
+  // legale: in Europa il 28 marzo e il 31 ottobre 2027, negli Stati Uniti il
+  // 14 marzo e il 7 novembre.
+  for (final (movimento, scadenza) in [
+    (DateTime(2027, 3, 24), DateTime(2027, 3, 29)),
+    (DateTime(2027, 10, 27), DateTime(2027, 11, 1)),
+    (DateTime(2027, 3, 10), DateTime(2027, 3, 15)),
+    (DateTime(2027, 11, 3), DateTime(2027, 11, 8)),
+  ]) {
+    test(
+      'movimento del ${movimento.day}/${movimento.month}, scadenza del '
+      '${scadenza.day}/${scadenza.month}: cinque giorni, si abbina',
+      () async {
+        await stipendio(prossima: scadenza);
+        final esito = await db.importaMovimentiBanca(conto, [
+          _mov('b1', movimento, 247700),
+        ]);
+        expect(esito.abbinate, 1);
+      },
+    );
+  }
 
   test('il movimento prima della scadenza la prepara e la usa', () async {
     final r = await stipendio(prossima: DateTime(2026, 12, 18));

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Pulsante "Annulla" dopo ogni modifica ai dati, e Ctrl+Z su desktop.
 library;
 

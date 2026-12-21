@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 part of 'schermata_banche.dart';
 
 /// Chiede il codice (o l'indirizzo) della pagina di ritorno dopo

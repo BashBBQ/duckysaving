@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Movimenti scaricati dalla banca (Enable Banking): conversione in
 /// centesimi, id per riconoscere i doppioni, regole beneficiario → categoria.
 ///

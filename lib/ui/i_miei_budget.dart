@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// "I miei budget": elenco dei budget del dispositivo, per aprirne un altro,
 /// crearne uno nuovo, rinominarli ed eliminarli.
 library;
@@ -182,6 +183,24 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
     if (mounted) setState(() => _voci = voci);
   }
 
+  /// Passa al budget [voce]. Se non si può aprire (per esempio perché è di
+  /// una versione più recente dell'app) resta aperto quello di prima e
+  /// l'errore compare in fondo all'elenco, senza toccare gli altri budget.
+  Future<void> _apri(VoceBudget voce) async {
+    final l = context.l;
+    final stato = StatoApp.leggi(context);
+    setState(() => _errore = null);
+    try {
+      await stato.apriBudget(voce);
+    } catch (e) {
+      if (mounted) {
+        setState(
+          () => _errore = testoErroreApertura(l, e, l.nonRiescoAprireBudget),
+        );
+      }
+    }
+  }
+
   Future<void> _rinomina(VoceBudget voce) async {
     final stato = StatoApp.leggi(context);
     final nuova = await chiediNomeBudget<VoceBudget>(
@@ -268,7 +287,9 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
       await stato.apriBudget(nuova, chiave: chiave);
     } catch (e) {
       if (mounted) {
-        setState(() => _errore = l.nonRiescoAprireBackup('$e'));
+        setState(
+          () => _errore = testoErroreApertura(l, e, l.nonRiescoAprireBackup),
+        );
       }
     }
     if (mounted) await _ricarica();
@@ -611,7 +632,7 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
               ].join(' · '),
             )
           : null,
-      onTap: aperto ? null : () => StatoApp.leggi(context).apriBudget(v),
+      onTap: aperto ? null : () => _apri(v),
       trailing: PopupMenuButton<_Azione>(
         tooltip: context.l.altreAzioni,
         onSelected: (azione) => switch (azione) {

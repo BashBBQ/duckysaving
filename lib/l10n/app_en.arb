@@ -190,6 +190,8 @@
   "passwordDiNome": "Password of \"{nome}\"",
   "password": "Password",
   "apri": "Open",
+  "passwordCorta": "At least {minimo} characters.",
+  "passwordNonCoincidono": "The two passwords do not match.",
   "scriviPasswordAttuale": "Enter the current password.",
   "operazioneNonRiuscita": "Operation failed: {errore}",
   "passwordAttuale": "Current password",
@@ -1175,5 +1177,6 @@
   "bnCondividiConferma": "Share",
   "bnCondividiConfermaChiaro": "Share in plain text",
   "bnCondividiAttivata": "Session shared between devices.",
-  "bnCondividiSpenta": "Sharing is off: the session files were deleted."
+  "bnCondividiSpenta": "Sharing is off: the session files were deleted.",
+  "budgetDaVersionePiuNuova": "This budget was updated by a newer version of DuckySaving. Update the app to open it."
 }

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 part of 'schermata_banche.dart';
 
 /// Testo della differenza di giorni tra la spesa scritta a mano e il

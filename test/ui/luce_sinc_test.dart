@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // La luce di sincronizzazione accanto al nome del budget.
 import 'dart:io';
 

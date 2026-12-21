@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Primo avvio: un budget vuoto, i dati di esempio oppure l'importazione da
 /// YNAB 4.
 library;

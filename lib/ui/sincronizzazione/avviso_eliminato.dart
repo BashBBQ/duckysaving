@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// L'avviso di un budget condiviso eliminato da un altro dispositivo.
 library;
 

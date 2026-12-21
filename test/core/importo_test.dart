@@ -1,4 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import 'package:duckysaving/core/importo.dart';
+import 'package:duckysaving/core/lingua.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -171,5 +173,50 @@ void _calcoli() {
     );
     expect(analizzaImporto('000000000000000000012,50'), 1250);
     expect(analizzaImporto('999999999999999,99'), 99999999999999999);
+  });
+
+  group('analizzaImporto e centesimiDaTesto leggono diversamente', () {
+    // Differenze volute: il campo digitato (analizzaImporto) segue la lingua
+    // e rifiuta ciò che è ambiguo; la lettura di file YNAB e fogli
+    // (centesimiDaTesto) non sa la lingua e deve accettare tutto ciò che
+    // trova. Fonderli cambierebbe i risultati: vedi il commento in importo.dart.
+    tearDown(() => Lingua.codice = 'it');
+
+    test('un solo separatore seguito da tre cifre', () {
+      // "1.234" è un migliaio per entrambi.
+      expect(analizzaImporto('1.234'), 123400);
+      expect(centesimiDaTesto('1.234'), 123400);
+      // "1,234": per il campo digitato dipende dalla lingua, per i file no.
+      expect(() => analizzaImporto('1,234'), throwsA(isA<ImportoNonValido>()));
+      Lingua.codice = 'en';
+      expect(analizzaImporto('1,234'), 123400);
+      expect(centesimiDaTesto('1,234'), 123400);
+    });
+
+    test('davanti solo zero', () {
+      expect(analizzaImporto('0.123'), 12300);
+      expect(centesimiDaTesto('0.123'), 12);
+    });
+
+    test('tre o più decimali', () {
+      expect(() => analizzaImporto('12,345'), throwsA(isA<ImportoNonValido>()));
+      expect(centesimiDaTesto('12,345'), 1234500);
+      expect(
+        () => analizzaImporto('12,3456'),
+        throwsA(isA<ImportoNonValido>()),
+      );
+      expect(centesimiDaTesto('12,3456'), 1235);
+    });
+
+    test('forme dei file: parentesi, meno in coda, EUR', () {
+      expect(centesimiDaTesto('(12,00)'), -1200);
+      expect(centesimiDaTesto('12,00-'), -1200);
+      expect(centesimiDaTesto('EUR 12,00'), 1200);
+      expect(
+        () => analizzaImporto('(12,00)'),
+        throwsA(isA<ImportoNonValido>()),
+      );
+      expect(() => analizzaImporto('12,00-'), throwsA(isA<ImportoNonValido>()));
+    });
   });
 }

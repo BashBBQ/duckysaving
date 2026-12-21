@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Gli aspetti: contrasto dei colori, schermate che si aprono, cambio al volo.
 import 'dart:math';
 

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Finestre del Budget aperte mentre il database cambia sotto, per esempio per
 // la sincronizzazione.
 import 'package:drift/drift.dart' hide isNull, isNotNull, Column;

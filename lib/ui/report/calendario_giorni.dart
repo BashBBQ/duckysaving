@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Calendario del mese nel Report: ogni giorno con la sua spesa e il
 /// semaforo; toccando un giorno se ne vedono le transazioni; toccando una
 /// transazione se ne apre il dettaglio.

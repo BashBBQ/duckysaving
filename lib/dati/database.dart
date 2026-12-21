@@ -1,9 +1,12 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Database locale di DuckySaving, gestito con Drift su SQLite.
 ///
 /// Gli id sono UUID testuali e non numeri progressivi: quando arriverà la
 /// sincronizzazione, dispositivi diversi potranno creare righe senza
 /// scontrarsi sugli id. Gli importi sono centesimi interi.
 library;
+
+import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
@@ -17,8 +20,10 @@ import '../core/movimenti_banca.dart';
 import '../core/report.dart';
 import '../core/ricorrenza.dart';
 import '../core/semaforo.dart';
+import '../l10n/app_localizations.dart';
 import '../l10n/contesto.dart';
 import 'annulla.dart';
+import 'giorno.dart';
 import 'sincronizzazione.dart';
 
 part 'database.g.dart';
@@ -113,7 +118,9 @@ class Assegnazioni extends Table {
 class Transazioni extends Table {
   TextColumn get id => text()();
   TextColumn get contoId => text().references(Conti, #id)();
-  DateTimeColumn get data => dateTime()();
+
+  /// Giorno di calendario, testo `AAAA-MM-GG` (`giorno.dart`).
+  TextColumn get data => text().map(const ConvertitoreGiorno())();
 
   /// Centesimi: negativi per le uscite, positivi per le entrate.
   IntColumn get importo => integer()();
@@ -204,7 +211,8 @@ class CollegamentiBanca extends Table {
 
   /// Data di partenza: i movimenti precedenti non si importano, perché il
   /// passato è già registrato a mano. `null` = tutto quello che la banca dà.
-  DateTimeColumn get dataInizio => dateTime().nullable()();
+  TextColumn get dataInizio =>
+      text().nullable().map(const ConvertitoreGiorno())();
 
   /// Vero quando l'utente ha scelto la data di partenza ("Tutto" o una
   /// data); prima del primo scarico l'app la chiede.
@@ -239,7 +247,7 @@ class MovimentiDaAbbinare extends Table {
 
   /// Id del movimento della banca, come [Transazioni.idEsterno].
   TextColumn get idEsterno => text()();
-  DateTimeColumn get data => dateTime()();
+  TextColumn get data => text().map(const ConvertitoreGiorno())();
 
   /// Centesimi: negativi per le uscite, positivi per le entrate.
   IntColumn get importo => integer()();
@@ -288,7 +296,7 @@ class StoricoBanca extends Table {
 
   /// Banca del collegamento al momento dello scarico (ING, Webank…).
   TextColumn get banca => text().nullable()();
-  DateTimeColumn get data => dateTime()();
+  TextColumn get data => text().map(const ConvertitoreGiorno())();
 
   /// Centesimi: negativi per le uscite, positivi per le entrate.
   IntColumn get importo => integer()();
@@ -328,10 +336,10 @@ class Ricorrenze extends Table {
   TextColumn get frequenza => textEnum<Frequenza>()();
 
   /// Prima scadenza della serie; le altre si contano da qui.
-  DateTimeColumn get inizio => dateTime()();
+  TextColumn get inizio => text().map(const ConvertitoreGiorno())();
 
   /// Ultimo giorno in cui può cadere una scadenza, se la serie finisce.
-  DateTimeColumn get fine => dateTime().nullable()();
+  TextColumn get fine => text().nullable().map(const ConvertitoreGiorno())();
 
   /// Scadenze già preparate (o inserite), contate da [inizio].
   IntColumn get generate => integer().withDefault(const Constant(0))();
@@ -367,7 +375,7 @@ class Ricorrenze extends Table {
 class ScadenzeInAttesa extends Table {
   TextColumn get id => text()();
   TextColumn get ricorrenzaId => text().references(Ricorrenze, #id)();
-  DateTimeColumn get data => dateTime()();
+  TextColumn get data => text().map(const ConvertitoreGiorno())();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -428,6 +436,26 @@ class OperazioneNonConsentita implements Exception {
 
   @override
   String toString() => messaggio;
+}
+
+/// Il file del budget è stato scritto da una versione più recente dell'app
+/// ([versioneDelFile] contro [versioneDelProgramma]): non si apre e non si
+/// tocca, perché una versione vecchia leggerebbe i dati nuovi a modo suo e
+/// riporterebbe `user_version` indietro.
+class BudgetDaVersionePiuNuova implements Exception {
+  const BudgetDaVersionePiuNuova(
+    this.versioneDelFile,
+    this.versioneDelProgramma,
+  );
+
+  final int versioneDelFile;
+  final int versioneDelProgramma;
+
+  /// Il testo per l'utente, da tradurre con la lingua della schermata.
+  String testo(AppLocalizations l) => l.budgetDaVersionePiuNuova;
+
+  @override
+  String toString() => testo(lCorrente);
 }
 
 /// Una categoria non si nasconde finché ha [attive] ricorrenti attive (né in
@@ -691,11 +719,15 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
   late final RegistroAnnulla annulla = RegistroAnnulla(this);
 
   @override
-  int get schemaVersion => 19;
+  int get schemaVersion => 20;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (m, da, a) async {
+      // Drift chiama onUpgrade anche quando la versione del file è più alta
+      // (e scrive `user_version` solo dopo che la migrazione è riuscita):
+      // un errore qui lascia il file com'era.
+      if (da > a) throw BudgetDaVersionePiuNuova(da, a);
       // Ogni passo si può rifare: una tabella creata in questa stessa
       // migrazione ha già le colonne nuove, e una migrazione interrotta a
       // metà ne ha aggiunte solo alcune.
@@ -821,6 +853,7 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
       if (da >= 4 && da < 19) {
         await aggiungi(ricorrenze, ricorrenze.importoDaBanca);
       }
+      if (da < 20) await _soloGiorni(da);
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
@@ -830,6 +863,105 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
       if (details.hadUpgrade) await RegistroSinc(this).prepara();
     },
   );
+
+  /// Colonne-giorno (`giorno.dart`) per tabella. Le altre date sono istanti.
+  static const _colonneGiorno = {
+    'transazioni': ['data'],
+    'ricorrenze': ['inizio', 'fine'],
+    'scadenze_in_attesa': ['data'],
+    'movimenti_da_abbinare': ['data'],
+    'storico_banca': ['data'],
+    'collegamenti_banca': ['data_inizio'],
+  };
+
+  /// [_colonneGiorno] per la sincronizzazione (`_applicaUna`).
+  static Map<String, List<String>> get colonneGiorno => _colonneGiorno;
+
+  /// Schema 20: le colonne-giorno passano dal formato vecchio
+  /// (`2027-01-01T00:00:00.000 +01:00`) a `AAAA-MM-GG`, le prime 10 lettere,
+  /// che sono già il giorno scelto. Prima una copia verificata del file; poi
+  /// tutto in una transazione, con i trigger della sincronizzazione fermi
+  /// come in `_applica`: ogni dispositivo converte da sé i propri dati, e
+  /// nulla parte verso gli altri. Si può rifare: tocca solo i testi lunghi.
+  Future<void> _soloGiorni(int da) async {
+    await _copiaPrimaDelloSchema20(da);
+    final sinc = (await customSelect(
+      "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'sinc_info'",
+    ).get()).isNotEmpty;
+    await transaction(() async {
+      if (sinc) {
+        await customStatement(
+          "INSERT INTO sinc_info (chiave, valore) VALUES ('applica', '1') "
+          'ON CONFLICT (chiave) DO UPDATE SET valore = excluded.valore',
+        );
+      }
+      for (final MapEntry(key: tabella, value: colonne)
+          in _colonneGiorno.entries) {
+        for (final c in colonne) {
+          await customStatement(
+            'UPDATE $tabella SET $c = substr($c, 1, 10) WHERE length($c) > 10',
+          );
+        }
+      }
+      if (sinc) {
+        await customStatement("DELETE FROM sinc_info WHERE chiave = 'applica'");
+      }
+    });
+  }
+
+  /// Copia del database prima dello schema 20, in
+  /// `backup/<file>/prima-dello-schema-20.sqlite` accanto al file: non
+  /// rientra nei backup giornalieri e non si cancella da sola. Si verifica
+  /// (integrità, versione, righe) prima di toccare i dati; se non riesce la
+  /// migrazione si ferma. Un budget protetto resta cifrato con la stessa
+  /// chiave. Se la copia c'è già (tentativo interrotto), si tiene quella.
+  Future<void> _copiaPrimaDelloSchema20(int da) async {
+    final file = (await customSelect(
+      "SELECT file FROM pragma_database_list WHERE name = 'main'",
+    ).getSingle()).read<String>('file');
+    if (file.isEmpty) return; // Database in memoria.
+    final origine = File(file);
+    final nome = origine.uri.pathSegments.last.replaceFirst(
+      RegExp(r'\.sqlite$'),
+      '',
+    );
+    final cartella = Directory('${origine.parent.path}/backup/$nome');
+    final copia = File('${cartella.path}/prima-dello-schema-20.sqlite');
+    if (copia.existsSync()) return;
+    cartella.createSync(recursive: true);
+    final temporaneo = File('${copia.path}.tmp');
+    if (temporaneo.existsSync()) temporaneo.deleteSync();
+    var collegata = false;
+    try {
+      await customStatement('VACUUM INTO ?', [temporaneo.path]);
+      await customStatement('ATTACH DATABASE ? AS copia', [temporaneo.path]);
+      collegata = true;
+      final controllo = await customSelect('PRAGMA copia.quick_check')
+          .getSingle();
+      final versione = await customSelect('PRAGMA copia.user_version')
+          .getSingle();
+      if (controllo.data.values.single != 'ok' ||
+          versione.data.values.single != da) {
+        throw StateError('Copia prima dello schema 20 non valida.');
+      }
+      for (final tabella in _colonneGiorno.keys) {
+        final n = await customSelect(
+          'SELECT (SELECT count(*) FROM main.$tabella) AS a, '
+          '(SELECT count(*) FROM copia.$tabella) AS b',
+        ).getSingle();
+        if (n.read<int>('a') != n.read<int>('b')) {
+          throw StateError('Copia prima dello schema 20 incompleta.');
+        }
+      }
+      await customStatement('DETACH DATABASE copia');
+      collegata = false;
+      temporaneo.renameSync(copia.path);
+    } catch (_) {
+      if (collegata) await customStatement('DETACH DATABASE copia');
+      if (temporaneo.existsSync()) temporaneo.deleteSync();
+      rethrow;
+    }
+  }
 
   // ---------------------------------------------------------------------
   // Creazione
@@ -1762,8 +1894,8 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
         await (select(transazioni)..where(
               (t) =>
                   (t.categoriaId.isIn(ids) | _conParteIn(t, ids)) &
-                  t.data.isBiggerOrEqualValue(primo.inizio) &
-                  t.data.isSmallerThanValue(mese.inizio),
+                  t.data.dalGiorno(primo.inizio) &
+                  t.data.primaDelGiorno(mese.inizio),
             ))
             .get();
     final regole = await _regoleBudget();
@@ -2228,7 +2360,13 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
         inizio: r.inizio,
         frequenza: r.frequenza,
         generate: r.generate,
-        oggi: movimento.data.add(const Duration(days: giorniAbbinamento)),
+        // Per giorni di calendario: con Duration, alla fine dell'ora legale
+        // si arriva alle 23 del giorno prima.
+        oggi: DateTime(
+          movimento.data.year,
+          movimento.data.month,
+          movimento.data.day + giorniAbbinamento,
+        ),
         fine: r.fine,
       );
       if (prossime.isEmpty) continue;
@@ -2767,10 +2905,8 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
                     // Il filtro per mese e categoria è in SQL: legge solo le
                     // righe che servono (e usa gli indici).
                     (mese != null
-                        ? t.data.isBiggerOrEqualValue(
-                                DateTime(mese.anno, mese.numero),
-                              ) &
-                              t.data.isSmallerThanValue((finoA ?? mese).fine)
+                        ? t.data.dalGiorno(DateTime(mese.anno, mese.numero)) &
+                              t.data.primaDelGiorno((finoA ?? mese).fine)
                         : const Constant(true)) &
                     (categoriaId != null
                         ? t.categoriaId.equals(categoriaId) |
@@ -2976,7 +3112,7 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
     final movimenti = await importiPerCategoria(
       await (select(
         transazioni,
-      )..where((t) => t.data.isSmallerThanValue(ultimo.fine))).get(),
+      )..where((t) => t.data.primaDelGiorno(ultimo.fine))).get(),
     );
     final regole = await _regoleBudget();
 
@@ -3103,9 +3239,7 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
       transazioni,
     )..addColumns([primaData])).getSingle()).read(primaData);
     if (prima != null) {
-      // Il minimo arriva da SQLite in UTC: va riportato all'ora locale,
-      // altrimenti la mezzanotte del primo del mese cade nel mese prima.
-      final primoMese = Mese.di(prima.toLocal());
+      final primoMese = Mese.di(const ConvertitoreGiorno().fromSql(prima));
       if (primoMese > inizio) inizio = primoMese > fine ? fine : primoMese;
     }
     final movimenti = await _movimentiReport(inizio, fine, filtro);
@@ -3113,7 +3247,7 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
     final regole = await _regoleBudget();
     final tutti = await (select(
       transazioni,
-    )..where((t) => t.data.isSmallerThanValue(fine.fine))).get();
+    )..where((t) => t.data.primaDelGiorno(fine.fine))).get();
     return DatiAndamento(
       tabella: tabellaMensile(
         mesi: reportMensili(
@@ -3194,8 +3328,8 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
     final elenco =
         await (select(transazioni)..where(
               (t) =>
-                  t.data.isBiggerOrEqualValue(inizio.precedente.inizio) &
-                  t.data.isSmallerThanValue(fine.fine) &
+                  t.data.dalGiorno(inizio.precedente.inizio) &
+                  t.data.primaDelGiorno(fine.fine) &
                   t.saldoIniziale.not(),
             ))
             .get();
@@ -3414,8 +3548,8 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
     final movimenti =
         await (select(transazioni)..where(
               (t) =>
-                  t.data.isBiggerOrEqualValue(da.inizio) &
-                  t.data.isSmallerThanValue(a.fine) &
+                  t.data.dalGiorno(da.inizio) &
+                  t.data.primaDelGiorno(a.fine) &
                   (t.categoriaId.isNotNull() | _intera(t).not()),
             ))
             .get();
@@ -3570,7 +3704,7 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
                     t.idEsterno.isNull() &
                     t.riconciliata.not() &
                     t.saldoIniziale.not() &
-                    t.data.isBiggerOrEqualValue(dal),
+                    t.data.dalGiorno(dal),
               )
               ..orderBy([(t) => OrderingTerm.desc(t.data)]))
             .get();
@@ -3942,10 +4076,14 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
         transazioni,
       )..where((t) => t.id.isIn(idNuove))).get();
       if (nuove.isEmpty || collegati.length < 2) return 0;
-      final dal = nuove
+      final primo = nuove
           .map((t) => t.data)
-          .reduce((a, b) => a.isBefore(b) ? a : b)
-          .subtract(const Duration(days: giorniTrasferimento + 1));
+          .reduce((a, b) => a.isBefore(b) ? a : b);
+      final dal = DateTime(
+        primo.year,
+        primo.month,
+        primo.day - giorniTrasferimento - 1,
+      );
       final righe =
           await (select(transazioni)..where(
                 (t) =>
@@ -3954,7 +4092,7 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
                     t.saldoIniziale.equals(false) &
                     _intera(t) &
                     t.contoId.isIn(collegati) &
-                    t.data.isBiggerOrEqualValue(dal),
+                    t.data.dalGiorno(dal),
               ))
               .get();
       final coppie = trovaTrasferimentiPropri([
@@ -4031,17 +4169,21 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
             ))
             .get();
     if (nuove.isEmpty) return {};
-    final dal = nuove
+    final primo = nuove
         .map((t) => t.data)
-        .reduce((a, b) => a.isBefore(b) ? a : b)
-        .subtract(const Duration(days: giorniTrasferimento + 1));
+        .reduce((a, b) => a.isBefore(b) ? a : b);
+    final dal = DateTime(
+      primo.year,
+      primo.month,
+      primo.day - giorniTrasferimento - 1,
+    );
     final altre =
         await (select(transazioni)..where(
               (t) =>
                   t.trasferimentoId.isNull() &
                   t.saldoIniziale.equals(false) &
                   _intera(t) &
-                  t.data.isBiggerOrEqualValue(dal),
+                  t.data.dalGiorno(dal),
             ))
             .get();
     TransazioneRegistro registro(Transazione t) => (

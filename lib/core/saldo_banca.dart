@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Saldo del conto letto dalla banca (`GET /accounts/{uid}/balances`) e
 /// confronto con il saldo del conto in DuckySaving. Importi in centesimi.
 ///

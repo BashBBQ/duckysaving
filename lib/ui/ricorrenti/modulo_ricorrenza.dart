@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Modulo per creare o modificare una transazione ricorrente.
 library;
 

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Un server vero che si ferma o chiude a metà risposta: né le banche né
 // Dropbox restano in attesa.
 import 'dart:io';

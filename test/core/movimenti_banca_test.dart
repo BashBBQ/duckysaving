@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Movimenti della banca: centesimi, id, doppioni e regole di categoria.
 import 'package:duckysaving/core/movimenti_banca.dart';
 import 'package:duckysaving/importa/foglio.dart' show Corrispondenza;

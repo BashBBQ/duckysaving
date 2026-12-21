@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import 'package:drift/native.dart';
 import 'package:duckysaving/core/lingua.dart';
 import 'package:duckysaving/dati/database.dart';

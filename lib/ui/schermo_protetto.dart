@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Schermo protetto su Android (DECISIONI.md, voce 59): mentre è aperto un
 /// budget con password, l'anteprima nelle app recenti e gli screenshot non
 /// mostrano gli importi.

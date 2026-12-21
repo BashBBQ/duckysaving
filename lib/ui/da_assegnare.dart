@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Scelta del mese di un'entrata da assegnare: quello della sua data o il
 /// successivo (lo stipendio che arriva a fine mese si spende il mese dopo).
 library;

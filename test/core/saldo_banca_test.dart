@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import 'dart:ui' show Locale;
 
 // Saldo della banca: lettura dei tipi, confronto con DuckySaving, testi e

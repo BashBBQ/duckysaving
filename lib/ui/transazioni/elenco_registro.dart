@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 part of 'schermata_transazioni.dart';
 
 /// L'elenco del registro sul telefono: `riga` costruisce una voce della lista

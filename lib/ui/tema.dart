@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Colori, caratteri e tema dell'app (vedi "Aspetto" in `docs/FUNZIONI.md`).
 library;
 

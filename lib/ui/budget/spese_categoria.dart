@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Le transazioni che formano lo speso di una categoria in un mese, aperte
 /// toccando la cifra "Speso" nel Budget.
 library;

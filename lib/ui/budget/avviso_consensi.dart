@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Avviso nel Budget quando il consenso di una banca collegata è scaduto o sta
 /// per scadere: porta alla schermata Banche, dove c'è «Rinnova».
 library;

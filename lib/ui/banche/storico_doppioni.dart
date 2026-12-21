@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 part of 'schermata_banche.dart';
 
 /// Accesso allo storico dei movimenti scaricati, con il conteggio per esito.

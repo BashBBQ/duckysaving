@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Sezione "Sincronizzazione": collega il budget aperto a una cartella
 /// condivisa (di norma dentro Dropbox) e mostra come sta andando.
 library;

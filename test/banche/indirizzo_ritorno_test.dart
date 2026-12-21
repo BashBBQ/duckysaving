@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Indirizzo di ritorno di Enable Banking: predefinito, personalizzato, solo
 // https, ripristino.
 import 'package:duckysaving/banche/enable_banking.dart';

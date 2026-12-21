@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Avviso nel Budget quando ci sono ricorrenti arrivate a scadenza e ancora
 /// da confermare: finché non si confermano non contano nel Budget.
 library;

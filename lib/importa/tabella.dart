@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Lettura di fogli di calcolo come tabelle di celle: file `.xlsx` (anche
 /// quelli scaricati da Google Fogli) e file CSV, compresi gli estratti conto
 /// delle banche.

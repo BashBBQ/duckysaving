@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import 'package:duckysaving/core/andamento.dart';
 import 'package:duckysaving/core/budget.dart';
 import 'package:duckysaving/core/mese.dart';

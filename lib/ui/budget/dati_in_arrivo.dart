@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// Cosa mostra il Budget mentre si allinea con gli altri dispositivi.
 library;
 
