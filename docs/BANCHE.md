@@ -22,7 +22,6 @@ Ricerca e proposta del 30 novembre 2026; nel codice ING, Webank, N26 e HYPE su d
 | Webank | **Presente** ("Webank", BIC WEBNITMMXXX, solo privati, in beta, consenso massimo 180 giorni). Collegabile dall'app. |
 | N26 | **Presente e collegata** ("N26"), funziona dal 30 novembre. |
 | Hype | **Presente e collegata** ("HYPE", in beta), funziona dal 30 novembre. |
-| PayPal | **Non coperto**: non è una banca (nessun ASPSP). PayPal resta da CSV. |
 
 **N26 e HYPE.** Le prime prove davano sessione `AUTHORIZED` e 0 conti; sistemato il consenso, il 30 novembre funzionano. Se una banca dà conti senza `uid`, l'app rilegge la sessione (`GET /sessions/{id}`) e, se ancora mancano, dice lo stato della sessione e quanti conti la banca ha dato senza accesso. Il codice di ritorno vale una volta sola (`ALREADY_AUTHORIZED`): si preme di nuovo «Collega banca». Beneficiari: stesse regole delle altre banche; da correggere dopo i primi scarichi veri se le descrizioni sono lunghe.
 
@@ -62,7 +61,6 @@ Il collegamento è facoltativo e solo su desktop (su Android no). L'app Enable B
 4. Premere "Activate by linking accounts" e autorizzare ING dall'app o dal sito di ING (accesso con le credenziali ING come di consueto).
 5. Conservare l'**id dell'app** (non la chiave). La chiave `.pem` si importa solo nell'app, in locale.
 6. Webank, N26 e HYPE confermate nell'elenco `/aspsps?country=IT`.
-7. PayPal: continuare con l'esportazione CSV (Attività → Report).
 
 ## Rischi
 

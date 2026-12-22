@@ -345,6 +345,7 @@ class _DialogoPasswordNuovaState<T> extends State<_DialogoPasswordNuova<T>> {
                 errore: _erroreVecchia,
                 autofocus: true,
                 abilitato: !_inCorso,
+                onSubmitted: widget.conNuova ? null : (_) => _conferma(),
               ),
             if (widget.conNuova) ...[
               CampoPassword(

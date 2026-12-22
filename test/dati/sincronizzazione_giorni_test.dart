@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
@@ -184,4 +185,137 @@ void main() {
       expect(t.data, DateTime(2027, 1, 1));
     },
   );
+
+  group('giorno non valido', () {
+    Future<String> spesa(String nome) => a.aggiungiTransazione(
+      contoId: conto,
+      data: DateTime(2026, 12, 1),
+      importo: -100,
+      beneficiario: nome,
+    );
+
+    /// Il file `.jsonl` di [a], da riscrivere con le righe cambiate.
+    Future<(File, List<Map<String, Object?>>)> fileDiA() async {
+      await ra.invia(cartella);
+      final info = await ra.info();
+      final file = File(
+        '${tmp.path}/${info.budgetId}/${info.dispositivo}.jsonl',
+      );
+      return (
+        file,
+        [
+          for (final r in const LineSplitter().convert(
+            await file.readAsString(),
+          ))
+            jsonDecode(r) as Map<String, Object?>,
+        ],
+      );
+    }
+
+    Future<void> scrivi(File file, List<Map<String, Object?>> righe) =>
+        file.writeAsString('${righe.map(jsonEncode).join('\n')}\n');
+
+    Map<String, Object?> rigaDi(
+      List<Map<String, Object?>> righe,
+      String nome,
+    ) => righe.firstWhere((r) => jsonEncode(r['v']).contains('"$nome"'));
+
+    Future<void> controlla(List<Map<String, Object?>> righe) async {
+      final info = await ra.info();
+      final letti = await b
+          .customSelect(
+            'SELECT ultimo FROM sinc_letti WHERE dispositivo = ?',
+            variables: [Variable.withString(info.dispositivo!)],
+          )
+          .getSingle();
+      expect(letti.read<int>('ultimo'), righe.last['n']);
+      // La tabella si legge ancora per intero.
+      expect(await b.select(b.transazioni).get(), isNotNull);
+    }
+
+    Future<List<String?>> nomiB() async => [
+      for (final t in await b.select(b.transazioni).get()) t.beneficiario,
+    ];
+
+    test('riga intera con data «x»: saltata, le altre si applicano', () async {
+      await spesa('uno');
+      await spesa('due');
+      await spesa('tre');
+      final (file, righe) = await fileDiA();
+      (rigaDi(righe, 'due')['v'] as Map)['data'] = 'x';
+      await scrivi(file, righe);
+
+      await rb.ricevi(cartella);
+
+      expect(await nomiB(), unorderedEquals(['uno', 'tre']));
+      await controlla(righe);
+    });
+
+    test('modifica di un campo con data «x»: saltata, le altre no', () async {
+      final id = await spesa('uno');
+      await spesa('due');
+      final (file, righe) = await fileDiA();
+      final base = rigaDi(righe, 'uno');
+      righe.add({
+        'n': (righe.last['n'] as int) + 1,
+        'ora': 9000000000000000,
+        't': 'transazioni',
+        'k': base['k'],
+        'c': 'data',
+        'v': 'x',
+      });
+      righe.add({
+        'n': (righe.last['n'] as int) + 1,
+        'ora': 9000000000000001,
+        't': 'transazioni',
+        'k': base['k'],
+        'c': 'importo',
+        'v': -555,
+      });
+      await scrivi(file, righe);
+
+      await rb.ricevi(cartella);
+
+      final t = await (b.select(
+        b.transazioni,
+      )..where((x) => x.id.equals(id))).getSingle();
+      expect(t.data, DateTime(2026, 12, 1));
+      expect(t.importo, -555);
+      expect(await nomiB(), unorderedEquals(['uno', 'due']));
+      await controlla(righe);
+    });
+
+    test('modifica con data «x» riapplicata dopo la riga: saltata', () async {
+      await spesa('uno');
+      final (file, righe) = await fileDiA();
+      final base = rigaDi(righe, 'uno');
+      // Già nel registro di [b] prima che arrivi la riga.
+      await b.customStatement(
+        'INSERT INTO sinc_registro '
+        '(dispositivo, numero, ora, tabella, chiave, colonna, valore) '
+        "VALUES ('vecchio', 1, 9e15, 'transazioni', ?, 'data', '\"x\"')",
+        [jsonEncode(base['k'])],
+      );
+      await scrivi(file, righe);
+
+      await rb.ricevi(cartella);
+
+      // La riga non entra: nessun giorno rovinato nella tabella.
+      expect(await nomiB(), isEmpty);
+      await controlla(righe);
+    });
+
+    test('riga intera con «v» di forma sbagliata: saltata', () async {
+      await spesa('uno');
+      await spesa('due');
+      final (file, righe) = await fileDiA();
+      rigaDi(righe, 'due')['v'] = [1];
+      await scrivi(file, righe);
+
+      await rb.ricevi(cartella);
+
+      expect(await nomiB(), ['uno']);
+      await controlla(righe);
+    });
+  });
 }

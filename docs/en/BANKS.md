@@ -22,7 +22,6 @@ Research and proposal of 30 November 2026; the code supports ING, Webank, N26 an
 | Webank | **Available** ("Webank", BIC WEBNITMMXXX, individuals only, beta, maximum consent 180 days). Can be linked from the app. |
 | N26 | **Available and linked** ("N26"), working since 30 November. |
 | Hype | **Available and linked** ("HYPE", beta), working since 30 November. |
-| PayPal | **Not covered**: it is not a bank (no ASPSP). PayPal stays CSV only. |
 
 **N26 and HYPE.** The first tries gave an `AUTHORIZED` session with 0 accounts; after fixing the consent they have worked since 30 November. If a bank returns accounts without a `uid`, the app re-reads the session (`GET /sessions/{id}`) and, if they are still missing, shows the session state and how many accounts the bank returned without access. The return code works only once (`ALREADY_AUTHORIZED`): press «Connect bank» again. Payees: same rules as the other banks; to be tuned after the first real downloads if the descriptions are long.
 
@@ -62,7 +61,6 @@ The bank connection is optional and desktop only (not on Android). The owner's E
 4. Press "Activate by linking accounts" and authorise ING from the app or from the ING website (log in with your ING credentials as usual).
 5. Keep the **app id** (not the key). The `.pem` key is only imported into the app, locally.
 6. Webank, N26 and HYPE confirmed in the `/aspsps?country=IT` list.
-7. PayPal: keep using the CSV export (Activity → Report).
 
 ## Risks
 

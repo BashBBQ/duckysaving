@@ -35,7 +35,10 @@ import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show ChangeNotifier, debugPrint;
 import 'package:uuid/uuid.dart';
 
+import '../l10n/app_localizations.dart';
+import '../l10n/contesto.dart';
 import 'cartelle_budget.dart';
+import 'dropbox.dart' show ErroreDropbox;
 import 'database.dart';
 import 'protezione.dart';
 
@@ -178,6 +181,24 @@ class BudgetCondiviso {
   bool get protetto => protezione != null;
 }
 
+/// Il testo da mostrare per un guasto della sincronizzazione, nella lingua
+/// corrente: niente `SocketException: …` grezzi nell'interfaccia.
+String testoErroreSinc(Object e) {
+  final l = lCorrente;
+  return switch (e) {
+    BudgetSostituito() => e.testo(l),
+    BudgetNonTrovato() => e.testo(l),
+    ErroreDropbox() => e.messaggio,
+    SocketException() ||
+    TimeoutException() ||
+    HttpException() ||
+    HandshakeException() ||
+    TlsException() => l.sncErroreRete,
+    FileSystemException() => l.sncErroreCartella,
+    _ => l.sncErroreImprevisto('$e'),
+  };
+}
+
 /// Il budget condiviso è stato sostituito da un altro (password aggiunta o
 /// tolta su un altro dispositivo): questa cartella non va più usata.
 class BudgetSostituito implements Exception {
@@ -187,22 +208,23 @@ class BudgetSostituito implements Exception {
   /// sostituto da riaprire.
   final bool eliminato;
 
+  /// Il testo per l'utente, nella lingua di [l].
+  String testo(AppLocalizations l) =>
+      eliminato ? l.sncBudgetEliminatoDaAltro : l.sncBudgetSostituito;
+
   @override
-  String toString() => eliminato
-      ? 'Questo budget è stato eliminato dalla cartella condivisa da un '
-            'altro dispositivo. Smetti di sincronizzare: la copia su questo '
-            'dispositivo resta.'
-      : 'Su un altro dispositivo questo budget è stato protetto con una '
-            'password, o la password è stata tolta. Smetti di sincronizzare '
-            'e riaprilo da "I miei budget → Apri un budget condiviso".';
+  String toString() => testo(lCorrente);
 }
 
 /// Il budget da eliminare non si trova nella cartella condivisa.
 class BudgetNonTrovato implements Exception {
   const BudgetNonTrovato();
 
+  /// Il testo per l'utente, nella lingua di [l].
+  String testo(AppLocalizations l) => l.sncBudgetNonTrovato;
+
   @override
-  String toString() => 'nella cartella condivisa non trovo questo budget';
+  String toString() => testo(lCorrente);
 }
 
 /// Un altro dispositivo che scrive nella cartella dello stesso budget.
@@ -1250,17 +1272,25 @@ class RegistroSinc {
     _ => Variable.withString(jsonEncode(p)),
   };
 
+  static final _inizioGiorno = RegExp(r'^\d{4}-\d{2}-\d{2}');
+
   /// Le colonne-giorno possono arrivare nel formato vecchio
   /// (`2027-01-01T00:00:00.000 +01:00`): da registri e riassunti scritti
   /// prima dello schema 20 o da un dispositivo non aggiornato. Si salvano
   /// come `AAAA-MM-GG`, le prime 10 lettere, che sono già il giorno scelto.
-  static Object? _soloGiorno(String tabella, String colonna, Object? valore) =>
-      valore is String &&
-          valore.length > 10 &&
-          (DatabaseDuckySaving.colonneGiorno[tabella]?.contains(colonna) ??
-              false)
-      ? valore.substring(0, 10)
-      : valore;
+  /// Un testo che non comincia con un giorno (`x`) lancia [FormatException]:
+  /// la modifica si salta, invece di rendere illeggibile la tabella.
+  static Object? _soloGiorno(String tabella, String colonna, Object? valore) {
+    if (valore is! String ||
+        !(DatabaseDuckySaving.colonneGiorno[tabella]?.contains(colonna) ??
+            false)) {
+      return valore;
+    }
+    if (!_inizioGiorno.hasMatch(valore)) {
+      throw FormatException('Giorno non valido in $tabella.$colonna', valore);
+    }
+    return valore.substring(0, 10);
+  }
 
   Future<void> _applicaUna(TableInfo tabella, _Modifica m) async {
     final nome = m.tabella;
@@ -1509,9 +1539,11 @@ class Sincronizzatore {
       return EsitoSinc(ricevute: ricevute, inviate: inviate);
     } catch (e) {
       _applicando = false;
+      // Il testo grezzo resta nel log di debug; all'utente va quello tradotto.
+      debugPrint('Sincronizzazione non riuscita: $e');
       stato._aggiorna(
         inCorso: false,
-        errore: '$e',
+        errore: testoErroreSinc(e),
         eliminato: e is BudgetSostituito && e.eliminato,
       );
       return const EsitoSinc(ricevute: 0, inviate: 0);
@@ -1544,7 +1576,7 @@ class Sincronizzatore {
 
     return scrivi().timeout(
       limite,
-      onTimeout: () => 'La cartella di sincronizzazione non risponde.',
+      onTimeout: () => lCorrente.sncCartellaNonRisponde,
     );
   }
 

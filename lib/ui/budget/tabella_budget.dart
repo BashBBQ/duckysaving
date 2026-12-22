@@ -135,7 +135,12 @@ class _TabellaBudget extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(titoloMese(r.mese), style: stile(peso: 600)),
+                Text(
+                  titoloMese(r.mese),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: stile(peso: 600),
+                ),
                 Text(
                   '${negativo ? context.l.assegnatoInEccesso : context.l.daAssegnare} '
                   '${euro(r.daAssegnare)}',
@@ -152,6 +157,13 @@ class _TabellaBudget extends StatelessWidget {
             ),
           ),
           if (d.tutte.isNotEmpty) ...[
+            if (negativo)
+              IconButton(
+                tooltip: context.l.copriEccesso,
+                visualDensity: VisualDensity.compact,
+                icon: Icon(Icons.swap_vert, size: 20, color: Colori.avviso),
+                onPressed: () => mostraCopriEccesso(context, r),
+              ),
             IconButton(
               tooltip: context.l.assegnaAMese(r.mese.nome),
               icon: Icon(

@@ -112,8 +112,8 @@ String statoCasuale() {
 
 /// Legge il codice incollato dall'utente: il codice da solo oppure
 /// l'indirizzo intero della pagina di ritorno (`...?code=...&state=...`).
-/// Se nell'indirizzo c'è uno `state` diverso da [statoAtteso], o un errore
-/// della banca, lancia [ErroreBanca].
+/// Se nell'indirizzo manca `state` o è diverso da [statoAtteso], o c'è un
+/// errore della banca, lancia [ErroreBanca].
 String codiceDaIncollato(String testo, {required String statoAtteso}) {
   final t = testo.trim();
   if (t.isEmpty) throw ErroreBanca(lCorrente.errBancaIncollaCodice);
@@ -125,7 +125,7 @@ String codiceDaIncollato(String testo, {required String statoAtteso}) {
         lCorrente.errBancaRifiutato(q['error_description'] ?? e),
       );
     }
-    if (q['state'] case final s? when s != statoAtteso) {
+    if (q['state'] != statoAtteso) {
       throw ErroreBanca(lCorrente.errBancaCodiceAltraRichiesta);
     }
     if (q['code'] case final c? when c.isNotEmpty) return c;

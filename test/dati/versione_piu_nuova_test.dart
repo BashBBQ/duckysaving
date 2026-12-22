@@ -201,6 +201,30 @@ void main() {
       expect(cartella.listSync(recursive: true).length, filePrima);
     });
 
+    test('un errore qualunque all\'apertura non lascia un budget', () async {
+      final base = archivioIn(cartella);
+      final casa = await base.crea('Casa');
+      final db = base.apri(casa);
+      await caricaDatiEsempio(db);
+      await base.backup(casa, db, oggi: DateTime(2026, 12, 1));
+      await db.close();
+      // Come con il database in un isolate: l'errore non è del tipo atteso.
+      final archivio = ArchivioBudget(
+        cartella,
+        apriDatabase: (_, _) => throw StateError('errore avvolto'),
+      );
+      final budgetPrima = (await archivio.elenco()).length;
+      final filePrima = cartella.listSync(recursive: true).length;
+
+      await expectLater(
+        archivio.ripristinaBackup(casa, DateTime(2026, 12, 1)),
+        throwsA(isA<StateError>()),
+      );
+
+      expect((await archivio.elenco()).length, budgetPrima);
+      expect(cartella.listSync(recursive: true).length, filePrima);
+    });
+
     test('lo stesso con un backup cifrato', () async {
       final schema = await versioneApp();
       final archivio = archivioIn(cartella);

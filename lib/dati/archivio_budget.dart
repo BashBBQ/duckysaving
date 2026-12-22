@@ -646,9 +646,10 @@ class ArchivioBudget {
       } finally {
         await db.close();
       }
-    } on BudgetDaVersionePiuNuova {
-      // Il backup è di una versione più recente: non resta un budget vuoto
-      // (il file del backup non è stato toccato, si è aperta solo la copia).
+    } catch (_) {
+      // Qualunque errore (anche una versione più recente, che col database
+      // in un isolate può arrivare avvolta in un altro errore): non resta un
+      // budget a metà. Il file del backup non è stato toccato.
       await elimina(nuova);
       rethrow;
     }

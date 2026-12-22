@@ -101,17 +101,33 @@ class NuovaParte {
   final String? nota;
 }
 
-/// Perché [parti] non possono dividere un movimento di [totale] centesimi
-/// (testo per l'utente), o `null` se vanno bene: almeno due, nessuna a zero,
-/// tutte con il segno del totale e con somma pari al totale.
-String? erroreParti(int totale, List<NuovaParte> parti) {
-  if (totale == 0) return 'Una transazione senza importo non si divide.';
-  if (parti.length < 2) return 'Servono almeno due parti.';
+/// Perché delle parti non possono dividere un movimento.
+enum ErroreParti {
+  /// Il totale è zero.
+  totaleZero,
+
+  /// Meno di due parti.
+  menoDiDue,
+
+  /// Una parte a zero o con il segno diverso dal totale.
+  segnoDiverso,
+
+  /// La somma delle parti non è il totale.
+  sommaDiversa,
+}
+
+/// Perché [parti] non possono dividere un movimento di [totale] centesimi,
+/// o `null` se vanno bene: almeno due, nessuna a zero, tutte con il segno del
+/// totale e con somma pari al totale. Il testo per l'utente lo dà
+/// `OperazioneNonConsentita`.
+ErroreParti? erroreParti(int totale, List<NuovaParte> parti) {
+  if (totale == 0) return ErroreParti.totaleZero;
+  if (parti.length < 2) return ErroreParti.menoDiDue;
   if (parti.any((p) => p.importo == 0 || p.importo.sign != totale.sign)) {
-    return 'Ogni parte deve avere un importo dello stesso segno del totale.';
+    return ErroreParti.segnoDiverso;
   }
   if (parti.fold(0, (s, p) => s + p.importo) != totale) {
-    return 'La somma delle parti deve essere uguale al totale.';
+    return ErroreParti.sommaDiversa;
   }
   return null;
 }
@@ -164,9 +180,14 @@ class StatoObiettivo {
     required this.mancante,
     required this.percentuale,
     required this.quotaMensile,
+    this.quotaDalMeseSuccessivo = false,
   });
 
   final Obiettivo obiettivo;
+
+  /// Vero se la quota parte dal mese dopo quello considerato (raccolta
+  /// chiusa dal pagamento nel mese).
+  final bool quotaDalMeseSuccessivo;
 
   /// Quanto manca per arrivare all'importo (mai negativo).
   final int mancante;
@@ -493,6 +514,7 @@ VoceBudget _voce(
       obiettivo: obiettivo,
       mese: mese,
       riportato: voce.riportato,
+      attivita: voce.attivita,
       disponibile: voce.disponibile,
     ),
   );
@@ -500,13 +522,20 @@ VoceBudget _voce(
 
 /// Calcola lo stato di un obiettivo in [mese].
 ///
-/// La quota mensile divide ciò che mancava all'inizio del mese ([riportato])
-/// per i mesi da [mese] alla scadenza compresi, arrotondando per eccesso al
-/// centesimo.
+/// La quota mensile divide ciò che manca per i mesi da [mese] alla scadenza
+/// compresi, arrotondando per eccesso al centesimo. Si parte da ciò che
+/// mancava a inizio mese ([riportato]), così assegnare nel mese non cambia la
+/// quota.
+///
+/// Se nel mese si è speso intaccando il riportato (l'[attivita] è negativa e
+/// il [disponibile] è sceso sotto il riportato) si considera pagato ciò che si
+/// accantonava: il mese del pagamento chiude la raccolta e la nuova parte dal
+/// mese successivo, da ciò che resta ([disponibile]).
 StatoObiettivo statoObiettivo({
   required Obiettivo obiettivo,
   required Mese mese,
   required int riportato,
+  int attivita = 0,
   required int disponibile,
 }) {
   final mancante = obiettivo.importo - disponibile;
@@ -520,9 +549,12 @@ StatoObiettivo statoObiettivo({
 
   int? quota;
   final scadenza = obiettivo.scadenza;
+  final pagato = attivita < 0 && disponibile < riportato;
   if (scadenza != null) {
-    final daCoprire = obiettivo.importo - riportato;
-    final mesi = mese.mesiFinoA(scadenza);
+    final daCoprire = pagato
+        ? obiettivo.importo - disponibile
+        : obiettivo.importo - riportato;
+    final mesi = (pagato ? mese.successivo : mese).mesiFinoA(scadenza);
     if (daCoprire <= 0) {
       quota = 0;
     } else if (mesi == 0) {
@@ -537,6 +569,7 @@ StatoObiettivo statoObiettivo({
     mancante: mancante < 0 ? 0 : mancante,
     percentuale: percentuale,
     quotaMensile: quota,
+    quotaDalMeseSuccessivo: scadenza != null && pagato,
   );
 }
 
@@ -630,4 +663,26 @@ String? quotaAssegnato(int parte, int totale) {
   if (totale <= 0 || parte < 0) return null;
   final millesimi = (parte * 1000 + totale ~/ 2) ~/ totale;
   return '${millesimi ~/ 10}${Lingua.inglese ? '.' : ','}${millesimi % 10}%';
+}
+
+/// Suggerisce da quali categorie prelevare per coprire [daCoprire] centesimi
+/// (positivo). [disponibili] elenca, nell'ordine voluto, il disponibile
+/// positivo di ciascuna categoria: si prende prima da quelle con più
+/// disponibile, senza mai superarlo. Se la somma dei disponibili non basta si
+/// prende tutto il possibile. Le categorie non toccate non compaiono.
+Map<String, int> suggerisciCopertura(
+  int daCoprire,
+  Map<String, int> disponibili,
+) {
+  final ordine = disponibili.entries.where((e) => e.value > 0).toList()
+    ..sort((a, b) => b.value.compareTo(a.value));
+  final prelievi = <String, int>{};
+  var resto = daCoprire;
+  for (final e in ordine) {
+    if (resto <= 0) break;
+    final q = e.value < resto ? e.value : resto;
+    prelievi[e.key] = q;
+    resto -= q;
+  }
+  return prelievi;
 }

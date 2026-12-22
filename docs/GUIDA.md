@@ -415,4 +415,4 @@ Senza rete non compare nessun messaggio. Per non fare il controllo, in **Altro**
 
 ## In arrivo
 
-- Collegamento alle banche su Android, scarico automatico all'apertura e importazione da PayPal.
+- Collegamento alle banche su Android e scarico automatico all'apertura.

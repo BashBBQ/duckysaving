@@ -462,6 +462,14 @@ class _RiquadroDaAssegnare extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
+          if (daAssegnare < 0 && dati.tutte.isNotEmpty) ...[
+            IconButton(
+              tooltip: context.l.copriEccesso,
+              visualDensity: VisualDensity.compact,
+              icon: Icon(Icons.swap_vert, color: sopra),
+              onPressed: () => mostraCopriEccesso(context, dati.riepilogo),
+            ),
+          ],
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: leggero ? Colori.primario : Colori.superficie,

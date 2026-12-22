@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import 'dart:io';
+
 import 'package:duckysaving/aggiornamento/aggiornamento.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -120,5 +122,84 @@ void main() {
     expect(q.attivo, isFalse);
     expect(q.rimandatoIl, p.rimandatoIl);
     expect(PreferenzeAggiornamento.daJson('boh').attivo, isTrue);
+  });
+
+  group('scaricaVersionePubblica: tetto di dimensione', () {
+    late HttpServer server;
+    late void Function(HttpResponse) risponde;
+
+    setUp(() async {
+      server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((r) async {
+        await r.drain<void>();
+        risponde(r.response);
+      });
+    });
+    tearDown(() => server.close(force: true));
+
+    Future<String?> scarica() =>
+        scaricaVersionePubblica(indirizzo: 'http://127.0.0.1:${server.port}/');
+
+    test('il file normale si legge', () async {
+      const json = '{"versione": "0.1.29", "note": "è uscita"}';
+      risponde = (r) => r
+        ..write(json)
+        ..close();
+      expect(await scarica(), json);
+    });
+
+    test('una risposta con Content-Length enorme dà null', () async {
+      risponde = (r) => r
+        ..contentLength = maxVersioneByte + 1
+        ..write('{}')
+        ..close().ignore();
+      expect(await scarica(), isNull);
+    });
+
+    test('una risposta enorme senza Content-Length dà null', () async {
+      risponde = (r) {
+        r.headers.chunkedTransferEncoding = true;
+        final pezzo = List.filled(16 * 1024, 120);
+        for (var i = 0; i < 20; i++) {
+          r.add(pezzo);
+        }
+        r.close().ignore();
+      };
+      expect(await scarica(), isNull);
+    });
+
+    test('un file proprio al limite si legge ancora', () async {
+      final json = 'x' * maxVersioneByte;
+      risponde = (r) => r
+        ..write(json)
+        ..close();
+      expect(await scarica(), json);
+    });
+
+    test('un byte ogni poco: null entro il limite', () async {
+      risponde = (r) async {
+        r.headers.chunkedTransferEncoding = true;
+        for (var i = 0; i < 100; i++) {
+          try {
+            r.add([120]);
+            await r.flush();
+          } catch (_) {
+            return;
+          }
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+        }
+        r.close().ignore();
+      };
+      final inizio = DateTime.now();
+      final esito = await scaricaVersionePubblica(
+        indirizzo: 'http://127.0.0.1:${server.port}/',
+        limite: const Duration(milliseconds: 500),
+      );
+      expect(esito, isNull);
+      expect(
+        DateTime.now().difference(inizio),
+        lessThan(const Duration(seconds: 3)),
+      );
+    });
   });
 }

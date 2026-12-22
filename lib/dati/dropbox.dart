@@ -226,12 +226,13 @@ class ConnessioneDropbox {
     List<int>? contenuto,
     bool argomentiInTesta = false,
   }) async {
+    var rinnova = false;
     for (var tentativo = 0; ; tentativo++) {
       final r = await _invia(
         'POST',
         base.replace(path: percorso),
         {
-          'authorization': 'Bearer ${await _token(rinnova: tentativo == 1)}',
+          'authorization': 'Bearer ${await _token(rinnova: rinnova)}',
           if (argomentiInTesta) ...{
             'dropbox-api-arg': _ascii(argomenti),
             'content-type': 'application/octet-stream',
@@ -242,7 +243,12 @@ class ConnessioneDropbox {
             ? (contenuto ?? const [])
             : utf8.encode(jsonEncode(argomenti)),
       );
-      if (r.stato == 401 && tentativo == 0) continue;
+      if (r.stato == 401 && tentativo == 0) {
+        // Solo un 401 dice che il token non vale più.
+        rinnova = true;
+        continue;
+      }
+      rinnova = false;
       if (r.stato == 429 && tentativo < 4) {
         final attesa = int.tryParse(r.intestazioni['retry-after'] ?? '') ?? 2;
         await Future<void>.delayed(Duration(seconds: min(attesa, 30)));

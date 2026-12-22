@@ -17,7 +17,7 @@ Personal zero-based budgeting app (the envelope method): every euro you have get
 
 ### Download
 
-Latest version: **0.1.29**. Get it from the [download page](https://bashbbq.github.io/duckysaving/) or the [Releases page](https://github.com/BashBBQ/bashbbq.github.io/releases/latest).
+Latest version: **0.1.30**. Get it from the [download page](https://bashbbq.github.io/duckysaving/) or the [Releases page](https://github.com/BashBBQ/bashbbq.github.io/releases/latest).
 
 1. **Linux:** AppImage or archive.
 2. **Windows:** zip, unsigned. If SmartScreen warns you: right-click the zip, **Properties**, tick **Unblock**, then extract; or **More info → Run anyway**.
@@ -59,7 +59,7 @@ App di budget personale a base zero (metodo delle buste): ogni euro disponibile 
 
 ### Scaricare
 
-Ultima versione: **0.1.29**. Dalla [pagina dei download](https://bashbbq.github.io/duckysaving/) o dalle [release](https://github.com/BashBBQ/bashbbq.github.io/releases/latest).
+Ultima versione: **0.1.30**. Dalla [pagina dei download](https://bashbbq.github.io/duckysaving/) o dalle [release](https://github.com/BashBBQ/bashbbq.github.io/releases/latest).
 
 1. **Linux:** AppImage o archivio.
 2. **Windows:** zip, non firmato. Se SmartScreen avvisa: tasto destro sullo zip, **Proprietà**, spunta **Sblocca**, poi estrai; oppure **Ulteriori informazioni → Esegui comunque**.

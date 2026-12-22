@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:duckysaving/banche/enable_banking.dart';
+import 'package:duckysaving/l10n/contesto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pointycastle/export.dart';
 
@@ -108,6 +109,19 @@ void main() {
           statoAtteso: 's1',
         ),
         'xyz',
+      );
+    });
+    test('indirizzo senza state: codice di un\'altra richiesta', () {
+      expect(
+        () =>
+            codiceDaIncollato('https://x/callback?code=xyz', statoAtteso: 's1'),
+        throwsA(
+          isA<ErroreBanca>().having(
+            (e) => e.messaggio,
+            'messaggio',
+            lCorrente.errBancaCodiceAltraRichiesta,
+          ),
+        ),
       );
     });
     test('state diverso o errore della banca', () {

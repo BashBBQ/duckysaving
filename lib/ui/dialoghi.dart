@@ -79,7 +79,7 @@ Future<void> _dialogo(
             _avviso(
               contesto,
               e is OperazioneNonConsentita
-                  ? e.messaggio
+                  ? e.testo(AppLocalizations.of(contesto))
                   : AppLocalizations.of(contesto).operazioneNonRiuscita('$e'),
             );
           }

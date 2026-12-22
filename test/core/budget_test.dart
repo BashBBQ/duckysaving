@@ -230,6 +230,23 @@ void main() {
       expect(s.raggiunto, isFalse);
     });
 
+    test('il mese del pagamento chiude la raccolta (bollo pagato)', () {
+      // Bollo: 240,00 entro aprile 2027. A inizio dicembre 220,00 riportati,
+      // assegnati 21,00 e speso 240,75: disponibile 0,25.
+      final s = statoObiettivo(
+        obiettivo: const Obiettivo(importo: 24000, scadenza: Mese(2027, 4)),
+        mese: const Mese(2026, 12),
+        riportato: 22000,
+        attivita: -24075,
+        disponibile: 25,
+      );
+      // Il mese del pagamento chiude la raccolta: (240,00 - 0,25) / 4 mesi,
+      // da gennaio ad aprile.
+      expect(s.quotaMensile, 5994);
+      expect(s.quotaDalMeseSuccessivo, isTrue);
+      expect(s.mancante, 23975);
+    });
+
     test('la quota si arrotonda per eccesso al centesimo', () {
       final s = statoObiettivo(
         obiettivo: const Obiettivo(importo: 1000, scadenza: Mese(2027, 1)),

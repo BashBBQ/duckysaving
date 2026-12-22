@@ -86,8 +86,8 @@ class ProtezioneBudget {
   /// Parametri di Argon2id per le password nuove: 64 MiB, 3 passaggi.
   /// Ogni protezione salva i propri parametri, che si usano per
   /// sbloccarla: le protezioni scritte prima (2 passaggi) restano valide.
-  /// Il cambio di password tiene i parametri della protezione
-  /// ([conPassword]); i 3 passaggi valgono per i budget protetti da ora.
+  /// Il cambio di password ([conPassword]) porta la protezione a questi
+  /// valori.
   static const memoriaPredefinita = 65536;
   static const iterazioniPredefinite = 3;
 
@@ -164,7 +164,8 @@ class ProtezioneBudget {
     firma: firma,
   );
 
-  /// La stessa chiave dei dati protetta con un'altra password.
+  /// La stessa chiave dei dati protetta con un'altra password, con i
+  /// parametri di Argon2id predefiniti (non quelli della protezione di prima).
   ///
   /// L'istante di modifica è sempre successivo a quello della protezione di
   /// partenza, anche se l'orologio è fermo o torna indietro: altrimenti due
@@ -179,8 +180,6 @@ class ProtezioneBudget {
     return proteggi(
       chiave,
       password,
-      memoria: memoria,
-      iterazioni: iterazioni,
       ora: DateTime.fromMillisecondsSinceEpoch(
         adesso > modificata ? adesso : modificata + 1,
       ),
@@ -261,8 +260,10 @@ class ProtezioneBudget {
         'firma': final String firma,
       }) {
         // Parametri assurdi (file rovinato o scritto da altri) non devono
-        // bloccare l'app per minuti o esaurire la memoria.
-        if (memoria < 8192 || memoria > 1048576) return null;
+        // bloccare l'app per minuti o esaurire la memoria. Memoria in KiB:
+        // al massimo 262144 (256 MiB); l'app scrive 64 MiB, le protezioni
+        // vecchie usano meno.
+        if (memoria < 8192 || memoria > 262144) return null;
         if (iterazioni < 1 || iterazioni > 10) return null;
         if (parallelismo < 1 || parallelismo > 8) return null;
         final c = base64.decode(chiave);

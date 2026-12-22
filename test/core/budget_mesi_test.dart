@@ -240,6 +240,7 @@ RiepilogoBudget calcolaBudgetOriginale({
                 obiettivo: obiettivo,
                 mese: mese,
                 riportato: voce.riportato,
+                attivita: voce.attivita,
                 disponibile: voce.disponibile,
               ),
             ),

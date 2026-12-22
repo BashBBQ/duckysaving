@@ -183,22 +183,23 @@ void main() {
       );
     });
 
-    test('troppe richieste (429): attende e riprova', () async {
-      final c = _Copione([
-        _token(),
-        RispostaHttp(429, const [], const {'retry-after': '0'}),
-        _token('a2'), // il secondo tentativo chiede comunque un token nuovo
-        _json(200, {'rev': 'ok'}),
-      ]);
-      expect((await _conn(c).metadati('/x'))!['rev'], 'ok');
-    });
+    test(
+      'troppe richieste (429): attende e riprova col token di prima',
+      () async {
+        final c = _Copione([
+          _token(),
+          RispostaHttp(429, const [], const {'retry-after': '0'}),
+          _json(200, {'rev': 'ok'}),
+        ]);
+        expect((await _conn(c).metadati('/x'))!['rev'], 'ok');
+        expect(c.rinnovi, 1);
+      },
+    );
 
     test('troppe richieste di continuo: dopo i tentativi si arrende', () async {
       final c = _Copione([
         _token(),
-        RispostaHttp(429, const [], const {'retry-after': '0'}),
-        _token('a2'),
-        for (var i = 0; i < 4; i++)
+        for (var i = 0; i < 5; i++)
           RispostaHttp(429, const [], const {'retry-after': '0'}),
       ]);
       await expectLater(
@@ -214,14 +215,12 @@ void main() {
       final c = _Copione([
         _token(),
         const RispostaHttp(500, []),
-        _token('a2'),
         _json(200, {'rev': 'ok'}),
       ]);
       expect((await _conn(c).metadati('/x'))!['rev'], 'ok');
       final d = _Copione([
         _token(),
         const RispostaHttp(503, []),
-        _token('a2'),
         const RispostaHttp(503, []),
         const RispostaHttp(503, []),
       ]);

@@ -62,6 +62,16 @@ flutter doctor
 
 Il comando controlla l'installazione e indica cosa manca. L'ambiente è pronto quando non segnala problemi per le piattaforme che interessano.
 
+## Verifiche prima del push (facoltativo)
+
+`tool/verifica.sh` lancia format, analyze e test. Per farlo partire da solo a ogni `git push`, dalla radice del repository:
+
+```
+ln -s ../../tool/hook-pre-push.sh .git/hooks/pre-push
+```
+
+Non si installa da sé. Per saltarlo una volta: `git push --no-verify`.
+
 ## Comandi utili
 
 ```

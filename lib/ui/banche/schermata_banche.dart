@@ -770,6 +770,8 @@ class _SchermataBancheState extends State<SchermataBanche> {
     if (accendi) {
       final chiaro = c.cartella is! CartellaCifrata;
       if (!await _confermaCondivisione(chiaro)) return;
+    } else if (!await _confermaSpegnimento()) {
+      return;
     }
     await _lavora(l.bnSalvo, () async {
       if (accendi) {
@@ -785,6 +787,33 @@ class _SchermataBancheState extends State<SchermataBanche> {
       }
     });
     if (mounted) setState(() => _versione++);
+  }
+
+  /// Conferma dello spegnimento: i file si cancellano, ma Dropbox può tenere
+  /// le versioni precedenti (DECISIONI.md, voce 74).
+  Future<bool> _confermaSpegnimento() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(context.l.bnCondividiSpegniTitolo),
+        content: Text(
+          context.l.bnCondividiSpegniAvviso,
+          key: const Key('avviso-spegnimento'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(context.l.annulla),
+          ),
+          FilledButton(
+            key: const Key('conferma-spegnimento'),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(context.l.bnCondividiSpegniConferma),
+          ),
+        ],
+      ),
+    );
+    return ok ?? false;
   }
 
   /// Avviso con «Ho capito» esplicito; senza password il testo è più duro e

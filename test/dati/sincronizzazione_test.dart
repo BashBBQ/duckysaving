@@ -6,11 +6,13 @@ import 'dart:io';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:duckysaving/core/budget.dart';
+import 'package:duckysaving/core/lingua.dart';
 import 'package:duckysaving/core/movimenti_banca.dart';
 import 'package:duckysaving/core/ricorrenza.dart';
 import 'package:duckysaving/dati/dati_esempio.dart';
 import 'package:duckysaving/dati/database.dart';
 import 'package:duckysaving/dati/sincronizzazione.dart';
+import 'package:duckysaving/l10n/contesto.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Lascia passare almeno un millesimo di secondo, così le modifiche fatte
@@ -542,12 +544,55 @@ void main() {
       final sa = Sincronizzatore(a, cartella: guasta, nomeBudget: 'Casa');
       await a.assegna(id.categorie['Spesa alimentare']!, meseEsempio, 4242);
       guasta.letturaRotta = true;
-      expect(await sa.scriviPrimaDiUscire(), contains('guasto'));
+      expect(await sa.scriviPrimaDiUscire(), lCorrente.sncErroreCartella);
       await rb.ricevi(cartella);
       expect(await contenuto(b), await contenuto(a));
       await sa.chiudi();
     },
   );
+
+  group('gli errori mostrati seguono la lingua e non sono grezzi', () {
+    tearDown(() => Lingua.imposta('it'));
+
+    test('BudgetSostituito in inglese non è in italiano', () {
+      Lingua.imposta('en');
+      for (final e in const [
+        BudgetSostituito(),
+        BudgetSostituito(eliminato: true),
+      ]) {
+        expect('$e', isNot(contains('budget è')));
+        expect('$e', isNot(contains('Smetti')));
+        expect('$e', contains('Stop syncing'));
+        expect('$e', e.testo(lCorrente));
+      }
+      Lingua.imposta('it');
+      expect(
+        '${const BudgetSostituito()}',
+        contains('Smetti di sincronizzare'),
+      );
+    });
+
+    test('un guasto di rete non compare grezzo nello stato', () async {
+      final guasta = _Guasta(cartella)
+        ..letturaRotta = true
+        ..guasto = const SocketException('Failed host lookup: dropbox');
+      final sa = Sincronizzatore(a, cartella: guasta, nomeBudget: 'Casa');
+      await sa.sincronizza();
+      final testo = sa.stato.errore!;
+      expect(testo, lCorrente.sncErroreRete);
+      expect(testo, isNot(contains('SocketException')));
+      expect(testo, isNot(contains('Failed host lookup')));
+      await sa.chiudi();
+    });
+
+    test('un errore sconosciuto porta il testo tradotto davanti', () {
+      Lingua.imposta('en');
+      expect(
+        testoErroreSinc(StateError('boh')),
+        startsWith('Unexpected sync error'),
+      );
+    });
+  });
 
   test('alla chiusura non aspetta all\'infinito', () async {
     final guasta = _Guasta(cartella)..bloccata = Completer<void>();
@@ -846,12 +891,13 @@ class _Guasta extends _PrimaDi {
   _Guasta(CartellaSinc cartella) : super(cartella, '');
 
   bool letturaRotta = false;
+  Object guasto = const FileSystemException('guasto');
   Completer<void>? bloccata;
 
   @override
   Future<List<String>> elenca(String budget) async {
     await bloccata?.future;
-    if (letturaRotta) throw const FileSystemException('guasto');
+    if (letturaRotta) throw guasto;
     return super.elenca(budget);
   }
 }

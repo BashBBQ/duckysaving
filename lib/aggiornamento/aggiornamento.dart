@@ -86,26 +86,50 @@ Aggiornamento? aggiornamentoDaRisposta(String json, String installata) {
 /// Scarica il file della versione; null se non raggiungibile.
 typedef ScaricaVersione = Future<String?> Function();
 
-Future<String?> scaricaVersionePubblica() async {
+/// Dimensione massima della risposta: il vero `versione.json` è di poche
+/// centinaia di byte, e un server impazzito non deve riempire la memoria.
+const maxVersioneByte = 64 * 1024;
+
+/// Tempo massimo dell'intero controllo (connessione, risposta e lettura).
+/// Un limite tra un pezzo e il successivo non basta: un server che manda
+/// pochi byte ogni pochi secondi terrebbe aperta la richiesta per ore.
+const limiteScaricoVersione = Duration(seconds: 30);
+
+/// [indirizzo] e [limite] servono solo ai test; una risposta più grande di
+/// [maxVersioneByte], o che non finisce entro [limite], dà `null`.
+Future<String?> scaricaVersionePubblica({
+  String? indirizzo,
+  Duration limite = limiteScaricoVersione,
+}) async {
   final client = HttpClient()..connectionTimeout = const Duration(seconds: 8);
   try {
-    final richiesta = await client.getUrl(Uri.parse(indirizzoVersione));
-    richiesta.headers.set('User-Agent', 'DuckySaving');
-    final risposta = await richiesta.close().timeout(
-      const Duration(seconds: 15),
-    );
-    if (risposta.statusCode != 200) {
-      await risposta.drain<void>();
-      return null;
-    }
-    return await utf8
-        .decodeStream(risposta)
-        .timeout(const Duration(seconds: 15));
+    return await _leggiVersione(
+      client,
+      indirizzo ?? indirizzoVersione,
+    ).timeout(limite);
   } catch (_) {
     return null;
   } finally {
+    // Chiude anche la lettura rimasta in corso dopo lo scadere del limite.
     client.close(force: true);
   }
+}
+
+Future<String?> _leggiVersione(HttpClient client, String indirizzo) async {
+  final richiesta = await client.getUrl(Uri.parse(indirizzo));
+  richiesta.headers.set('User-Agent', 'DuckySaving');
+  final risposta = await richiesta.close();
+  if (risposta.statusCode != 200 || risposta.contentLength > maxVersioneByte) {
+    await risposta.drain<void>().catchError((_) {});
+    return null;
+  }
+  final byte = <int>[];
+  await for (final pezzo in risposta) {
+    byte.addAll(pezzo);
+    // Anche senza `Content-Length` (o con uno falso) si smette di leggere.
+    if (byte.length > maxVersioneByte) return null;
+  }
+  return utf8.decode(byte);
 }
 
 /// Versione dell'app installata, da `pubspec.yaml`.

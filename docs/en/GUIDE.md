@@ -415,4 +415,4 @@ Without a network no message appears. To skip the check, in **More** turn off **
 
 ## Coming soon
 
-- Connecting to banks on Android, automatic download at launch and import from PayPal.
+- Connecting to banks on Android and automatic download at launch.

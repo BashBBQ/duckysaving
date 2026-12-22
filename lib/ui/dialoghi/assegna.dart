@@ -337,6 +337,10 @@ class MenuAssegnato extends StatelessWidget {
         c.id: comeLoSpeso(riepilogo.voce(c.id)?.speso ?? 0),
     };
     final l = AppLocalizations.of(context);
+    final sforata =
+        ambito == null &&
+        categorie.length == 1 &&
+        (riepilogo.voce(categorie.single.id)?.disponibile ?? 0) < 0;
     final scelta = await showMenu<_SceltaAssegnato>(
       context: context,
       position: RelativeRect.fromRect(
@@ -345,11 +349,21 @@ class MenuAssegnato extends StatelessWidget {
       ),
       items: [
         for (final s in _SceltaAssegnato.values)
-          if (s != _SceltaAssegnato.speso || speso.values.any((v) => v > 0))
+          if (s == _SceltaAssegnato.copri
+              ? sforata
+              : s != _SceltaAssegnato.speso || speso.values.any((v) => v > 0))
             PopupMenuItem(value: s, child: Text(s.nome(l))),
       ],
     );
     if (scelta == null || !context.mounted) return;
+    if (scelta == _SceltaAssegnato.copri) {
+      await mostraCopriEccesso(
+        context,
+        riepilogo,
+        categoriaId: categorie.single.id,
+      );
+      return;
+    }
     final db = StatoApp.leggi(context).db;
     final mese = riepilogo.mese;
     final ids = [for (final c in categorie) c.id];
@@ -366,6 +380,7 @@ class MenuAssegnato extends StatelessWidget {
         RiferimentoAssegnazione.mediaTreMesi,
       ),
       _SceltaAssegnato.azzera => {for (final id in ids) id: 0},
+      _SceltaAssegnato.copri => const <String, int>{},
     };
     if (!context.mounted) return;
     if (ambito == null) {
@@ -395,13 +410,15 @@ enum _SceltaAssegnato {
   speso,
   mesePrecedente,
   media,
-  azzera;
+  azzera,
+  copri;
 
   String nome(AppLocalizations l) => switch (this) {
     speso => l.sceltaSpeso,
     mesePrecedente => l.rifMesePrecedente,
     media => l.rifMediaTreMesi,
     azzera => l.sceltaAzzera,
+    copri => l.copriSforamento,
   };
 
   String spiegazione(AppLocalizations l) => switch (this) {
@@ -409,5 +426,138 @@ enum _SceltaAssegnato {
     mesePrecedente => l.sceltaMesePrecedenteSpiega,
     media => l.sceltaMediaSpiega,
     azzera => l.zero,
+    copri => '',
   };
+}
+
+/// «Copri eccesso»: toglie denaro dall'assegnato di categorie con disponibile
+/// positivo per coprire un assegnato in eccesso («Da assegnare» negativo) o,
+/// con [categoriaId], lo sforamento di quella categoria. Le somme sono
+/// suggerite (dalle categorie con più disponibile) e si correggono a mano.
+Future<void> mostraCopriEccesso(
+  BuildContext context,
+  RiepilogoBudget riepilogo, {
+  String? categoriaId,
+}) async {
+  final db = StatoApp.leggi(context).db;
+  final l = AppLocalizations.of(context);
+  final elenco = await db.categorieOrdinate();
+  if (!context.mounted) return;
+  final destinazione = categoriaId == null
+      ? null
+      : elenco.where((r) => r.$2.id == categoriaId).firstOrNull?.$2;
+  final daCoprire = categoriaId == null
+      ? -riepilogo.daAssegnare
+      : -(riepilogo.voce(categoriaId)?.disponibile ?? 0);
+  if (daCoprire <= 0 || (categoriaId != null && destinazione == null)) return;
+  final fonti = [
+    for (final (g, c) in elenco)
+      if (c.id != categoriaId && (riepilogo.voce(c.id)?.disponibile ?? 0) > 0)
+        (nome: '${g.nome}: ${c.nome}', id: c.id),
+  ];
+  if (fonti.isEmpty) {
+    _avviso(context, l.copriNessunaFonte);
+    return;
+  }
+  int disponibileDi(String id) => riepilogo.voce(id)!.disponibile;
+  final suggeriti = suggerisciCopertura(daCoprire, {
+    for (final f in fonti) f.id: disponibileDi(f.id),
+  });
+  final campi = {
+    for (final f in fonti)
+      f.id: TextEditingController(
+        text: suggeriti.containsKey(f.id)
+            ? formattaImporto(suggeriti[f.id]!)
+            : '',
+      ),
+  };
+  int? leggi(String id) {
+    final testo = campi[id]!.text.trim();
+    if (testo.isEmpty) return 0;
+    try {
+      return calcolaImporto(testo);
+    } on ImportoNonValido {
+      return null;
+    } on FormatException {
+      return null;
+    }
+  }
+
+  Map<String, int> prelievi() => {
+    for (final f in fonti)
+      if ((leggi(f.id) ?? 0) > 0) f.id: leggi(f.id)!,
+  };
+
+  return _dialogo(
+    context,
+    titolo: destinazione == null
+        ? l.copriEccesso
+        : '${l.copriSforamento}: ${destinazione.nome}',
+    azione: l.copriEccesso,
+    contenuto: (context, aggiorna) {
+      final preso = prelievi().values.fold(0, (s, v) => s + v);
+      final mancano = daCoprire - preso;
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l.copriDaCoprire(formattaImporto(daCoprire, conValuta: true)),
+            style: stile(peso: 700),
+          ),
+          Text(
+            l.copriPreso(
+              formattaImporto(preso, conValuta: true),
+              formattaImporto(mancano < 0 ? 0 : mancano, conValuta: true),
+            ),
+            style: stile(
+              colore: mancano == 0 ? Colori.accentoScuro : Colori.testoTenue,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            destinazione == null
+                ? l.copriSpiegaDaAssegnare
+                : l.copriSpiegaCategoria(destinazione.nome),
+            style: stile(dimensione: 12, colore: Colori.testoTenue),
+          ),
+          _spazio,
+          for (final f in fonti)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: CampoConOperatori(
+                controller: campi[f.id]!,
+                builder: (tastiera) => TextFormField(
+                  controller: campi[f.id],
+                  keyboardType: tastiera,
+                  onChanged: (_) => aggiorna(() {}),
+                  decoration: InputDecoration(
+                    labelText: f.nome,
+                    helperText: l.copriDisponibile(
+                      formattaImporto(disponibileDi(f.id), conValuta: true),
+                    ),
+                    suffixText: '€',
+                  ),
+                  validator: (t) {
+                    final err = validaImporto(context, t, facoltativo: true);
+                    if (err != null) return err;
+                    if ((leggi(f.id) ?? 0) > disponibileDi(f.id)) {
+                      return l.copriOltreDisponibile;
+                    }
+                    if (f.id == fonti.first.id && prelievi().isEmpty) {
+                      return l.copriScegliAlmeno;
+                    }
+                    return null;
+                  },
+                ),
+              ),
+            ),
+        ],
+      );
+    },
+    conferma: () async {
+      final scelti = prelievi();
+      await db.copriEccesso(riepilogo.mese, scelti, destinazione: categoriaId);
+    },
+  );
 }

@@ -428,11 +428,84 @@ class SaldoConto {
   int get saldo => riconciliato + daRiconciliare;
 }
 
-/// Operazione rifiutata perché romperebbe i dati; il testo è per l'utente.
-class OperazioneNonConsentita implements Exception {
-  OperazioneNonConsentita(this.messaggio);
+/// Perché un'operazione è stata rifiutata.
+enum MotivoRifiuto {
+  gruppoSenzaNome,
+  destinazioneAltroGruppo,
+  gruppoConMovimenti,
+  contoGiaChiuso,
 
-  final String messaggio;
+  /// Argomento: numero di ricorrenti (int).
+  contoConRicorrenti,
+
+  /// Argomento: nome della banca (String).
+  contoCollegatoABanca,
+  saldoNonZero,
+  destinazioneChiusa,
+  trasferimentiNonSiDividono,
+  contoFuoriBudgetSenzaCategorie,
+  trasferimentoNonSiDivide,
+  divisaCambiaLeParti,
+  giaDivisa,
+  partiTotaleZero,
+  partiMenoDiDue,
+  partiSegnoDiverso,
+  partiSommaDiversa,
+
+  /// Argomento: numero di ricorrenti attive (int).
+  categoriaConRicorrenti,
+}
+
+/// Operazione rifiutata perché romperebbe i dati. Porta un codice
+/// ([motivo]) e non un testo, così il messaggio segue la lingua della
+/// schermata: [testo] per l'interfaccia, [messaggio] per la lingua corrente.
+class OperazioneNonConsentita implements Exception {
+  OperazioneNonConsentita(this.motivo, [this.argomento]);
+
+  /// Il motivo di un [ErroreParti].
+  OperazioneNonConsentita.parti(ErroreParti e)
+    : motivo = switch (e) {
+        ErroreParti.totaleZero => MotivoRifiuto.partiTotaleZero,
+        ErroreParti.menoDiDue => MotivoRifiuto.partiMenoDiDue,
+        ErroreParti.segnoDiverso => MotivoRifiuto.partiSegnoDiverso,
+        ErroreParti.sommaDiversa => MotivoRifiuto.partiSommaDiversa,
+      },
+      argomento = null;
+
+  final MotivoRifiuto motivo;
+  final Object? argomento;
+
+  /// Il testo per l'utente, nella lingua di [l].
+  String testo(AppLocalizations l) => switch (motivo) {
+    MotivoRifiuto.gruppoSenzaNome => l.rifGruppoSenzaNome,
+    MotivoRifiuto.destinazioneAltroGruppo => l.rifDestinazioneAltroGruppo,
+    MotivoRifiuto.gruppoConMovimenti => l.rifGruppoConMovimenti,
+    MotivoRifiuto.contoGiaChiuso => l.rifContoGiaChiuso,
+    MotivoRifiuto.contoConRicorrenti => l.rifContoConRicorrenti(
+      argomento as int,
+    ),
+    MotivoRifiuto.contoCollegatoABanca => l.rifContoCollegatoABanca(
+      argomento as String,
+    ),
+    MotivoRifiuto.saldoNonZero => l.rifSaldoNonZero,
+    MotivoRifiuto.destinazioneChiusa => l.rifDestinazioneChiusa,
+    MotivoRifiuto.trasferimentiNonSiDividono => l.rifTrasferimentiNonSiDividono,
+    MotivoRifiuto.contoFuoriBudgetSenzaCategorie =>
+      l.rifContoFuoriBudgetSenzaCategorie,
+    MotivoRifiuto.trasferimentoNonSiDivide => l.rifTrasferimentoNonSiDivide,
+    MotivoRifiuto.divisaCambiaLeParti => l.rifDivisaCambiaLeParti,
+    MotivoRifiuto.giaDivisa => l.rifGiaDivisa,
+    MotivoRifiuto.partiTotaleZero => l.rifPartiTotaleZero,
+    MotivoRifiuto.partiMenoDiDue => l.rifPartiMenoDiDue,
+    MotivoRifiuto.partiSegnoDiverso => l.rifPartiSegnoDiverso,
+    MotivoRifiuto.partiSommaDiversa => l.rifPartiSommaDiversa,
+    MotivoRifiuto.categoriaConRicorrenti => l.rifCategoriaConRicorrenti(
+      argomento as int,
+    ),
+  };
+
+  /// Il testo nella lingua corrente, per chi non ha un contesto.
+  String get messaggio => testo(lCorrente);
 
   @override
   String toString() => messaggio;
@@ -462,11 +535,7 @@ class BudgetDaVersionePiuNuova implements Exception {
 /// pausa né concluse).
 class CategoriaConRicorrenti extends OperazioneNonConsentita {
   CategoriaConRicorrenti(this.attive)
-    : super(
-        attive == 1
-            ? 'C\'è 1 ricorrente attiva'
-            : 'Ci sono $attive ricorrenti attive',
-      );
+    : super(MotivoRifiuto.categoriaConRicorrenti, attive);
 
   final int attive;
 }
@@ -1033,7 +1102,7 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
   Future<void> rinominaGruppo(String gruppoId, String nome) async {
     final pulito = nome.trim();
     if (pulito.isEmpty) {
-      throw OperazioneNonConsentita('Il nome del gruppo non può essere vuoto.');
+      throw OperazioneNonConsentita(MotivoRifiuto.gruppoSenzaNome);
     }
     await (update(gruppiCategorie)..where((g) => g.id.equals(gruppoId))).write(
       GruppiCategorieCompanion(nome: Value(pulito)),
@@ -1085,15 +1154,11 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
         categorie,
       )..where((c) => c.id.equals(destinazioneId))).getSingleOrNull();
       if (dest == null || dest.gruppoId == gruppoId) {
-        throw OperazioneNonConsentita(
-          'La categoria di destinazione deve appartenere a un altro gruppo.',
-        );
+        throw OperazioneNonConsentita(MotivoRifiuto.destinazioneAltroGruppo);
       }
     }
     if (destinazioneId == null && await movimentiDelGruppo(gruppoId) > 0) {
-      throw OperazioneNonConsentita(
-        'Scegli dove spostare i movimenti del gruppo.',
-      );
+      throw OperazioneNonConsentita(MotivoRifiuto.gruppoConMovimenti);
     }
     if (destinazioneId != null && ids.isNotEmpty) {
       await (update(transazioni)..where((x) => x.categoriaId.isIn(ids))).write(
@@ -1207,7 +1272,7 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
   }) => transaction(() async {
     final saldo = (await saldiConti()).firstWhere(
       (s) => s.conto.id == contoId,
-      orElse: () => throw OperazioneNonConsentita('Il conto è già chiuso.'),
+      orElse: () => throw OperazioneNonConsentita(MotivoRifiuto.contoGiaChiuso),
     );
     final usi =
         await (select(ricorrenze)..where(
@@ -1216,28 +1281,23 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
             .get();
     if (usi.isNotEmpty) {
       throw OperazioneNonConsentita(
-        'Il conto è usato da ${usi.length} ricorrenti: eliminale o '
-        'spostale su un altro conto prima di chiuderlo.',
+        MotivoRifiuto.contoConRicorrenti,
+        usi.length,
       );
     }
     final banca = await _bancaDelConto(contoId);
     if (banca != null) {
-      throw OperazioneNonConsentita(
-        'Il conto è collegato a $banca: scollegalo da Banche (sul computer) '
-        'prima di chiuderlo.',
-      );
+      throw OperazioneNonConsentita(MotivoRifiuto.contoCollegatoABanca, banca);
     }
     if (saldo.saldo != 0) {
       if (trasferisciA == null || trasferisciA == contoId) {
-        throw OperazioneNonConsentita(
-          'Il saldo non è zero: scegli il conto che riceve il saldo.',
-        );
+        throw OperazioneNonConsentita(MotivoRifiuto.saldoNonZero);
       }
       final destinazione = await (select(
         conti,
       )..where((c) => c.id.equals(trasferisciA))).getSingleOrNull();
       if (destinazione == null || destinazione.chiuso) {
-        throw OperazioneNonConsentita('Il conto di destinazione è chiuso.');
+        throw OperazioneNonConsentita(MotivoRifiuto.destinazioneChiusa);
       }
       final giorno = data ?? DateTime.now();
       if (saldo.saldo > 0) {
@@ -1328,6 +1388,31 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
       ),
     );
   }
+
+  /// «Copri eccesso»: toglie in [mese] da ogni categoria di [prelievi] il
+  /// suo importo (positivo, in centesimi) dall'assegnato. Con [destinazione]
+  /// la somma passa a quella categoria (copre uno sforamento); senza, torna
+  /// in «Da assegnare» (copre un assegnato in eccesso). Una sola operazione,
+  /// annullabile.
+  Future<void> copriEccesso(
+    Mese mese,
+    Map<String, int> prelievi, {
+    String? destinazione,
+  }) => transaction(() async {
+    var totale = 0;
+    for (final MapEntry(key: id, value: q) in prelievi.entries) {
+      if (q <= 0 || id == destinazione) continue;
+      await assegna(id, mese, await assegnatoDi(id, mese) - q);
+      totale += q;
+    }
+    if (destinazione != null && totale > 0) {
+      await assegna(
+        destinazione,
+        mese,
+        await assegnatoDi(destinazione, mese) + totale,
+      );
+    }
+  });
 
   /// Cambia nome e tipo di un conto e, se indicato, se è fuori budget.
   Future<void> aggiornaConto(
@@ -1458,9 +1543,7 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
     )..where((x) => x.id.equals(transazioneId))).getSingle();
     if (parti.isNotEmpty) {
       if (t.trasferimentoId != null || t.saldoIniziale) {
-        throw OperazioneNonConsentita(
-          'Trasferimenti e saldi iniziali non si dividono.',
-        );
+        throw OperazioneNonConsentita(MotivoRifiuto.trasferimentiNonSiDividono);
       }
       await _controllaDivisione(t.contoId, t.importo, parti);
     }
@@ -1481,13 +1564,13 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
     List<NuovaParte> parti,
   ) async {
     final errore = erroreParti(importo, parti);
-    if (errore != null) throw OperazioneNonConsentita(errore);
+    if (errore != null) throw OperazioneNonConsentita.parti(errore);
     final conto = await (select(
       conti,
     )..where((c) => c.id.equals(contoId))).getSingle();
     if (conto.fuoriBudget) {
       throw OperazioneNonConsentita(
-        'Le transazioni dei conti fuori budget non hanno categorie.',
+        MotivoRifiuto.contoFuoriBudgetSenzaCategorie,
       );
     }
   }
@@ -1977,7 +2060,7 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
     final bool divisa;
     if (tipo == TipoMovimento.trasferimento) {
       if (parti != null && parti.isNotEmpty) {
-        throw OperazioneNonConsentita('Un trasferimento non si divide.');
+        throw OperazioneNonConsentita(MotivoRifiuto.trasferimentoNonSiDivide);
       }
       divisa = false;
     } else if (parti != null && parti.isNotEmpty) {
@@ -1989,10 +2072,7 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
     } else {
       divisa = parti == null && categoriaId == null && prima.isNotEmpty;
       if (divisa && firmato != t.importo) {
-        throw OperazioneNonConsentita(
-          'La transazione è divisa tra più categorie: per cambiare '
-          'l\'importo vanno cambiate anche le parti.',
-        );
+        throw OperazioneNonConsentita(MotivoRifiuto.divisaCambiaLeParti);
       }
     }
     // La divisione che resta non può finire su un conto fuori budget.
@@ -3852,9 +3932,7 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
     String? regola,
   }) => transaction(() async {
     if ((await partiDi(transazioneId)).isNotEmpty) {
-      throw OperazioneNonConsentita(
-        'La transazione è già divisa tra più categorie.',
-      );
+      throw OperazioneNonConsentita(MotivoRifiuto.giaDivisa);
     }
     await (update(transazioni)..where((t) => t.id.equals(transazioneId))).write(
       TransazioniCompanion(categoriaId: Value(categoriaId)),

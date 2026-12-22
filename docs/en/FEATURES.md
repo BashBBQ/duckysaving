@@ -40,7 +40,7 @@ The control rule is:
 
 ## Excluded from the first version
 
-- Bank connection on Android, automatic download at startup, PayPal (from CSV).
+- Bank connection on Android, automatic download at startup.
 
 ## Screens
 

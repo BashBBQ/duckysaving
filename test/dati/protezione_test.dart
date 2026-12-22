@@ -78,6 +78,18 @@ void main() {
       expect(await nuova.sblocca('anatra nuova'), chiave);
     });
 
+    test('cambiare password porta Argon2id ai parametri predefiniti', () async {
+      final (p, chiave) = await ProtezioneBudget.nuova(
+        'prima-password',
+        memoria: 8192,
+        iterazioni: 2,
+      );
+      final q = await p.conPassword(chiave, 'seconda-password');
+      expect(q.memoria, ProtezioneBudget.memoriaPredefinita);
+      expect(q.iterazioni, ProtezioneBudget.iterazioniPredefinite);
+      expect(await q.sblocca('seconda-password'), chiave);
+    });
+
     test('cambiare password tiene la stessa chiave dei dati', () async {
       final (p, chiave) = await ProtezioneBudget.nuova(
         'prima-password',
@@ -106,6 +118,19 @@ void main() {
       );
       final j = p.json()..['memoria'] = 1 << 30;
       expect(ProtezioneBudget.daJson(j), isNull);
+    });
+
+    test('il limite di memoria è 256 MiB', () async {
+      final (p, _) = await ProtezioneBudget.nuova(
+        'password',
+        memoria: 8192,
+        iterazioni: 1,
+      );
+      expect(
+        ProtezioneBudget.daJson(p.json()..['memoria'] = 262144),
+        isNotNull,
+      );
+      expect(ProtezioneBudget.daJson(p.json()..['memoria'] = 262145), isNull);
     });
 
     test('il cifrario rifiuta righe toccate o di un altro file', () async {

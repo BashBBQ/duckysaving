@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import 'package:duckysaving/banche/enable_banking.dart';
+import 'package:duckysaving/core/budget.dart';
 import 'package:duckysaving/core/importo.dart';
 import 'package:duckysaving/core/lingua.dart';
 import 'package:duckysaving/core/mese.dart';
@@ -91,6 +92,18 @@ void main() {
       (await vuoto.select(vuoto.gruppiCategorie).get()).map((g) => g.nome),
       ['Fixed costs', 'Daily life', 'Goals'],
     );
+  });
+
+  test('i rifiuti del database seguono la lingua', () {
+    final e = OperazioneNonConsentita(MotivoRifiuto.contoConRicorrenti, 3);
+    expect(e.messaggio, contains('3 ricorrenti'));
+    Lingua.imposta('en');
+    expect(e.messaggio, contains('3 recurring'));
+    expect(
+      OperazioneNonConsentita.parti(ErroreParti.menoDiDue).messaggio,
+      'At least two parts are needed.',
+    );
+    expect(CategoriaConRicorrenti(1).messaggio, contains('1 active'));
   });
 
   test('gli errori dei servizi seguono la lingua', () {

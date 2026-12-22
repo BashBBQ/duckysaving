@@ -219,6 +219,7 @@ Future<void> mostraAzioniCategoria(
                 obiettivo: o,
                 mese: mese,
                 riportato: voce.riportato,
+                attivita: voce.attivita,
                 disponibile: voce.disponibile,
               );
               final testo = s.raggiunto
@@ -229,7 +230,7 @@ Future<void> mostraAzioniCategoria(
                     )
                   : l.obiettivoServono(
                       formattaImporto(s.quotaMensile!, conValuta: true),
-                      mese.nome,
+                      (s.quotaDalMeseSuccessivo ? mese.successivo : mese).nome,
                       o.scadenza!.nome,
                     );
               return Padding(
@@ -290,7 +291,9 @@ Future<void> mostraAzioniCategoria(
                   await mostraRicorrentiCategoria(context, categoria);
                 }
               } on OperazioneNonConsentita catch (e) {
-                if (context.mounted) _avviso(context, e.messaggio);
+                if (context.mounted) {
+                  _avviso(context, e.testo(AppLocalizations.of(context)));
+                }
               }
             },
           ),
@@ -544,7 +547,9 @@ Future<void> mostraEliminaGruppo(
           destinazioneId: movimenti > 0 ? destinazione : null,
         );
       } on OperazioneNonConsentita catch (e) {
-        if (context.mounted) _avviso(context, e.messaggio);
+        if (context.mounted) {
+          _avviso(context, e.testo(AppLocalizations.of(context)));
+        }
       }
     },
   );
