@@ -7,6 +7,7 @@ import 'package:drift/drift.dart';
 
 import '../core/mese.dart';
 import '../core/ricorrenza.dart';
+import '../l10n/contesto.dart';
 import 'archivio_budget.dart';
 import 'database.dart';
 import 'giorno.dart';
@@ -33,6 +34,11 @@ Future<VoceBudget> creaNuovoAnno({
   bool riporta = true,
 }) async {
   final protezione = archivio.protezione(voce);
+  // Protetto, ma il file della protezione è illeggibile: la copia nascerebbe
+  // in chiaro.
+  if (protezione == null && (chiave != null || archivio.protetto(voce))) {
+    throw StateError(lCorrente.errChiaveIllegibile);
+  }
   if (protezione != null && chiave == null) {
     throw StateError('Serve la password di "${voce.nome}".');
   }

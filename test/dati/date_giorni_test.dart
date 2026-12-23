@@ -7,6 +7,7 @@ import 'package:duckysaving/core/ricorrenza.dart';
 import 'package:duckysaving/dati/database.dart';
 import 'package:duckysaving/dati/nuovo_anno.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:uuid/uuid.dart';
 
 /// Le date delle transazioni sono giorni di calendario: devono restare lo
 /// stesso giorno qualunque sia il fuso del dispositivo che le legge.
@@ -25,6 +26,28 @@ void main() {
     contoId = await db.creaConto('Conto', TipoConto.corrente);
   });
   tearDown(() => db.close());
+
+  test('la conferma di una scadenza ha un id ricavato dal giorno', () async {
+    // Lo stesso su ogni dispositivo e in ogni versione: se cambia il testo
+    // del giorno, due conferme della stessa scadenza diventano doppioni.
+    await db.salvaRicorrenza(
+      tipo: TipoMovimento.uscita,
+      importo: 1000,
+      contoId: contoId,
+      beneficiario: 'Affitto',
+      frequenza: Frequenza.mensile,
+      prossima: DateTime(2026, 3, 5),
+      automatica: false,
+    );
+    await db.generaRicorrenti(oggi: DateTime(2026, 3, 5));
+    final s = (await db.elencoDaConfermare()).single.scadenza;
+    await db.confermaScadenza(s.id);
+    final t = await db.select(db.transazioni).getSingle();
+    expect(
+      t.id,
+      const Uuid().v5(Namespace.url.value, 'duckysaving:${s.id}/2026-03-05'),
+    );
+  });
 
   /// Una transazione salvata con il testo [testo] nella colonna `data`, come
   /// l'ha scritta un dispositivo con la versione di oggi.

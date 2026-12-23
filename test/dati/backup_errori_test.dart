@@ -2,6 +2,7 @@
 // Backup: una copia alla volta per budget e registro degli errori.
 import 'dart:io';
 
+import 'package:duckysaving/dati/database.dart';
 import 'package:duckysaving/dati/registro_errori.dart';
 import 'package:flutter_test/flutter_test.dart';
 

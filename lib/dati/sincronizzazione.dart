@@ -22,6 +22,10 @@
 ///   una modifica per riga) e `<dispositivo>.json` (nome del dispositivo e
 ///   ora dell'ultima scrittura). Ogni file è scritto da un solo dispositivo,
 ///   quindi Dropbox non crea mai copie in conflitto.
+/// - **Segmenti.** Dropbox ricarica un file intero a ogni aggiunta: oltre
+///   [RegistroSinc.sogliaSegmento] il registro continua in
+///   `<dispositivo>.<n>.jsonl`, dove n è il numero dell'ultima modifica dei
+///   file prima, che non cambiano più (DECISIONI.md, voce 78).
 /// - **Primo collegamento.** Quando si attiva la sincronizzazione su un
 ///   budget che ha già dati, nel registro finisce una copia di tutte le righe:
 ///   un dispositivo nuovo ricostruisce il budget leggendo i registri.
@@ -30,11 +34,14 @@ library;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' show max;
 
 import 'package:drift/drift.dart';
-import 'package:flutter/foundation.dart' show ChangeNotifier, debugPrint;
+import 'package:flutter/foundation.dart'
+    show ChangeNotifier, debugPrint, visibleForTesting;
 import 'package:uuid/uuid.dart';
 
+import '../core/ricorrenza.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/contesto.dart';
 import 'cartelle_budget.dart';
@@ -274,7 +281,6 @@ class EsitoSinc {
   final int inviate;
 }
 
-/// Una modifica del registro.
 /// Nel campo `colonna` del registro segna una riga intera rimessa dopo la sua
 /// eliminazione da un dispositivo che la conosceva («Annulla», ripristino di
 /// una copia). Le versioni precedenti dell'app la ignorano.
@@ -287,6 +293,7 @@ const _nonSuperata =
     "AND r.chiave = e.chiave AND r.colonna = '$_rinata' AND (r.ora > e.ora "
     'OR (r.ora = e.ora AND r.dispositivo > e.dispositivo)))';
 
+/// Una modifica del registro.
 class _Modifica {
   _Modifica({
     required this.dispositivo,
@@ -566,18 +573,18 @@ class RegistroSinc {
 
   /// Toglie dalla cartella condivisa i file del budget [budget] e lascia
   /// solo `budget.json` con il segno che è stato sostituito: gli altri
-  /// dispositivi smettono di usarlo e chiedono di riaprirlo.
+  /// dispositivi smettono di usarlo e chiedono di riaprirlo. Il segno si
+  /// scrive per primo, come in [eliminaCondiviso].
   static Future<void> ritira(CartellaSinc cartella, String budget) async {
     if (cartella is CartellaCifrata) cartella = cartella.interna;
-    for (final f in await cartella.elenca(budget)) {
-      if (f == 'budget.json') continue;
-      await cartella.elimina(budget, f);
-    }
     await cartella.scrivi(
       budget,
       'budget.json',
       jsonEncode({'id': budget, 'sostituito': true}),
     );
+    for (final f in await cartella.elenca(budget)) {
+      if (f != 'budget.json') await cartella.elimina(budget, f);
+    }
   }
 
   /// Elimina il budget [budget] dalla cartella condivisa, senza ritorno:
@@ -670,12 +677,41 @@ class RegistroSinc {
   // -------------------------------------------------------------------
   // Scrittura nella cartella
 
+  /// Byte oltre i quali il file del registro si chiude e se ne apre un altro
+  /// (circa 550 modifiche).
+  @visibleForTesting
+  int sogliaSegmento = 256 * 1024;
+
+  static String _nomeSegmento(String dispositivo, int inizio) =>
+      inizio == 0 ? '$dispositivo.jsonl' : '$dispositivo.$inizio.jsonl';
+
+  static final _segmento = RegExp(r'^([^.]+)\.(\d+)$');
+
+  /// Le modifiche di questo dispositivo dopo la numero [da], fino alla [a]
+  /// se c'è, una per riga.
+  Future<String> _righeRegistro(String dispositivo, int da, [int? a]) async {
+    final righe = await db
+        .customSelect(
+          'SELECT * FROM sinc_registro WHERE dispositivo = ? AND n > ? '
+          '${a == null ? '' : 'AND n <= $a '}ORDER BY n',
+          variables: [Variable.withString(dispositivo), Variable.withInt(da)],
+        )
+        .get();
+    final testo = StringBuffer();
+    for (final r in righe) {
+      testo.writeln(jsonEncode(_daRiga(r, locale: true).json()));
+    }
+    return testo.toString();
+  }
+
   /// Scrive il registro di questo dispositivo, se ci sono modifiche nuove.
   /// Restituisce quante modifiche erano ancora da scrivere.
   ///
-  /// Di norma aggiunge in fondo al file solo le modifiche nuove. Lo riscrive
-  /// tutto se manca o se non ha la dimensione lasciata l'ultima volta
-  /// (cartella cambiata, file cancellato o rimesso a una versione vecchia).
+  /// Di norma aggiunge in fondo all'ultimo segmento solo le modifiche nuove,
+  /// o ne apre uno se ha superato [sogliaSegmento]. Lo riscrive tutto se
+  /// manca o se non ha la dimensione lasciata l'ultima volta (cartella
+  /// cambiata, file cancellato o rimesso a una versione vecchia); i segmenti
+  /// chiusi si riscrivono se mancano.
   Future<int> invia(CartellaSinc cartella, {String? nomeBudget}) async {
     final i = await info();
     if (!i.attiva) return 0;
@@ -684,7 +720,11 @@ class RegistroSinc {
     // "Casa (2)") che il budget ha su questo dispositivo.
     var nomeCondiviso = await _controllaSostituito(cartella, budget);
     final dispositivo = i.dispositivo!;
-    final file = '$dispositivo.jsonl';
+    // Il numero da cui riparte ogni segmento, dal più vecchio.
+    final inizi = [
+      for (final n in (await _info('segmenti') ?? '0').split(',')) int.parse(n),
+    ];
+    var file = _nomeSegmento(dispositivo, inizi.last);
     // Il nome si riscrive anche senza modifiche nuove: un budget rinominato
     // deve cambiare nome anche per chi lo apre da un altro dispositivo.
     final scritto = await _info('nome_scritto');
@@ -719,24 +759,36 @@ class RegistroSinc {
       await _allineaCartella(cartella, budget, nomeCondiviso);
       return 0;
     }
-    final righe = await db
-        .customSelect(
-          'SELECT * FROM sinc_registro WHERE dispositivo = ? AND n > ? '
-          'ORDER BY n',
-          variables: [
-            Variable.withString(dispositivo),
-            Variable.withInt(inOrdine ? scritte : 0),
-          ],
-        )
-        .get();
-    final testo = StringBuffer();
-    for (final r in righe) {
-      testo.writeln(jsonEncode(_daRiga(r, locale: true).json()));
+    if (inizi.length > 1) {
+      final presenti = await cartella.elenca(budget);
+      for (var k = 0; k < inizi.length - 1; k++) {
+        final chiuso = _nomeSegmento(dispositivo, inizi[k]);
+        if (presenti.contains(chiuso)) continue;
+        await cartella.scrivi(
+          budget,
+          chiuso,
+          await _righeRegistro(dispositivo, inizi[k], inizi[k + 1]),
+        );
+      }
     }
-    if (inOrdine) {
-      await cartella.aggiungi(budget, file, testo.toString());
+    if (inOrdine && byte < sogliaSegmento) {
+      await cartella.aggiungi(
+        budget,
+        file,
+        await _righeRegistro(dispositivo, scritte),
+      );
     } else {
-      await cartella.scrivi(budget, file, testo.toString());
+      // Il segmento nuovo si scrive prima di segnarlo: se ci si ferma in
+      // mezzo, al giro dopo si riscrive con lo stesso nome.
+      if (inOrdine) {
+        inizi.add(scritte);
+        file = _nomeSegmento(dispositivo, scritte);
+      }
+      await cartella.scrivi(
+        budget,
+        file,
+        await _righeRegistro(dispositivo, inizi.last),
+      );
     }
     await cartella.scrivi(
       budget,
@@ -748,6 +800,7 @@ class RegistroSinc {
         'cartelle': versioneCartelle,
       }),
     );
+    await _impostaInfo('segmenti', inizi.join(','));
     await _impostaInfo('inviate', '$fino');
     await scriviRiassunto(cartella);
     await _impostaInfo(
@@ -797,7 +850,7 @@ class RegistroSinc {
 
   /// Legge i registri degli altri dispositivi e applica le modifiche nuove.
   /// Restituisce quante ne ha applicate.
-  Future<int> ricevi(CartellaSinc cartella) async {
+  Future<int> ricevi(CartellaSinc cartella, {DateTime? oggi}) async {
     final i = await info();
     if (!i.attiva) return 0;
     final budget = i.budgetId!;
@@ -806,56 +859,54 @@ class RegistroSinc {
     // c'è, e poi legge dai registri solo le modifiche successive.
     var applicate = await _caricaRiassunto(cartella, budget, i.dispositivo!);
     final daRileggere = await _info('rileggi');
+    // I segmenti di ogni dispositivo, come numero da cui ripartono.
+    final segmenti = <String, List<int>>{};
     for (final file in await cartella.elenca(budget)) {
       if (!file.endsWith('.jsonl')) continue;
-      final altro = file.substring(0, file.length - '.jsonl'.length);
+      final nome = file.substring(0, file.length - '.jsonl'.length);
+      final m = _segmento.firstMatch(nome);
+      final altro = m?[1] ?? nome;
       if (altro == i.dispositivo) continue;
-      final testo = await cartella.leggi(budget, file);
-      if (testo == null) continue;
-      final chiave = '$budget/$file';
-      final impronta = (testo.length, testo.hashCode);
-      if (daRileggere == null && _testiLetti[chiave] == impronta) continue;
-      final letto = await db
-          .customSelect(
-            'SELECT ultimo FROM sinc_letti WHERE dispositivo = ?',
-            variables: [Variable.withString(altro)],
-          )
-          .getSingleOrNull();
-      var ultimo = letto?.read<int>('ultimo') ?? 0;
-      var completo = true; // senza righe rovinate o scritte a metà
-      final nuove = <_Modifica>[];
-      final righe = [
-        for (final r in const LineSplitter().convert(testo))
-          if (r.trim().isNotEmpty) r,
-      ];
-      for (final (i, riga) in righe.indexed) {
-        final m = _Modifica.daJson(altro, riga);
-        if (m == null) {
-          // L'ultima può essere scritta a metà: si rilegge al giro dopo.
-          // Una rovinata in mezzo non migliora mai: si salta, altrimenti
-          // ferma per sempre le righe di quel dispositivo.
-          completo = false;
-          if (i == righe.length - 1) break;
-          debugPrint('Sincronizzazione: riga illeggibile in $file, saltata');
+      (segmenti[altro] ??= []).add(m == null ? 0 : int.parse(m[2]!));
+    }
+    var buchi = false;
+    for (final MapEntry(key: altro, value: inizi) in segmenti.entries) {
+      inizi.sort();
+      // Ogni segmento ha il suo numero in `sinc_letti`: se uno arriva dopo i
+      // successivi si legge comunque. Quello senza inizio (o preso da un
+      // riassunto) vale per tutti.
+      var fino = await _letto(altro);
+      for (final (k, inizio) in inizi.indexed) {
+        if (fino < inizio && !buchi) {
+          buchi = true;
+          await _impostaInfo('buchi', '1');
+        }
+        final file = _nomeSegmento(altro, inizio);
+        final chiave = file.substring(0, file.length - '.jsonl'.length);
+        final gia = inizio == 0 ? fino : max(fino, await _letto(chiave));
+        // Un segmento chiuso letto fino in fondo non cambia più.
+        final chiuso = k + 1 < inizi.length && gia >= inizi[k + 1];
+        if (chiuso && daRileggere == null) {
+          fino = gia;
           continue;
         }
-        // Quelle già applicate le scarta [_applica].
-        if (m.numero <= ultimo && m.tabella != daRileggere) continue;
-        nuove.add(m);
+        final (:ultimo, :nuove) = await _riceviFile(
+          cartella,
+          budget,
+          file,
+          altro: altro,
+          chiave: chiave,
+          ultimo: gia,
+          daRileggere: daRileggere,
+          oggi: oggi,
+        );
+        fino = ultimo;
+        applicate += nuove;
       }
-      if (nuove.isEmpty) {
-        if (completo) _testiLetti[chiave] = impronta;
-        continue;
-      }
-      await _applica(nuove);
-      if (completo) _testiLetti[chiave] = impronta;
-      if (nuove.last.numero > ultimo) ultimo = nuove.last.numero;
-      await db.customStatement(
-        'INSERT INTO sinc_letti (dispositivo, ultimo) VALUES (?, ?) '
-        'ON CONFLICT (dispositivo) DO UPDATE SET ultimo = excluded.ultimo',
-        [altro, ultimo],
-      );
-      applicate += nuove.length;
+    }
+    // Manca un segmento, o è arrivato a metà: vedi [scriviRiassunto].
+    if (!buchi && await _info('buchi') == '1') {
+      await _impostaInfo('buchi', null);
     }
     if (daRileggere != null) {
       await db.customStatement(
@@ -863,6 +914,68 @@ class RegistroSinc {
       );
     }
     return applicate;
+  }
+
+  Future<int> _letto(String chiave) async =>
+      (await db
+              .customSelect(
+                'SELECT ultimo FROM sinc_letti WHERE dispositivo = ?',
+                variables: [Variable.withString(chiave)],
+              )
+              .getSingleOrNull())
+          ?.read<int>('ultimo') ??
+      0;
+
+  /// Applica le modifiche di [file], del dispositivo [altro], dopo la numero
+  /// [ultimo]. Restituisce fin dove è arrivato e quante ne ha applicate.
+  Future<({int ultimo, int nuove})> _riceviFile(
+    CartellaSinc cartella,
+    String budget,
+    String file, {
+    required String altro,
+    required String chiave,
+    required int ultimo,
+    required String? daRileggere,
+    required DateTime? oggi,
+  }) async {
+    final testo = await cartella.leggi(budget, file);
+    if (testo == null) return (ultimo: ultimo, nuove: 0);
+    final percorso = '$budget/$file';
+    final impronta = (testo.length, testo.hashCode);
+    if (daRileggere == null && _testiLetti[percorso] == impronta) {
+      return (ultimo: ultimo, nuove: 0);
+    }
+    var completo = true; // senza righe rovinate o scritte a metà
+    final nuove = <_Modifica>[];
+    final righe = [
+      for (final r in const LineSplitter().convert(testo))
+        if (r.trim().isNotEmpty) r,
+    ];
+    for (final (i, riga) in righe.indexed) {
+      final m = _Modifica.daJson(altro, riga);
+      if (m == null) {
+        // L'ultima può essere scritta a metà: si rilegge al giro dopo.
+        // Una rovinata in mezzo non migliora mai: si salta, altrimenti
+        // ferma per sempre le righe di quel dispositivo.
+        completo = false;
+        if (i == righe.length - 1) break;
+        debugPrint('Sincronizzazione: riga illeggibile in $file, saltata');
+        continue;
+      }
+      // Quelle già applicate le scarta [_applica].
+      if (m.numero <= ultimo && m.tabella != daRileggere) continue;
+      nuove.add(m);
+    }
+    if (nuove.isNotEmpty) await _applica(nuove, oggi: oggi);
+    if (completo) _testiLetti[percorso] = impronta;
+    if (nuove.isEmpty) return (ultimo: ultimo, nuove: 0);
+    final arrivato = max(ultimo, nuove.last.numero);
+    await db.customStatement(
+      'INSERT INTO sinc_letti (dispositivo, ultimo) VALUES (?, ?) '
+      'ON CONFLICT (dispositivo) DO UPDATE SET ultimo = excluded.ultimo',
+      [chiave, arrivato],
+    );
+    return (ultimo: arrivato, nuove: nuove.length);
   }
 
   // -------------------------------------------------------------------
@@ -881,13 +994,14 @@ class RegistroSinc {
   /// sono state lette le modifiche di ogni dispositivo. Un dispositivo che
   /// si collega lo applica al posto di tutta la storia. Si scrive quando il
   /// registro è cresciuto di [modificheTraRiassunti] dall'ultima volta, o
-  /// sempre con [forza]. Restituisce vero se l'ha scritto.
+  /// sempre con [forza]; mai se manca un segmento di un altro dispositivo,
+  /// che risulterebbe letto. Restituisce vero se l'ha scritto.
   Future<bool> scriviRiassunto(
     CartellaSinc cartella, {
     bool forza = false,
   }) async {
     final i = await info();
-    if (!i.attiva) return false;
+    if (!i.attiva || await _info('buchi') == '1') return false;
     final io = i.dispositivo!;
     final ultimo =
         (await db
@@ -1044,7 +1158,7 @@ class RegistroSinc {
             risultato.add(
               BudgetCondiviso(
                 id: id,
-                nome: 'Budget protetto da password',
+                nome: lCorrente.sncNomeProtetto,
                 protezione: protezione,
               ),
             );
@@ -1120,12 +1234,13 @@ class RegistroSinc {
   /// Applica le modifiche di un altro dispositivo, nell'ordine del suo
   /// registro. I trigger restano fermi: le modifiche entrano nel registro
   /// con il dispositivo d'origine.
-  Future<void> _applica(List<_Modifica> modifiche) async {
+  Future<void> _applica(List<_Modifica> modifiche, {DateTime? oggi}) async {
     final tabelle = {for (final t in db.allTables) t.actualTableName: t};
     // Le righe possono arrivare prima di quelle a cui si riferiscono (una
     // transazione di un dispositivo, la sua categoria da un altro).
     await db.customStatement('PRAGMA foreign_keys = OFF');
     var applicate = false;
+    final ricorrenti = <String>{};
     try {
       await db.annulla.senzaRegistrare(
         () => db.transaction(() async {
@@ -1166,6 +1281,12 @@ class RegistroSinc {
               );
               await db.customStatement('RELEASE modifica');
               applicate = true;
+              if (m.tabella == 'ricorrenze' && _tocca(m)) {
+                ricorrenti.add(
+                  (jsonDecode(m.chiave) as Map<String, Object?>)['id']!
+                      as String,
+                );
+              }
             } catch (e) {
               await db.customStatement('ROLLBACK TO modifica');
               await db.customStatement('RELEASE modifica');
@@ -1176,6 +1297,7 @@ class RegistroSinc {
             }
           }
           await _sistemaOrfani(tabelle);
+          await _riportaGenerate(ricorrenti, oggi ?? DateTime.now());
           await db.customStatement(
             "DELETE FROM sinc_info WHERE chiave = 'applica'",
           );
@@ -1189,6 +1311,44 @@ class RegistroSinc {
     if (applicate) await db.annulla.dimentica();
     // Le schermate si aggiornano come dopo una modifica fatta qui.
     db.notifyUpdates({for (final t in db.allTables) TableUpdate.onTable(t)});
+  }
+
+  /// Vero se [m] può cambiare la serie di una ricorrente (riga intera, o uno
+  /// dei campi che dicono dove si trova).
+  static bool _tocca(_Modifica m) =>
+      m.colonna == null ||
+      m.rinata ||
+      const {'inizio', 'frequenza', 'generate'}.contains(m.colonna);
+
+  /// Due dispositivi possono toccare la stessa ricorrente senza saperlo: A
+  /// ne sposta la prossima volta (`inizio` nuovo, `generate` a zero), B nel
+  /// frattempo ne genera una (`generate` avanti). Ogni campo vince da solo e
+  /// la serie salterebbe mesi. Dopo un'unione che tocca queste ricorrenti,
+  /// se l'ultima volta segnata come fatta cade oltre 5 giorni da [oggi],
+  /// `generate` torna alla prima volta non ancora arrivata. Il margine
+  /// lascia stare le ricorrenti con importo dalla banca, che possono avere
+  /// `generate` avanti di qualche giorno. Le volte già inserite non si
+  /// rifanno (`_semeScadenza`). Ogni dispositivo fa lo stesso da sé e dà lo
+  /// stesso risultato, quindi la correzione non entra nel registro.
+  Future<void> _riportaGenerate(Set<String> ids, DateTime oggi) async {
+    final giorno = DateTime(oggi.year, oggi.month, oggi.day);
+    final margine = DateTime(giorno.year, giorno.month, giorno.day + 5);
+    for (final id in ids) {
+      final r = await (db.select(
+        db.ricorrenze,
+      )..where((x) => x.id.equals(id))).getSingleOrNull();
+      if (r == null || r.generate <= 0) continue;
+      final ultima = scadenza(r.inizio, r.frequenza, r.generate - 1);
+      if (!ultima.isAfter(margine)) continue;
+      var n = 0;
+      while (n < r.generate - 1 &&
+          !scadenza(r.inizio, r.frequenza, n).isAfter(giorno)) {
+        n++;
+      }
+      await (db.update(db.ricorrenze)..where((x) => x.id.equals(id))).write(
+        RicorrenzeCompanion(generate: Value(n)),
+      );
+    }
   }
 
   /// Righe rimaste legate a una riga eliminata su un altro dispositivo (per

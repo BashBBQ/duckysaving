@@ -36,7 +36,8 @@ void main() {
       riga('PDNG', causale: null),
       riga('PDNG', importo: 'x'),
     ]);
-    expect(s.single.nome, 'senza nome');
+    expect(s.single.nome, '');
+    expect(testoInSospeso(l, s).single, endsWith('senza nome'));
   });
 
   test('righe da mostrare, una per movimento', () {

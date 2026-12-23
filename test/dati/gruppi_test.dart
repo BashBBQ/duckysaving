@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import 'package:drift/native.dart';
 import 'package:duckysaving/core/mese.dart';
+import 'package:duckysaving/core/ricorrenza.dart';
 import 'package:duckysaving/dati/database.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -50,6 +51,19 @@ void main() {
       importo: -700,
       categoriaId: bar,
     );
+    await db.salvaRicorrenza(
+      tipo: TipoMovimento.uscita,
+      importo: 900,
+      contoId: conto,
+      beneficiario: 'Colazione',
+      categoriaId: bar,
+      frequenza: Frequenza.mensile,
+      prossima: DateTime(2027, 1, 5),
+    );
+    await db.salvaRegolaBeneficiario('caffè', cibo);
+    // Due assegnazioni, una transazione, una ricorrente e una regola.
+    expect(await db.movimentiDelGruppo(gruppoA), 5);
+    expect(await db.movimentiDelGruppo('sconosciuto'), 0);
     final spesoBar = (await db.budgetDelMese(m)).voce(bar)!.speso;
     final daAssegnareDopo = (await db.budgetDelMese(m)).daAssegnare;
 

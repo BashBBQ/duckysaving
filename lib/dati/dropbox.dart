@@ -18,7 +18,8 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
-import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
+import 'package:flutter/foundation.dart'
+    show debugPrint, listEquals, visibleForTesting;
 import 'package:path_provider/path_provider.dart';
 
 import '../banche/portachiavi.dart';
@@ -225,6 +226,7 @@ class ConnessioneDropbox {
     Object? argomenti,
     List<int>? contenuto,
     bool argomentiInTesta = false,
+    Map<String, String> testata = const {},
   }) async {
     var rinnova = false;
     for (var tentativo = 0; ; tentativo++) {
@@ -232,6 +234,7 @@ class ConnessioneDropbox {
         'POST',
         base.replace(path: percorso),
         {
+          ...testata,
           'authorization': 'Bearer ${await _token(rinnova: rinnova)}',
           if (argomentiInTesta) ...{
             'dropbox-api-arg': _ascii(argomenti),
@@ -346,14 +349,51 @@ class ConnessioneDropbox {
     );
     if (_nonTrovato(r)) return null;
     if (r.stato != 200) throw _errore(r);
-    String? rev;
+    return (testo: r.testo, rev: _revScaricata(r, percorso));
+  }
+
+  /// Come [scarica], ma se il file è [noto] con altre righe in coda scarica
+  /// solo quelle. Riparte un po' prima della fine di [noto]: se quei byte non
+  /// coincidono, o Dropbox non accetta `Range`, vale il file intero.
+  Future<({String testo, String? rev})?> scaricaCoda(
+    String percorso,
+    String noto,
+  ) async {
+    final byte = utf8.encode(noto);
+    final inizio = max(byte.length - _sovrapposti, 0);
+    final r = await _chiama(
+      _contenuto,
+      '/2/files/download',
+      argomenti: {'path': percorso},
+      argomentiInTesta: true,
+      // Compresso, un pezzo di file non si potrebbe confrontare.
+      testata: {'range': 'bytes=$inizio-', 'accept-encoding': 'identity'},
+    );
+    if (r.stato == 200) {
+      return (testo: r.testo, rev: _revScaricata(r, percorso));
+    }
+    final coda = byte.length - inizio;
+    if (r.stato == 206 &&
+        (r.intestazioni['content-range'] ?? '').startsWith('bytes $inizio-') &&
+        r.corpo.length >= coda &&
+        listEquals(r.corpo.sublist(0, coda), byte.sublist(inizio))) {
+      final nuovi = utf8.decode(r.corpo.sublist(coda), allowMalformed: true);
+      return (testo: '$noto$nuovi', rev: _revScaricata(r, percorso));
+    }
+    return scarica(percorso);
+  }
+
+  /// Byte già noti riscaricati da [scaricaCoda] per il confronto.
+  static const _sovrapposti = 1024;
+
+  static String? _revScaricata(RispostaHttp r, String percorso) {
     try {
       final j = jsonDecode(r.intestazioni['dropbox-api-result'] ?? '');
-      if (j is Map<String, Object?>) rev = j['rev'] as String?;
+      if (j is Map<String, Object?>) return j['rev'] as String?;
     } catch (e) {
       debugPrint('Dropbox: revisione di $percorso non leggibile: $e');
     }
-    return (testo: r.testo, rev: rev);
+    return null;
   }
 
   /// Scrive (sostituendolo) un file; restituisce la nuova revisione.
@@ -619,7 +659,10 @@ class CartellaDropbox implements CartellaRinominabile {
     final rev = _riviste[p];
     final noto = _noto[p];
     if (rev != null && noto != null && noto.rev == rev) return noto.testo;
-    final f = await c.scarica(p);
+    // I registri crescono solo in coda: gli altri file si riscrivono interi.
+    final f = noto != null && nome.endsWith('.jsonl')
+        ? await c.scaricaCoda(p, noto.testo)
+        : await c.scarica(p);
     if (f == null) return null;
     if (f.rev != null) _noto[p] = (rev: f.rev!, testo: f.testo);
     return f.testo;

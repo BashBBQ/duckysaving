@@ -57,7 +57,7 @@ I mockup non sono nel repository.
 | Report | Desktop | Entrate, uscite, differenza; uscite per categoria (primo mockup; l'app oggi segue il modello "Budget mensile", vedi `DECISIONI.md` voce 13) |
 | Ricorrenti | Desktop e Android | Volte da confermare (segnalate anche da un avviso nel Budget), elenco delle transazioni ricorrenti per conto, con frequenza e prossima data; modulo per crearle e modificarle, con l'interruttore "Inserisci da sola" (non c'era nei mockup) |
 | Sincronizzazione | Desktop | Scelta del servizio e della cartella, dispositivi collegati |
-| Banche | Solo desktop | Application ID e chiave `.pem`, conti collegati con scadenza del consenso, Aggiorna/Rinnova/Cambia conto/Scollega, "Movimenti scaricati", "Da abbinare", "Da categorizzare", regole beneficiario → categoria, "Cerca doppioni" |
+| Banche | Desktop e Android (in prova) | Application ID e chiave `.pem`, conti collegati con scadenza del consenso, Aggiorna/Rinnova/Cambia conto/Scollega, "Movimenti scaricati", "Da abbinare", "Da categorizzare", regole beneficiario → categoria, "Cerca doppioni" |
 | Budget | Android | Elenco delle categorie con il disponibile. Tocco sul nome: le spese del mese; tocco sul disponibile: modifica della categoria (`DECISIONI.md`, voce 58). Pulsante per aggiungere una transazione |
 | Nuova transazione | Android | Importo (facoltativo: senza importo è un promemoria), tipo, beneficiario, categoria, conto, data, nota; lo stesso modulo serve per modificare; se si cambia il giorno, la transazione successiva parte da quel giorno finché l'app resta aperta |
 

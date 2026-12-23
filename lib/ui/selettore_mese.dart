@@ -3,6 +3,7 @@
 /// stessa in Budget e Report.
 library;
 
+import '../dati/database.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/contesto.dart';
 

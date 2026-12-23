@@ -28,8 +28,10 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/common.dart' show CommonDatabase;
 import 'package:uuid/uuid.dart';
 
+import '../core/formato_data.dart';
 import '../l10n/contesto.dart';
 import 'database.dart';
+import 'giorno.dart';
 import 'registro_errori.dart';
 import 'protezione.dart';
 import 'sincronizzazione.dart';
@@ -192,6 +194,7 @@ class ArchivioBudget {
     // Mentre si passa da un budget all'altro due database restano aperti per
     // un momento: sono file diversi, quindi l'avviso di Drift non serve.
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    _riprendiCopiaCifrata(voce);
     return apriDatabase(voce.file, chiaveDb);
   }
 
@@ -227,7 +230,14 @@ class ArchivioBudget {
   /// Rimette in ordine i file della protezione dopo un'interruzione a metà
   /// di [proteggi] o [togliPassword]: conta come è davvero il database.
   void _sistemaProtezione(VoceBudget voce) {
-    final inChiaro = _inChiaro(File('${cartella.path}/${voce.file}.sqlite'));
+    final file = File('${cartella.path}/${voce.file}.sqlite');
+    // Un journal non vuoto vuol dire che SQLite deve ancora annullare un
+    // rekey interrotto: la prima pagina può essere già cambiata, le altre no.
+    // Finché non l'ha fatto non si sa come sarà il database, quindi i file
+    // della chiave non si toccano.
+    // Lo stesso se la copia cifrata sta tornando al suo posto.
+    if (_journalAttivo(file) || _ripristinoCifrato(voce).existsSync()) return;
+    final inChiaro = _inChiaro(file);
     if (inChiaro == null) return;
     final nuova = _fileProtezione(voce, '.nuova');
     final attuale = _fileProtezione(voce);
@@ -239,6 +249,56 @@ class ArchivioBudget {
       }
     }
     if (inChiaro && attuale.existsSync()) attuale.deleteSync();
+  }
+
+  static bool _journalAttivo(File database) {
+    final journal = File('${database.path}-journal');
+    return journal.existsSync() && journal.lengthSync() > 0;
+  }
+
+  /// Copia cifrata del database, tenuta solo durante [togliPassword].
+  File _copiaCifrata(VoceBudget voce) =>
+      File('${cartella.path}/${voce.file}.sqlite-cifrato');
+
+  /// La copia di [_copiaCifrata] scelta per tornare al posto del database.
+  File _ripristinoCifrato(VoceBudget voce) =>
+      File('${cartella.path}/${voce.file}.sqlite-ripristino');
+
+  /// Se [togliPassword] si è interrotto con la prima pagina già in chiaro,
+  /// SQLite non sa più annullare: il database torna quello della copia
+  /// cifrata. Da chiamare solo a database chiuso.
+  void _riprendiCopiaCifrata(VoceBudget voce) {
+    final file = File('${cartella.path}/${voce.file}.sqlite');
+    final copia = _copiaCifrata(voce);
+    final ripristino = _ripristinoCifrato(voce);
+    if (copia.existsSync()) {
+      if (!_journalAttivo(file)) {
+        // Decifratura mai cominciata o finita: il database è intero.
+        copia.deleteSync();
+      } else if (_inChiaro(file) == true && !_inUso(file)) {
+        // Da qui il ripristino va finito, anche se si interrompe a sua volta.
+        copia.renameSync(ripristino.path);
+      }
+    }
+    if (!ripristino.existsSync()) return;
+    // Prima il journal: SQLite lo applicherebbe al database rimesso a posto.
+    final journal = File('${file.path}-journal');
+    if (journal.existsSync()) journal.deleteSync();
+    ripristino.renameSync(file.path);
+  }
+
+  /// Vero se un'altra finestra dell'app sta scrivendo nel database: prova il
+  /// blocco che SQLite tiene su questi byte (`PENDING_BYTE` e seguenti).
+  static bool _inUso(File database) {
+    final f = database.openSync(mode: FileMode.append);
+    try {
+      f.lockSync(FileLock.exclusive, 0x40000000, 0x40000000 + 512);
+      return false;
+    } on FileSystemException {
+      return true;
+    } finally {
+      f.closeSync();
+    }
   }
 
   /// La protezione di [voce], `null` se il budget non ha password.
@@ -300,6 +360,10 @@ class ArchivioBudget {
     await db.customStatement(
       "PRAGMA rekey = '${await chiaveDatabase(chiave)}'",
     );
+    // Mentre il database era ancora in chiaro, un'altra chiamata di
+    // [protetto] o [protezione] può aver cancellato il file `.nuova`: si
+    // scrive di nuovo la protezione, ora che il database è cifrato.
+    salvaProtezione(voce, p);
     _sistemaProtezione(voce);
     _eliminaBackup(voce);
     return chiave;
@@ -320,15 +384,28 @@ class ArchivioBudget {
 
   /// Toglie la password a [voce], aperto in [db]: il database torna in
   /// chiaro. I backup cifrati si eliminano (senza la chiave non si
-  /// aprirebbero più).
+  /// aprirebbero più). Finché non è finito resta una copia cifrata, da cui
+  /// [apri] riparte se l'app si chiude a metà.
   Future<void> togliPassword(
     VoceBudget voce,
     DatabaseDuckySaving db,
     String password,
   ) async {
     await sblocca(voce, password);
-    await db.customStatement('PRAGMA journal_mode = DELETE');
-    await db.customStatement("PRAGMA rekey = ''");
+    final copia = _copiaCifrata(voce);
+    // Nessuna modifica deve entrare tra la copia e la decifratura.
+    await db.exclusively(() async {
+      await db.customStatement('PRAGMA journal_mode = DELETE');
+      final temporaneo = File('${copia.path}.tmp');
+      if (temporaneo.existsSync()) temporaneo.deleteSync();
+      await _vacuumInto(db, temporaneo, copia);
+      // Sul disco prima di toccare il database, anche se manca la corrente.
+      copia.openSync(mode: FileMode.append)
+        ..flushSync()
+        ..closeSync();
+      await db.customStatement("PRAGMA rekey = ''");
+    });
+    copia.deleteSync();
     _sistemaProtezione(voce);
     _eliminaBackup(voce);
   }
@@ -463,7 +540,15 @@ class ArchivioBudget {
     if (_ultimo == voce.id) _ultimo = _voci!.first.id;
     _salva();
     // Oltre al database, i file che SQLite tiene accanto.
-    for (final suffisso in ['', '-wal', '-shm', '-journal']) {
+    for (final suffisso in [
+      '',
+      '-wal',
+      '-shm',
+      '-journal',
+      '-cifrato',
+      '-cifrato.tmp',
+      '-ripristino',
+    ]) {
       final f = File('${cartella.path}/${voce.file}.sqlite$suffisso');
       if (f.existsSync()) f.deleteSync();
     }
@@ -506,10 +591,7 @@ class ArchivioBudget {
   Directory _cartellaBackup(VoceBudget voce) =>
       Directory('${cartella.path}/backup/${voce.file}');
 
-  static String _nomeBackup(DateTime giorno) =>
-      '${giorno.year.toString().padLeft(4, '0')}-'
-      '${giorno.month.toString().padLeft(2, '0')}-'
-      '${giorno.day.toString().padLeft(2, '0')}.sqlite';
+  static String _nomeBackup(DateTime giorno) => '${testoGiorno(giorno)}.sqlite';
 
   /// I backup in corso, per budget.
   final _backupInCorso = <String, Future<File?>>{};
@@ -613,16 +695,14 @@ class ArchivioBudget {
       throw StateError('Serve la password per aprire questo backup.');
     }
     _carica();
-    final data =
-        '${giorno.day.toString().padLeft(2, '0')}/'
-        '${giorno.month.toString().padLeft(2, '0')}/${giorno.year}';
-    var nome = '${voce.nome} (backup del $data)';
+    final data = dataCompleta(giorno);
+    var nome = lCorrente.nomeBackupDel(voce.nome, data);
     for (
       var n = 2;
       _voci!.any((v) => v.nome.toLowerCase() == nome.toLowerCase());
       n++
     ) {
-      nome = '${voce.nome} (backup del $data, $n)';
+      nome = lCorrente.nomeBackupDelN(voce.nome, data, n);
     }
     final nuova = await crea(nome);
     try {
@@ -757,6 +837,7 @@ class ArchivioBudget {
     String? chiaveDb;
     if (_inChiaro(lettura) == false) {
       if (chiave == null) {
+        lettura.deleteSync();
         throw StateError('Serve la password per aprire questa copia.');
       }
       chiaveDb = await chiaveDatabase(chiave);

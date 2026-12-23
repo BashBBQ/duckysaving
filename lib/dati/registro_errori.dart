@@ -5,6 +5,8 @@ library;
 
 import 'dart:io';
 
+import '../l10n/contesto.dart';
+
 /// Oltre questa dimensione `errori.log` diventa `errori.log.1`, che
 /// sostituisce quello di prima.
 const maxRegistroErrori = 100 * 1024;
@@ -49,8 +51,5 @@ bool spazioEsaurito(Object errore, {bool? windows}) {
 
 /// Messaggio per il backup del giorno non riuscito.
 String messaggioBackupFallito(Object errore) => spazioEsaurito(errore)
-    ? 'Il backup di oggi non è riuscito: lo spazio su disco è esaurito. '
-          'Libera spazio; si riproverà alla prossima apertura.'
-    : 'Il backup di oggi non è riuscito. Il budget funziona normalmente: '
-          'si riproverà alla prossima apertura.\n'
-          'Errore: ${erroreInBreve(errore)}';
+    ? lCorrente.backupFallitoSpazio
+    : lCorrente.backupFallito(erroreInBreve(errore));

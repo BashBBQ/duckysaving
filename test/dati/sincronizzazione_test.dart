@@ -431,6 +431,70 @@ void main() {
     expect(generate, hasLength(3));
   });
 
+  test('una ricorrente spostata da A non salta mesi dopo l\'unione', () async {
+    final conto = id.conti['Conto corrente']!;
+    final r = await a.salvaRicorrenza(
+      tipo: TipoMovimento.uscita,
+      importo: 1299,
+      contoId: conto,
+      beneficiario: 'Affitto',
+      frequenza: Frequenza.mensile,
+      prossima: DateTime(2026, 1, 10),
+    );
+    await a.generaRicorrenti(oggi: DateTime(2026, 6, 30));
+    await allinea();
+    await b.generaRicorrenti(oggi: DateTime(2026, 6, 30));
+    // A sposta la prossima volta al 20/07; B, che non lo sa, il 10/07 genera.
+    await a.salvaRicorrenza(
+      id: r,
+      tipo: TipoMovimento.uscita,
+      importo: 1299,
+      contoId: conto,
+      beneficiario: 'Affitto',
+      frequenza: Frequenza.mensile,
+      prossima: DateTime(2026, 7, 20),
+    );
+    await attendi();
+    await b.generaRicorrenti(oggi: DateTime(2026, 7, 10));
+    final oggi = DateTime(2026, 7, 10);
+    for (var i = 0; i < 2; i++) {
+      await ra.ricevi(cartella, oggi: oggi);
+      await ra.invia(cartella);
+      await rb.ricevi(cartella, oggi: oggi);
+      await rb.invia(cartella);
+    }
+    Future<DateTime?> prossima(DatabaseDuckySaving db) async {
+      final x = await (db.select(
+        db.ricorrenze,
+      )..where((t) => t.id.equals(r))).getSingle();
+      return prossimaScadenza(
+        inizio: x.inizio,
+        frequenza: x.frequenza,
+        generate: x.generate,
+      );
+    }
+
+    expect(await prossima(a), DateTime(2026, 7, 20));
+    expect(await prossima(b), DateTime(2026, 7, 20));
+    expect(await contenuto(b), await contenuto(a));
+    // Il 20/07 entra una volta sola, e nessun dispositivo si corregge più.
+    final dopo = DateTime(2026, 7, 20);
+    await a.generaRicorrenti(oggi: dopo);
+    await b.generaRicorrenti(oggi: dopo);
+    for (var i = 0; i < 3; i++) {
+      await ra.ricevi(cartella, oggi: dopo);
+      await ra.invia(cartella);
+      await rb.ricevi(cartella, oggi: dopo);
+      await rb.invia(cartella);
+    }
+    expect(await contenuto(b), await contenuto(a));
+    final volte = (await a.registroConto(conto))
+        .where((x) => x.transazione.ricorrenzaId == r);
+    // Da gennaio a giugno, il 10/07 di B e il 20/07.
+    expect(volte, hasLength(8));
+    expect(await prossima(a), DateTime(2026, 8, 20));
+  });
+
   test(
     'una scadenza preparata per una ricorrente eliminata altrove sparisce',
     () async {

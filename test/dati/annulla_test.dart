@@ -63,6 +63,6 @@ void main() {
     await db.annulla.senzaRegistrare(
       () => db.assegna(categoria, const Mese(2026, 11), 300),
     );
-    expect(await db.annulla.puoAnnullare(), isFalse);
+    expect(await db.annulla.ultimo(), 0);
   });
 }

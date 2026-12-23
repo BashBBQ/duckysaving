@@ -108,7 +108,7 @@ CalendarioSpesa calcolaCalendario({
   required Iterable<MovimentoGiorno> movimenti,
   required DateTime oggi,
 }) {
-  final ultimo = mese.fine.subtract(const Duration(days: 1)).day;
+  final ultimo = DateTime(mese.anno, mese.numero + 1, 0).day;
   final variabile = List.filled(ultimo, 0);
   final fissa = List.filled(ultimo, 0);
   for (final m in movimenti) {

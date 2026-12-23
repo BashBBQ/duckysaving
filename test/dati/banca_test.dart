@@ -574,28 +574,61 @@ void main() {
     expect(await db.doppioniImportati(), isEmpty);
   });
 
-  test('beneficiari lunghi già scaricati: nome breve, testo in nota', () async {
-    const lungo =
-        'Operazione Mastercard del 24/11/2026 con Carta xxxx0000 presso '
-        'LIDL ITALIA - Transazione C-less';
-    await db
-        .into(db.transazioni)
-        .insert(
-          TransazioniCompanion.insert(
-            id: 'vecchia',
-            contoId: conto,
-            data: DateTime(2026, 11, 24),
-            importo: -630,
-            beneficiario: const Value(lungo),
-            idEsterno: const Value('v1'),
-          ),
-        );
-    await db.importaMovimentiBanca(conto, []);
-    final t = await (db.select(
+  test('un beneficiario scritto a mano non si riscrive allo scarico', () async {
+    final e = await db.importaMovimentiBanca(conto, [
+      mov('v1', DateTime(2026, 11, 24), -630, 'Stazione'),
+    ]);
+    await (db.update(
       db.transazioni,
-    )..where((r) => r.id.equals('vecchia'))).getSingle();
-    expect(t.beneficiario, 'Lidl Italia');
-    expect(t.nota, lungo);
+    )..where((r) => r.id.equals(e.idNuove.single))).write(
+      const TransazioniCompanion(
+        beneficiario: Value('Bar presso Stazione'),
+        nota: Value(null),
+      ),
+    );
+    await db.importaMovimentiBanca(conto, []);
+    final t = await db.select(db.transazioni).getSingle();
+    expect(t.beneficiario, 'Bar presso Stazione');
+    expect(t.nota, isNull);
+  });
+
+  test('salvato con il transaction_id: conta come già scaricato', () async {
+    // Come lo salvava la versione di prima, senza entry_reference.
+    await db.importaMovimentiBanca(conto, [
+      mov('t1', DateTime(2026, 11, 24), -630, 'Bar'),
+      mov('t2', DateTime(2026, 11, 25), -700, 'Edicola'),
+    ]);
+    // Uno resta solo nello storico.
+    final eliminata = await (db.select(
+      db.transazioni,
+    )..where((r) => r.idEsterno.equals('t2'))).getSingle();
+    await db.eliminaTransazione(eliminata.id);
+
+    final e = await db.importaMovimentiBanca(
+      conto,
+      movimentiDaJson([
+        for (final (id, giorno, importo) in [
+          ('t1', '24', '6.30'),
+          ('t2', '25', '7.00'),
+          ('t3', '26', '8.00'),
+        ])
+          {
+            'transaction_id': id,
+            'status': 'BOOK',
+            'booking_date': '2026-11-$giorno',
+            'credit_debit_indicator': 'DBIT',
+            'transaction_amount': {'amount': importo, 'currency': 'EUR'},
+          },
+      ]),
+    );
+
+    expect((e.saltate, e.nuove), (2, 1));
+    final ids = [
+      for (final t in await db.select(db.transazioni).get()) t.idEsterno,
+    ];
+    expect(ids, contains('t1'));
+    expect(ids, isNot(contains('t3')));
+    expect(ids, hasLength(2));
   });
 
   test('data di partenza: il passato registrato a mano non entra', () async {

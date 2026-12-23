@@ -22,10 +22,16 @@ class MovimentoBanca {
     required this.beneficiario,
     required this.causale,
     required this.contabilizzato,
+    this.idTransazione,
   });
 
-  /// Id stabile del movimento: quello della banca o, se manca, un hash.
+  /// Id stabile del movimento: `entry_reference` o, se manca, un hash.
   final String idEsterno;
+
+  /// `transaction_id` della banca: può cambiare tra uno scarico e l'altro.
+  /// Serve solo a riconoscere i movimenti salvati con questo id dalle
+  /// versioni fino alla 0.1.30.
+  final String? idTransazione;
 
   /// Giorno di contabilizzazione (senza ora).
   final DateTime data;
@@ -116,6 +122,8 @@ class MovimentoSospeso {
 
   /// Centesimi: negativi per le uscite.
   final int importo;
+
+  /// Vuoto se la banca non dà né nome né causale.
   final String nome;
 }
 
@@ -127,7 +135,7 @@ List<MovimentoSospeso> inSospesoDaJson(List<Object?> righe) => [
       if (_importoRiga(riga) case final importo?)
         MovimentoSospeso(
           importo: importo,
-          nome: _beneficiarioRiga(riga, importo) ?? 'senza nome',
+          nome: _beneficiarioRiga(riga, importo) ?? '',
         ),
 ];
 
@@ -140,14 +148,14 @@ List<String> testoInSospeso(
     l.bnInSospesoRiga(
       l.bnInSospesoBanca,
       formattaImporto(m.importo, conValuta: true),
-      m.nome,
+      m.nome.isEmpty ? l.bnVoceSenzaNome : m.nome,
     ),
 ];
 
 /// Legge i movimenti di una risposta di `/accounts/{uid}/transactions`.
 /// Restano fuori le righe senza data o importo leggibili. Se la banca non dà
-/// né `entry_reference` né `transaction_id`, l'id è un hash di data,
-/// importo e causale, con un contatore per i movimenti identici.
+/// `entry_reference`, l'id è un hash di data, importo e causale, con un
+/// contatore per i movimenti identici.
 List<MovimentoBanca> movimentiDaJson(List<Object?> righe) {
   final elenco = <MovimentoBanca>[];
   final ripetuti = <String, int>{};
@@ -162,11 +170,16 @@ List<MovimentoBanca> movimentiDaJson(List<Object?> righe) {
     final righeCausale = _righeCausale(riga);
     final causale = righeCausale.isEmpty ? null : righeCausale.join(' · ');
     final beneficiario = _beneficiarioRiga(riga, importo);
-    var id = _testo(riga['entry_reference']) ?? _testo(riga['transaction_id']);
+    final contabilizzata = (riga['status'] as String? ?? 'BOOK') == 'BOOK';
+    var id = _testo(riga['entry_reference']);
     if (id == null) {
       final base =
           '${data.toIso8601String().substring(0, 10)}|$importo|${causale ?? ''}';
-      final n = ripetuti[base] = (ripetuti[base] ?? 0) + 1;
+      // Solo le righe contabilizzate fanno avanzare il contatore: una riga
+      // in sospeso sparisce o si contabilizza allo scarico dopo, e non deve
+      // spostare l'id di quella identica.
+      final n = (ripetuti[base] ?? 0) + 1;
+      if (contabilizzata) ripetuti[base] = n;
       id =
           'h:${sha256.convert(utf8.encode('$base|$n')).toString().substring(0, 32)}';
     }
@@ -177,7 +190,8 @@ List<MovimentoBanca> movimentiDaJson(List<Object?> righe) {
         importo: importo,
         beneficiario: beneficiario,
         causale: causale,
-        contabilizzato: (riga['status'] as String? ?? 'BOOK') == 'BOOK',
+        contabilizzato: contabilizzata,
+        idTransazione: _testo(riga['transaction_id']),
       ),
     );
   }
@@ -304,12 +318,6 @@ class Nuovo extends Esito {
 /// inserita a mano con lo stesso importo si considerano lo stesso movimento.
 const giorniAbbinamento = 5;
 
-int _distanza(DateTime a, DateTime b) => DateTime.utc(
-  a.year,
-  a.month,
-  a.day,
-).difference(DateTime.utc(b.year, b.month, b.day)).inDays.abs();
-
 /// Decide per ogni movimento contabilizzato se è nuovo, già scaricato,
 /// abbinabile a una transazione presente o dubbio. Si abbina solo a
 /// transazioni non ancora legate alla banca, con lo stesso importo in
@@ -335,7 +343,9 @@ List<Esito> confrontaMovimenti({
   final visti = <String>{};
   for (final m in movimenti) {
     if (!m.contabilizzato) continue;
-    if (giaVisti.contains(m.idEsterno) || !visti.add(m.idEsterno)) {
+    if (giaVisti.contains(m.idEsterno) ||
+        giaVisti.contains(m.idTransazione) ||
+        !visti.add(m.idEsterno)) {
       esiti.add(GiaScaricato(m));
     } else {
       daConfrontare.add(m);
@@ -354,7 +364,7 @@ List<Esito> confrontaMovimenti({
     for (final p in libere) {
       if (!usate.contains(p.id) &&
           p.importo == m.importo &&
-          _distanza(p.data, m.data) == 0) {
+          giorniDiDistanza(p.data, m.data) == 0) {
         usate.add(p.id);
         decisi[i] = Abbinato(m, p.id, Corrispondenza.uguale);
         break;
@@ -371,11 +381,13 @@ List<Esito> confrontaMovimenti({
           for (final p in libere)
             if (!usate.contains(p.id) &&
                 p.importo == m.importo &&
-                _distanza(p.data, m.data) <= giorni)
+                giorniDiDistanza(p.data, m.data) <= giorni)
               p,
         ]..sort(
-          (a, b) =>
-              _distanza(a.data, m.data).compareTo(_distanza(b.data, m.data)),
+          (a, b) => giorniDiDistanza(
+            a.data,
+            m.data,
+          ).compareTo(giorniDiDistanza(b.data, m.data)),
         );
     candidate[i] = c;
     for (final p in c) {
@@ -416,11 +428,12 @@ String? scaricataPerRicorrenza({
   for (final p in scaricate) {
     if (p.idEsterno == null ||
         p.importo != importo ||
-        _distanza(p.data, data) > giorni) {
+        giorniDiDistanza(p.data, data) > giorni) {
       continue;
     }
     if (migliore == null ||
-        _distanza(p.data, data) < _distanza(migliore.data, data)) {
+        giorniDiDistanza(p.data, data) <
+            giorniDiDistanza(migliore.data, data)) {
       migliore = p;
     }
   }
@@ -428,7 +441,7 @@ String? scaricataPerRicorrenza({
 }
 
 /// Giorni (sempre positivi) tra due date, senza l'ora.
-int giorniDiDistanza(DateTime a, DateTime b) => _distanza(a, b);
+int giorniDiDistanza(DateTime a, DateTime b) => giorniTra(a, b).abs();
 
 /// Come [scaricataPerRicorrenza] per una ricorrente con importo preso dalla
 /// banca: conta solo il segno ([entrata] vero per un importo positivo), non
@@ -444,11 +457,12 @@ String? scaricataPerRicorrenzaVariabile({
     if (p.idEsterno == null ||
         p.importo == 0 ||
         (p.importo > 0) != entrata ||
-        _distanza(p.data, data) > giorni) {
+        giorniDiDistanza(p.data, data) > giorni) {
       continue;
     }
     if (migliore == null ||
-        _distanza(p.data, data) < _distanza(migliore.data, data)) {
+        giorniDiDistanza(p.data, data) <
+            giorniDiDistanza(migliore.data, data)) {
       migliore = p;
     }
   }
@@ -485,7 +499,7 @@ int? candidataPiuProbabile({
   (int, int)? punteggio;
   for (final (i, c) in candidate.indexed) {
     final comune = _parole(c.testo).intersection(banca).isNotEmpty ? 0 : 1;
-    final p = (comune, giorniTra(data, c.data).abs());
+    final p = (comune, giorniDiDistanza(data, c.data));
     if (punteggio == null ||
         p.$1 < punteggio.$1 ||
         (p.$1 == punteggio.$1 && p.$2 < punteggio.$2)) {
@@ -532,7 +546,7 @@ List<CoppiaDoppione> trovaDoppioniImportati(
   for (final b in transazioni) {
     if (b.idEsterno == null) continue;
     for (final m in manuali['${b.contoId}|${b.importo}'] ?? const []) {
-      final d = _distanza(b.data, m.data);
+      final d = giorniDiDistanza(b.data, m.data);
       if (d <= giorni) possibili.add((banca: b.id, manuale: m.id, giorni: d));
     }
   }
@@ -579,7 +593,7 @@ List<CoppiaTrasferimento> trovaTrasferimentiPropri(
   for (final u in transazioni) {
     if (u.importo >= 0) continue;
     for (final e in entrate[-u.importo] ?? const <TransazioneRegistro>[]) {
-      if (e.contoId == u.contoId || _distanza(e.data, u.data) > giorni) {
+      if (e.contoId == u.contoId || giorniDiDistanza(e.data, u.data) > giorni) {
         continue;
       }
       if (!nuove.contains(u.id) && !nuove.contains(e.id)) continue;
@@ -615,15 +629,18 @@ Map<String, String> trovaSuggerimentiTrasferimento({
             if (a.id != n.id &&
                 a.importo == -n.importo &&
                 a.contoId != n.contoId &&
-                _distanza(a.data, n.data) <= giorni)
+                giorniDiDistanza(a.data, n.data) <= giorni)
               a,
         ]..sort(
-          (x, y) =>
-              _distanza(x.data, n.data).compareTo(_distanza(y.data, n.data)),
+          (x, y) => giorniDiDistanza(
+            x.data,
+            n.data,
+          ).compareTo(giorniDiDistanza(y.data, n.data)),
         );
     if (c.isEmpty) continue;
     if (c.length > 1 &&
-        _distanza(c[0].data, n.data) == _distanza(c[1].data, n.data)) {
+        giorniDiDistanza(c[0].data, n.data) ==
+            giorniDiDistanza(c[1].data, n.data)) {
       continue;
     }
     scelte[n.id] = c.first.id;

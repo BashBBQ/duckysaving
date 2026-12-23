@@ -269,6 +269,16 @@ void main() {
       ]);
     });
 
+    test('CSV con punto e virgola, righe vuote e a capo tra virgolette', () {
+      final righe = leggiCsv('﻿A;B\n\n"x\ny";2\r\n\r\n;\n3\n\n');
+      expect(righe, [
+        {'A': 'x\ny', 'B': '2'},
+        {'A': '', 'B': ''},
+        {'A': '3', 'B': ''},
+      ]);
+      expect(leggiCsv(''), isEmpty);
+    });
+
     test('importi', () {
       expect(importoYnab('€2150,00'), 215000);
       expect(importoYnab('-€10,47'), -1047);

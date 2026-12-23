@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:duckysaving/core/andamento.dart';
+import 'package:duckysaving/core/budget.dart';
 import 'package:duckysaving/core/mese.dart';
 import 'package:duckysaving/dati/database.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -111,6 +112,107 @@ void main() {
   List<String> ids(List<RigaRegistro> righe) => [
     for (final r in righe) r.transazione.id,
   ];
+
+  test('budget sommato in SQL = tutti i movimenti letti in Dart', () async {
+    // Transazioni divise, «mese prossimo», assegnazioni e date nel formato
+    // di prima dello schema 20.
+    for (final (i, t) in (await db.select(db.transazioni).get()).indexed) {
+      if (t.trasferimentoId == null && i % 7 == 0) {
+        for (final (k, quota) in [t.importo ~/ 3, t.importo ~/ 4].indexed) {
+          await db
+              .into(db.partiTransazione)
+              .insert(
+                PartiTransazioneCompanion.insert(
+                  id: '${t.id}-$k',
+                  transazioneId: t.id,
+                  categoriaId: Value(categorieId[(i + k) % 6]),
+                  importo: quota,
+                ),
+              );
+        }
+      }
+      if (i % 5 == 0) {
+        await db.customStatement(
+          "UPDATE transazioni SET data = data || 'T10:00:00.000+01:00', "
+          'mese_successivo = 1 WHERE id = ?',
+          [t.id],
+        );
+      }
+    }
+    for (var m = 1; m <= 12; m++) {
+      await db.assegna(categorieId[m % 6], Mese(2025, m), 1000 * m);
+    }
+    await db.impostaSforamento(categorieId[2], GestioneSforamento.categoria);
+
+    final fuori = {
+      for (final c in await db.select(db.conti).get())
+        if (c.fuoriBudget) c.id,
+    };
+    final tutte = await db.select(db.transazioni).get();
+    final versoFuori = {
+      for (final t in tutte)
+        if (fuori.contains(t.contoId)) ?t.trasferimentoId,
+    };
+    final movimenti = [
+      for (final t in await db.importiPerCategoria(tutte))
+        if (!fuori.contains(t.contoId))
+          MovimentoBudget(
+            data: t.data,
+            importo: t.importo,
+            categoriaId: t.categoriaId,
+            trasferimento:
+                t.trasferimentoId != null &&
+                !versoFuori.contains(t.trasferimentoId),
+            meseSuccessivo: t.meseSuccessivo,
+            saldoIniziale: t.saldoIniziale,
+          ),
+    ];
+    final viste = [categorieId.sublist(0, 4), categorieId.sublist(4)];
+    String testo(List<List<RiepilogoBudget>> mesi) => [
+      for (final viste in mesi)
+        for (final r in viste)
+          [
+            r.mese,
+            r.daAssegnare,
+            r.entrateMese,
+            r.saldiIniziali,
+            r.usciteSenzaCategoria,
+            r.numeroUsciteSenzaCategoria,
+            r.sforamentoMesePrecedente,
+            r.rimastoMesePrecedente,
+            r.assegnatoMese,
+            for (final v in r.voci)
+              [v.categoriaId, v.assegnato, v.attivita, v.disponibile],
+          ].join(' '),
+    ].join('\n');
+    for (
+      var primo = const Mese(2023, 11);
+      primo < const Mese(2027, 2);
+      primo = primo.successivo
+    ) {
+      expect(
+        testo(await db.budgetDeiMesi(primo, 3, viste)),
+        testo(
+          calcolaBudgetMesi(
+            primo: primo,
+            quanti: 3,
+            viste: viste,
+            assegnazioni: [
+              for (var m = 1; m <= 12; m++)
+                Assegnazione(
+                  categoriaId: categorieId[m % 6],
+                  mese: Mese(2025, m),
+                  importo: 1000 * m,
+                ),
+            ],
+            movimenti: movimenti,
+            sforamento: {categorieId[2]: GestioneSforamento.categoria},
+          ),
+        ),
+        reason: '$primo',
+      );
+    }
+  });
 
   test('registro per mese e categoria = vecchio filtro in Dart', () async {
     for (final perInserimento in [false, true]) {

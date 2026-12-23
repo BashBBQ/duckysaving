@@ -2,7 +2,7 @@
 
 [English version](en/BANKS.md)
 
-Ricerca e proposta del 30 novembre 2026; nel codice ING, Webank, N26 e HYPE su desktop (`DECISIONI.md` voci 41-43). Android non supportato; scarico automatico all'apertura non ancora fatto. Fonti: documentazione ufficiale su enablebanking.com/docs (reference API, Control Panel, quick start, linked accounts, pagina Italia dei mercati).
+Ricerca e proposta del 30 novembre 2026; nel codice ING, Webank, N26 e HYPE su desktop (`DECISIONI.md` voci 41-43) e, dal 18 dicembre 2026, su Android in prova (voce 75); scarico automatico all'apertura non ancora fatto. Fonti: documentazione ufficiale su enablebanking.com/docs (reference API, Control Panel, quick start, linked accounts, pagina Italia dei mercati).
 
 ## Cosa dice la documentazione
 
@@ -43,7 +43,7 @@ Verifica del 30 novembre sull'elenco pubblico `https://enablebanking.com/api/asp
 2. **Ritorno dalla banca.** `redirect_url` registrato: `https://bashbbq.github.io/duckysaving/callback`. È una pagina statica (GitHub Pages) che legge `code`, `state` ed eventuale `error` dall'indirizzo e li mostra con un pulsante "Copia", senza inviarli né salvarli. Flusso: l'app chiama `POST /auth` con un `state` casuale e apre l'`url` nel browser; dopo l'accesso alla banca la pagina mostra il codice; l'utente lo copia e lo incolla nell'app, che controlla lo `state` mostrato e chiama `POST /sessions`. Funziona uguale su Windows, Linux e Android, senza server locale. Il codice vale pochi minuti e una sola volta.
 3. **Modulo isolato.** `lib/banche/`: `enable_banking.dart` (JWT con il pacchetto `cryptography`/`pointycastle`, chiamate HTTP) e logica pura in `lib/core/` (conversione importi, doppioni, regole), testabile senza rete. Importi: la stringa `"12.34"` si converte in centesimi spostando la virgola sulle cifre, mai con `double` (come per l'importazione dal foglio, voce 23).
 4. **Collegamento ai conti.** Nuova tabella `collegamenti_banca` (schema versione 10): `conto_id` esistente, banca, `uid` del conto lato banca, scadenza consenso, data dell'ultimo scarico. Si crea scegliendo, per ogni conto bancario, a quale conto dell'app corrisponde. Gli importi finiscono nei conti già esistenti.
-5. **Doppioni.** Ogni movimento scaricato si salva con `id_esterno` (`entry_reference` o `transaction_id`, altrimenti un hash di data, importo, causale e posizione). Se l'id c'è già, si salta. Per le transazioni già presenti (inserite a mano o da CSV) si riusa la regola dell'importazione: stessa data e importo sul conto = già presente; importo uguale e data entro 3 giorni = abbinata e marcata con l'id, senza duplicare. Si importano solo i movimenti BOOK.
+5. **Doppioni.** Ogni movimento scaricato si salva con `id_esterno` (`entry_reference`, altrimenti un hash di data, importo, causale e posizione; il `transaction_id` serve solo a riconoscere i movimenti salvati fino alla 0.1.30). Se l'id c'è già, si salta. Per le transazioni già presenti (inserite a mano o da CSV) si riusa la regola dell'importazione: stessa data e importo sul conto = già presente; importo uguale e data entro 3 giorni = abbinata e marcata con l'id, senza duplicare. Si importano solo i movimenti BOOK. Il contatore dell'hash avanza solo per le righe BOOK, così una riga PDNG identica non cambia l'id di quella contabilizzata (22 dicembre).
 6. **Beneficiario e categoria in automatico.** Tabella `regole_beneficiario` (testo contenuto o nome → categoria). Se manca una regola, si usa l'ultima categoria data allo stesso beneficiario (già così nel modulo, voce 35). Senza regola né storico: nessuna categoria (resta in "Da assegnare" / "Senza categoria") e compare in un elenco "Da categorizzare" per creare la regola con un tocco. Il beneficiario è `creditor.name` per le uscite e `debtor.name` per le entrate, altrimenti la prima riga di causale.
 7. **Quando.** Pulsante "Aggiorna dalla banca" e uno scarico all'apertura del budget se c'è rete; senza rete l'app funziona come sempre. Prima volta: ultimi 90 giorni. Dopo: dalla data dell'ultimo scarico meno qualche giorno di sovrapposizione. Un avviso 7 giorni prima della scadenza del consenso e un pulsante "Rinnova".
 8. **Scadenza del consenso.** Dopo il massimo della banca l'utente deve ripetere l'accesso con la banca; l'app mostra "Consenso scaduto" sul conto, senza perdere i dati.
@@ -51,7 +51,7 @@ Verifica del 30 novembre sull'elenco pubblico `https://enablebanking.com/api/asp
 
 ## Per chi usa l'app (non il proprietario)
 
-Il collegamento è facoltativo e solo su desktop (su Android no). L'app Enable Banking del proprietario è «restricted», solo uso personale: ogni utente si registra su Enable Banking, crea la propria applicazione PRODUCTION con redirect `https://bashbbq.github.io/duckysaving/callback`, la attiva con «Activate by linking accounts», poi in «Banche» salva l'Application ID e importa la propria chiave `.pem`. HYPE e Webank sono in beta, provate ma non garantite. Passi nella guida (sezione «Banche»).
+Il collegamento è facoltativo, su desktop e su Android (in prova). L'app Enable Banking del proprietario è «restricted», solo uso personale: ogni utente si registra su Enable Banking, crea la propria applicazione PRODUCTION con redirect `https://bashbbq.github.io/duckysaving/callback`, la attiva con «Activate by linking accounts», poi in «Banche» salva l'Application ID e importa la propria chiave `.pem`. HYPE e Webank sono in beta, provate ma non garantite. Passi nella guida (sezione «Banche»).
 
 ## Cosa è stato fatto a mano (registrazione)
 
@@ -72,3 +72,5 @@ Il collegamento è facoltativo e solo su desktop (su Android no). L'app Enable B
 ## Callback proprio
 
 L'indirizzo di ritorno è modificabile in «Banche» (portachiavi del dispositivo, solo https, ripristinabile; predefinito il callback del progetto). Modello della pagina in `docs/modello-callback/`; passi nella guida, «Usare il tuo callback».
+
+- **Scarico lungo (22 dicembre 2026):** i movimenti si leggono a pagine (`continuation_key`); se dopo 100 pagine ce n'è ancora una, `movimenti` lancia un `ErroreBanca` e lo scarico non risulta riuscito, invece di dare un elenco parziale.

@@ -88,6 +88,32 @@ void main() {
       );
     });
 
+    test('dopo 100 pagine con altre in arrivo lo scarico non riesce', () async {
+      for (var i = 0; i < 100; i++) {
+        copione.add((
+          stato: 200,
+          corpo: '{"transactions": [], "continuation_key": "k$i"}',
+        ));
+      }
+      await expectLater(
+        client.movimenti('u', DateTime(2026, 9, 1)),
+        errore('100 pagine'),
+      );
+      expect(chiamate, hasLength(100));
+    });
+
+    test('100 pagine esatte, l\'ultima senza continuazione: riesce', () async {
+      for (var i = 0; i < 100; i++) {
+        copione.add((
+          stato: 200,
+          corpo: i < 99
+              ? '{"transactions": [{}], "continuation_key": "k$i"}'
+              : '{"transactions": [{}]}',
+        ));
+      }
+      expect(await client.movimenti('u', DateTime(2026, 9, 1)), hasLength(100));
+    });
+
     test('risposta 200 che non è un oggetto JSON', () async {
       copione.add((stato: 200, corpo: '[1]'));
       await expectLater(

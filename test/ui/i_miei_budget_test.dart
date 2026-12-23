@@ -2,8 +2,7 @@
 import 'dart:io';
 
 import 'package:duckysaving/dati/archivio_budget.dart';
-import 'package:duckysaving/dati/database.dart'
-    show DatabaseDuckySaving, TipoConto;
+import 'package:duckysaving/dati/database.dart';
 import 'package:duckysaving/dati/dati_esempio.dart';
 import 'package:duckysaving/dati/sincronizzazione.dart';
 import 'package:duckysaving/main.dart';

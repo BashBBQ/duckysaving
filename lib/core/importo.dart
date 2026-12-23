@@ -73,7 +73,9 @@ class ImportoNonValido implements Exception {
 /// separatore è quello dei decimali. Se compare un solo separatore seguito da
 /// una o due cifre viene preso come separatore decimale, sia esso punto o
 /// virgola; altrimenti i punti sono separatori delle migliaia (e, scrivendo in
-/// inglese, anche una sola virgola seguita da tre cifre). Non passa mai per un
+/// inglese, anche una sola virgola seguita da tre cifre). I punti delle
+/// migliaia devono dividere gruppi di tre cifre, senza zeri iniziali: "0.125",
+/// "1.2345" e "1.2,50" sono errori, non altri importi. Non passa mai per un
 /// `double`.
 int analizzaImporto(String testo) {
   var t = testo
@@ -96,6 +98,13 @@ int analizzaImporto(String testo) {
   final virgola = t.lastIndexOf(',');
   final puntoUltimo = t.lastIndexOf('.');
   final migliaia = RegExp(r'^\d{1,3}(,\d{3})+$');
+  String senzaPunti(String t) {
+    if (t.contains('.') && !RegExp(r'^[1-9]\d{0,2}(\.\d{3})+$').hasMatch(t)) {
+      throw ImportoNonValido(testo);
+    }
+    return t.replaceAll('.', '');
+  }
+
   if (virgola >= 0 && puntoUltimo > virgola) {
     // "2,806.37": virgole per le migliaia, punto per i decimali.
     interi = t.substring(0, puntoUltimo);
@@ -111,7 +120,7 @@ int analizzaImporto(String testo) {
     // ("1,234"): sono le migliaia.
     interi = t.replaceAll(',', '');
   } else if (virgola >= 0) {
-    interi = t.substring(0, virgola).replaceAll('.', '');
+    interi = senzaPunti(t.substring(0, virgola));
     decimali = t.substring(virgola + 1);
   } else {
     final punto = t.lastIndexOf('.');
@@ -121,7 +130,7 @@ int analizzaImporto(String testo) {
       interi = t.substring(0, punto);
       decimali = ultimaParte;
     } else {
-      interi = t.replaceAll('.', '');
+      interi = senzaPunti(t);
     }
   }
 

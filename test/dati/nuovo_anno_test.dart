@@ -322,6 +322,34 @@ void main() {
     await riaperta.close();
   });
 
+  test('chiave illeggibile: nessuna copia senza password', () async {
+    final cartella = Directory.systemTemp.createTempSync('duckysaving');
+    addTearDown(() => cartella.deleteSync(recursive: true));
+    final archivio = archivioIn(cartella);
+    final voce = await archivio.daAprire();
+    final db = archivio.apri(voce);
+    addTearDown(db.close);
+    await db.creaConto('Cassa', TipoConto.contanti);
+    final chiave = await archivio.proteggi(voce, db, 'password-lunga');
+    final file = File('${cartella.path}/${voce.file}.chiave');
+    Future<void> crea(List<int>? chiave) => creaNuovoAnno(
+      archivio: archivio,
+      voce: voce,
+      db: db,
+      chiave: chiave,
+      nome: 'Anno nuovo',
+      partenza: partenza,
+      modello: novembre,
+    );
+
+    file.writeAsStringSync('rovinato');
+    await expectLater(crea(chiave), throwsStateError);
+    await expectLater(crea(null), throwsStateError);
+    file.deleteSync();
+    await expectLater(crea(chiave), throwsStateError);
+    expect(await archivio.elenco(), hasLength(1));
+  });
+
   test('nome proposto', () {
     expect(nomeNuovoAnno('Casa', 2027), 'Casa 2027');
     expect(nomeNuovoAnno('Casa 2026', 2027), 'Casa 2027');

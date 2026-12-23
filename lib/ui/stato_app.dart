@@ -322,6 +322,8 @@ class StatoApp extends ChangeNotifier {
       final a = archivio;
       final b = _budget;
       final protezione = a != null && b != null ? a.protezione(b) : null;
+      // Protetto, ma il file della protezione è illeggibile.
+      if (protezione == null && (_chiave != null || protetto)) return;
       if (protezione != null) {
         // Un budget protetto non scrive mai nella cartella in chiaro.
         final chiave = _chiave;

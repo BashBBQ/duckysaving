@@ -18,6 +18,7 @@ library;
 import 'dart:typed_data';
 
 import '../core/importo.dart';
+import '../core/movimenti_banca.dart' show giorniTra;
 import '../l10n/app_localizations.dart';
 import '../l10n/contesto.dart';
 import 'tabella.dart';
@@ -688,7 +689,7 @@ List<({Corrispondenza tipo, int? indice})> trovaDoppioni({
     var distanza = giorni + 1;
     for (final j in perChiave['${n.chiave}|${n.importo}'] ?? const <int>[]) {
       if (usate.contains(j)) continue;
-      final d = esistenti[j].data.difference(n.data).inHours.abs() ~/ 24;
+      final d = giorniTra(n.data, esistenti[j].data).abs();
       if (d <= giorni && d < distanza) (migliore, distanza) = (j, d);
     }
     if (migliore != null) {

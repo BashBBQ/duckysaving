@@ -89,13 +89,13 @@ void main() {
       );
     });
 
-    test('id: transaction_id, poi hash stabile con contatore', () {
+    test('id: entry_reference, altrimenti hash stabile con contatore', () {
       final a = movimentiDaJson([
-        {...riga(), 'transaction_id': 't9'},
+        {...riga(ref: 'r1'), 'transaction_id': 't9'},
         riga(causale: ['caffè']),
         riga(causale: ['caffè']),
       ]);
-      expect(a[0].idEsterno, 't9');
+      expect((a[0].idEsterno, a[0].idTransazione), ('r1', 't9'));
       expect(a[1].idEsterno, startsWith('h:'));
       expect(a[1].idEsterno, isNot(a[2].idEsterno));
       final b = movimentiDaJson([
@@ -107,6 +107,30 @@ void main() {
         [a[1].idEsterno, a[2].idEsterno],
       );
     });
+
+    test('un transaction_id che cambia non cambia l\'id', () {
+      final a = movimentiDaJson([
+        {...riga(), 'transaction_id': 't1'},
+      ]).single;
+      final b = movimentiDaJson([
+        {...riga(), 'transaction_id': 't2'},
+      ]).single;
+      expect(a.idEsterno, startsWith('h:'));
+      expect(b.idEsterno, a.idEsterno);
+    });
+  });
+
+  test('un movimento in sospeso non sposta l\'id di quello contabilizzato', () {
+    // Primo scarico: la riga è ancora in sospeso e poi contabilizzata.
+    // Secondo scarico: solo quella contabilizzata. Stesso id.
+    final primo = movimentiDaJson([
+      riga(causale: ['caffè'], status: 'PDNG'),
+      riga(causale: ['caffè']),
+    ]);
+    final secondo = movimentiDaJson([
+      riga(causale: ['caffè']),
+    ]);
+    expect(primo[1].idEsterno, secondo[0].idEsterno);
   });
 
   group('doppioni', () {

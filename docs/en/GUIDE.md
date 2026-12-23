@@ -112,7 +112,7 @@ From the sidebar (More on the phone), **Appearance** changes the app's colours, 
 From the menu of the open budget, in "My budgets", **Protect with password** encrypts the budget: from then on it opens only by typing the password, at launch or when you switch to that budget. Each budget has its own password; the others stay as they are. The password must have at least 8 characters.
 
 - **Change password** asks for the current one and the new one. The data does not change, and the new password reaches by itself the other devices sharing the budget.
-- **Remove password** asks for the current one and makes the budget readable again.
+- **Remove password** asks for the current one and makes the budget readable again. It needs free space equal to the size of the budget; if the app closes halfway, the budget reopens with the password and you can try again.
 - **Backups:** those of a protected budget are encrypted with the same key and reopen with the budget's password. When you set or remove the password, the earlier backups and copies, including those saved by hand, are deleted and a new one is made right away.
 - **Shared budget:** the files in the Dropbox folder are encrypted, the budget name too. When you set or remove the password of an already shared budget, the shared folder is rebuilt from scratch and the earlier files are deleted: on the other devices the budget must be reopened from **Open a shared budget** (which asks for the password), and meanwhile syncing there stops with a notice.
 - **On the phone** (Android) a protected budget does not show a preview in recent apps nor in screenshots. If the app stays in the background for 5 minutes or more, the password is asked again on return.
@@ -406,7 +406,7 @@ Without a network no message appears. To skip the check, in **More** turn off **
    ![The deletion window with the "Also delete from the shared folder" box](guide/elimina_budget.png)
 3. **I want to remove a budget from one device but keep it on the others.** Delete it from "My budgets" leaving the box **empty** (it is by default): the shared folder is not touched.
 4. **Syncing seems stuck.** Check the network, then in **Sync** press **Sync now** and look at the time of the last alignment. If you set or removed the password of a shared budget, on the other devices it must be reopened from **Open a shared budget**. Don't copy the budget files by hand between devices.
-5. **An updated app and an old one can't find each other any more.** Update the app on **all** devices before continuing to use the shared budget (see folder names in [Syncing](#how-it-works)).
+5. **An updated app and an old one can't find each other any more.** Update the app on **all** devices before continuing to use the shared budget and downloading from the banks, otherwise some movements may appear twice (see folder names in [Syncing](#how-it-works)).
 6. **Banks: "To renew" or "Consent expired" appears.** The consent with the bank lasts about 180 days; on another computer the session is missing and must be redone. Open **Banks** and press **Renew**: sign in to the bank again, the transactions already downloaded don't change.
 7. **Banks: the key is missing or "Problem with the bank" appears.** The `.pem` key and the Application ID stay on each computer: on a new one they must be imported again. The error text can be copied from the window and helps find the reason.
 8. **A bank transaction appears twice.** Open **Banks** and use **Find duplicates**: you confirm each pair and can undo.

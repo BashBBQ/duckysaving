@@ -392,6 +392,22 @@ void main() {
     ]);
   });
 
+  test('doppioni: i giorni sono di calendario, anche con l\'ora legale', () {
+    // Con TZ=Europe/Rome, dal 30 marzo al 3 aprile 2024 passano 95 ore:
+    // 4 giorni, non 3.
+    final esito = trovaDoppioni(
+      esistenti: [(chiave: 'a', data: DateTime(2024, 3, 30), importo: -450)],
+      nuove: [
+        (chiave: 'a', data: DateTime(2024, 4, 3), importo: -450),
+        (chiave: 'a', data: DateTime(2024, 4, 2), importo: -450),
+      ],
+    );
+    expect(esito.map((e) => (e.tipo, e.indice)), [
+      (Corrispondenza.nessuna, null),
+      (Corrispondenza.simile, 0),
+    ]);
+  });
+
   test('categorie con il gruppo', () {
     expect(dividiCategoria('Spese fisse: Affitto'), (
       gruppo: 'Spese fisse',

@@ -78,6 +78,31 @@ void main() {
       }
     });
 
+    test('i punti delle migliaia vogliono gruppi di tre cifre', () {
+      for (final t in [
+        '0.125',
+        '.125',
+        '1.2345',
+        '1234.567',
+        '12.50.3',
+        '1.2,50',
+        '0.125,50',
+        '1..234',
+      ]) {
+        expect(
+          () => analizzaImporto(t),
+          throwsA(isA<ImportoNonValido>()),
+          reason: t,
+        );
+      }
+      expect(
+        () => calcolaImporto('200*0.125'),
+        throwsA(isA<ImportoNonValido>()),
+      );
+      expect(analizzaImporto('-1.234'), -123400);
+      expect(analizzaImporto('12.345.678,9'), 1234567890);
+    });
+
     test('è l inverso di formattaImporto', () {
       for (final c in [0, 1, 99, 100, -31240, 857897, 123456789]) {
         expect(analizzaImporto(formattaImporto(c)), c);
@@ -194,7 +219,7 @@ void _calcoli() {
     });
 
     test('davanti solo zero', () {
-      expect(analizzaImporto('0.123'), 12300);
+      expect(() => analizzaImporto('0.123'), throwsA(isA<ImportoNonValido>()));
       expect(centesimiDaTesto('0.123'), 12);
     });
 

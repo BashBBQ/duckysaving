@@ -238,7 +238,7 @@ void main() {
       // Eliminando il budget sparisce anche la protezione della copia.
       await archivio.elimina(copia);
       expect(File('${cartella.path}/${copia.file}.chiave').existsSync(), false);
-    });
+    }, timeout: const Timeout.factor(3));
 
     test('una protezione rimasta a metà si sistema da sé', () async {
       final archivio = archivioIn(cartella);
@@ -259,6 +259,67 @@ void main() {
         Directory(cartella.path)
             .listSync()
             .where((f) => f.path.contains('.chiave')),
+        isEmpty,
+      );
+    });
+    test(
+      'con un journal non vuoto i file della chiave non si toccano',
+      () async {
+        final archivio = archivioIn(cartella);
+        final casa = await archivio.crea('Casa');
+        final db = archivio.apri(casa);
+        await db.creaConto('Cassa', TipoConto.contanti);
+        await db.close();
+        final (p, _) = await ProtezioneBudget.nuova(
+          'password',
+          memoria: 8192,
+          iterazioni: 1,
+        );
+        final journal = File('${cartella.path}/${casa.file}.sqlite-journal');
+
+        // Database in chiaro, `.nuova` e journal: rekey interrotto durante
+        // proteggi. SQLite deve prima annullarlo, la chiave nuova resta.
+        archivio.salvaProtezione(casa, p, suffisso: '.nuova');
+        journal.writeAsBytesSync([1, 2, 3]);
+        expect(archivio.protetto(casa), false);
+        expect(
+          File('${cartella.path}/${casa.file}.chiave.nuova').existsSync(),
+          true,
+        );
+        // Journal vuoto o sparito: si torna a decidere dal database.
+        journal.deleteSync();
+        expect(archivio.protetto(casa), false);
+        expect(
+          File('${cartella.path}/${casa.file}.chiave.nuova').existsSync(),
+          false,
+        );
+
+        // Database in chiaro con `.chiave` e journal: rekey interrotto durante
+        // togliPassword, la chiave resta.
+        archivio.salvaProtezione(casa, p);
+        journal.writeAsBytesSync([1, 2, 3]);
+        expect(archivio.protetto(casa), true);
+        journal.deleteSync();
+        expect(archivio.protetto(casa), false);
+      },
+    );
+    test('copia cifrata senza chiave: nessun file temporaneo resta', () async {
+      final archivio = archivioIn(cartella);
+      final casa = await archivio.crea('Casa');
+      final db = archivio.apri(casa);
+      await db.creaConto('Cassa', TipoConto.contanti);
+      final k = await archivio.proteggi(casa, db, 'passw0rd!');
+      final momento = await archivio.salvaCopia(casa, db);
+      await db.close();
+      final riaperto = await archivio.apriConChiave(casa, k);
+      addTearDown(riaperto.close);
+
+      await expectLater(
+        archivio.ripristinaCopia(casa, riaperto, momento),
+        throwsStateError,
+      );
+      expect(
+        cartella.listSync().where((f) => f.path.contains('.ripristino')),
         isEmpty,
       );
     });

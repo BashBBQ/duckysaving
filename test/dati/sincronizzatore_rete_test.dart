@@ -16,6 +16,9 @@ class _Instabile implements CartellaSinc {
   _Instabile(this._dentro);
   final CartellaSinc _dentro;
   Object? guasto;
+
+  /// Quante cancellazioni riescono prima del guasto; `null` = tutte.
+  int? eliminaPrimaDelGuasto;
   int chiamate = 0;
 
   Future<T> _passa<T>(Future<T> Function() f) async {
@@ -40,8 +43,12 @@ class _Instabile implements CartellaSinc {
   Future<int?> dimensione(String b, String n) =>
       _passa(() => _dentro.dimensione(b, n));
   @override
-  Future<void> elimina(String b, String n) =>
-      _passa(() => _dentro.elimina(b, n));
+  Future<void> elimina(String b, String n) => _passa(() {
+    final restano = eliminaPrimaDelGuasto;
+    if (restano == 0) throw const SocketException('rete caduta');
+    if (restano != null) eliminaPrimaDelGuasto = restano - 1;
+    return _dentro.elimina(b, n);
+  });
   @override
   Future<List<String>> elenca(String b) => _passa(() => _dentro.elenca(b));
   @override
@@ -181,6 +188,27 @@ void main() {
     await s.avvia();
     addTearDown(s.chiudi);
     expect(s.stato.errore, contains('Smetti di sincronizzare'));
+  });
+
+  test('ritirato a metà: gli altri dispositivi si fermano lo stesso', () async {
+    await RegistroSinc(b).ricevi(cartella);
+    await RegistroSinc(b).invia(cartella, nomeBudget: 'Casa');
+    final budget = (await RegistroSinc(a).info()).budgetId!;
+    cartella.eliminaPrimaDelGuasto = 1;
+    await expectLater(
+      RegistroSinc.ritira(cartella, budget),
+      throwsA(isA<SocketException>()),
+    );
+    // Il guasto è arrivato a cancellazioni cominciate e non finite.
+    expect(await cartella.elenca(budget), hasLength(greaterThan(1)));
+    expect(
+      await cartella.leggi(budget, 'budget.json'),
+      contains('"sostituito":true'),
+    );
+    await expectLater(
+      RegistroSinc(b).ricevi(cartella),
+      throwsA(isA<BudgetSostituito>()),
+    );
   });
 
   test('conflitto: due dispositivi modificano la stessa transazione mentre uno è offline', () async {

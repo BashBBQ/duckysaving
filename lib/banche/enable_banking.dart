@@ -13,6 +13,7 @@ import 'dart:typed_data';
 import 'package:pointycastle/asn1.dart';
 import 'package:pointycastle/export.dart';
 
+import '../dati/giorno.dart';
 import '../l10n/contesto.dart';
 
 const indirizzoApi = 'https://api.enablebanking.com';
@@ -430,14 +431,12 @@ class EnableBanking {
         : [?nome, ?coda].join(' ');
   }
 
-  /// Movimenti del conto [uid] dal giorno [dal], tutte le pagine.
+  /// Movimenti del conto [uid] dal giorno [dal], tutte le pagine; oltre 100
+  /// lancia [ErroreBanca].
   Future<List<Object?>> movimenti(String uid, DateTime dal) async {
     final righe = <Object?>[];
     String? continua;
-    final data =
-        '${dal.year.toString().padLeft(4, '0')}-'
-        '${dal.month.toString().padLeft(2, '0')}-'
-        '${dal.day.toString().padLeft(2, '0')}';
+    final data = testoGiorno(dal);
     for (var pagina = 0; pagina < 100; pagina++) {
       final r = await _chiama(
         'GET',
@@ -446,9 +445,11 @@ class EnableBanking {
       );
       righe.addAll(r['transactions'] as List? ?? const []);
       continua = r['continuation_key'] as String?;
-      if (continua == null || continua.isEmpty) break;
+      if (continua == null || continua.isEmpty) return righe;
     }
-    return righe;
+    // Dopo 100 pagine ce ne sono ancora: un elenco parziale passerebbe per
+    // completo, e lo scarico risulterebbe riuscito.
+    throw ErroreBanca(lCorrente.errBancaTroppePagine);
   }
 
   /// Saldi del conto [uid] (`/accounts/{uid}/balances`), come li dà la banca.

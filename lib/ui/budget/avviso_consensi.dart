@@ -6,6 +6,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/consenso_banca.dart';
+import '../../dati/database.dart';
 import '../../l10n/contesto.dart';
 import '../banche/aggiorna_banche.dart' show apriBanche;
 import '../stato_app.dart';

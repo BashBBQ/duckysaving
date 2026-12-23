@@ -21,6 +21,7 @@ import '../core/importo.dart';
 import '../core/mese.dart';
 import '../core/ricorrenza.dart';
 import '../l10n/contesto.dart';
+import 'tabella.dart' show righeCsv;
 
 /// Errore sollevato quando un file non sembra un'esportazione di YNAB 4.
 class FileYnabNonValido implements Exception {
@@ -278,55 +279,12 @@ List<Map<String, String>> leggiCsv(String testo) {
       ? '\t'
       : (primaRiga.contains(';') && !primaRiga.contains(',') ? ';' : ',');
 
-  final righe = <List<String>>[];
-  var riga = <String>[];
-  final campo = StringBuffer();
-  var traVirgolette = false;
-  var rigaIniziata = false;
-
-  void chiudiCampo() {
-    riga.add(campo.toString());
-    campo.clear();
-  }
-
-  void chiudiRiga() {
-    chiudiCampo();
-    if (riga.length > 1 || riga.first.isNotEmpty) righe.add(riga);
-    riga = <String>[];
-    rigaIniziata = false;
-  }
-
-  for (var i = 0; i < testo.length; i++) {
-    final c = testo[i];
-    if (traVirgolette) {
-      if (c == '"') {
-        if (i + 1 < testo.length && testo[i + 1] == '"') {
-          campo.write('"');
-          i++;
-        } else {
-          traVirgolette = false;
-        }
-      } else {
-        campo.write(c);
-      }
-      continue;
-    }
-    if (c == '"') {
-      traVirgolette = true;
-      rigaIniziata = true;
-    } else if (c == separatore) {
-      chiudiCampo();
-      rigaIniziata = true;
-    } else if (c == '\n') {
-      chiudiRiga();
-    } else if (c == '\r') {
-      // Le righe di Windows finiscono con \r\n: si ignora \r.
-    } else {
-      campo.write(c);
-      rigaIniziata = true;
-    }
-  }
-  if (rigaIniziata || campo.isNotEmpty) chiudiRiga();
+  // Il separatore resta quello scelto qui (la prima riga); il resto lo fa il
+  // lettore comune, che lascia le righe vuote come liste vuote.
+  final righe = [
+    for (final r in righeCsv(testo, separatore: separatore))
+      if (r.isNotEmpty) r,
+  ];
 
   if (righe.isEmpty) return const [];
   final intestazione = [for (final h in righe.first) h.trim()];

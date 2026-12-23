@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Misura (non è un controllo di velocità): quanti byte passano su Dropbox per
-// ogni modifica quando il registro `<dispositivo>.jsonl` è cresciuto per
-// anni. Dropbox non sa aggiungere in coda, quindi chi scrive ricarica il file
-// intero e chi legge lo riscarica intero a ogni cambio di `rev`.
+// ogni modifica quando il registro è cresciuto per anni. Dropbox non sa
+// aggiungere in coda, quindi chi scrive ricarica l'ultimo segmento intero; chi
+// legge scarica solo la coda (DECISIONI.md, voce 78).
 //
 // Per vedere la tabella: `flutter test test/prestazioni/dropbox_registro_test.dart`
-// (stampa a video). Il test fallisce solo se il costo per modifica non cresce
-// con la storia, cioè se la misura smette di essere significativa.
+// (stampa a video). Il test fallisce se il costo di una modifica torna a
+// crescere con la storia.
 import 'dart:convert';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
@@ -98,6 +98,12 @@ void main() {
         await ra.invia(cartellaA, nomeBudget: 'Misura');
         await rb.ricevi(cartellaB);
       }
+      // Il caso peggiore: l'ultimo segmento quasi pieno.
+      for (final n in [1, 540]) {
+        await aggiungi(n);
+        await ra.invia(cartellaA, nomeBudget: 'Misura');
+        await rb.ricevi(cartellaB);
+      }
       // Una modifica sola, come nell'uso reale.
       cont.azzera();
       await aggiungi(1);
@@ -120,7 +126,8 @@ void main() {
         '${(riassunto / 1024).round()} | ${(suA / 1024).round()} | '
         '${(giuA / 1024).round()} | ${(giuB / 1024).round()} |',
       );
-      if (anni >= 5) expect(suA, greaterThan(100 * 1024));
+      expect(suA, lessThan(ra.sogliaSegmento + 10 * 1024));
+      if (anni >= 5) expect(giuB, lessThan(10 * 1024));
     }
     // ignore: avoid_print
     print(

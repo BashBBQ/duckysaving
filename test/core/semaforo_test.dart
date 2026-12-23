@@ -65,6 +65,20 @@ void main() {
       expect(c.semaforo(c.giorni[5]), isNull); // saldo iniziale
     });
 
+    test('marzo 2024: il 31 c\'è anche se inizia l\'ora legale', () {
+      // Con TZ=Europe/Rome il 31 marzo 2024 dura 23 ore: sottrarre 24 ore
+      // dal 1° aprile dava il 30.
+      final c = calcolaCalendario(
+        mese: const Mese(2024, 3),
+        movimenti: [
+          MovimentoGiorno(data: DateTime(2024, 3, 31), importo: -500),
+        ],
+        oggi: DateTime(2024, 5, 1),
+      );
+      expect(c.giorni, hasLength(31));
+      expect(c.giorni[30].variabile, 500);
+    });
+
     test('mese in corso: media sui giorni fino a oggi', () {
       final c = calcolaCalendario(
         mese: novembre,

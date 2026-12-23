@@ -6,9 +6,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/importo.dart';
 
-/// Simboli della barra, nell'ordine in cui compaiono.
-const List<String> simboliOperatori = ['+', '−', '×', '÷', '(', ')'];
-
 /// Inserisce [simbolo] al posto della selezione di [controller] (in coda se
 /// il cursore non è nel testo) e mette il cursore dopo il simbolo.
 void inserisciSimbolo(TextEditingController controller, String simbolo) {

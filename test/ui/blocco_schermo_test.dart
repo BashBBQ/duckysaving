@@ -2,7 +2,7 @@
 import 'dart:io';
 
 import 'package:duckysaving/dati/archivio_budget.dart';
-import 'package:duckysaving/dati/database.dart' show TipoConto;
+import 'package:duckysaving/dati/database.dart';
 import 'package:duckysaving/main.dart';
 import 'package:duckysaving/ui/schermo_protetto.dart';
 import 'package:flutter_test/flutter_test.dart';

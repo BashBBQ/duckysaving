@@ -2,7 +2,7 @@
 
 [Versione italiana](../BANCHE.md)
 
-Research and proposal of 30 November 2026; the code supports ING, Webank, N26 and HYPE on desktop (`DECISIONS.md` entries 41-43). Android is not supported; automatic download at startup is not done yet. Sources: official documentation at enablebanking.com/docs (API reference, Control Panel, quick start, linked accounts, Italy market page).
+Research and proposal of 30 November 2026; the code supports ING, Webank, N26 and HYPE on desktop (`DECISIONS.md` entries 41-43) and, since 18 December 2026, on Android on trial; automatic download at startup is not done yet. Sources: official documentation at enablebanking.com/docs (API reference, Control Panel, quick start, linked accounts, Italy market page).
 
 ## What the documentation says
 
@@ -43,7 +43,7 @@ Check of 30 November on the public list `https://enablebanking.com/api/aspsps?co
 2. **Return from the bank.** Registered `redirect_url`: `https://bashbbq.github.io/duckysaving/callback`. It is a static page (GitHub Pages) that reads `code`, `state` and any `error` from the address and shows them with a "Copy" button, without sending or saving them. Flow: the app calls `POST /auth` with a random `state` and opens the `url` in the browser; after logging in to the bank the page shows the code; the user copies and pastes it in the app, which checks the shown `state` and calls `POST /sessions`. Works the same on Windows, Linux and Android, without a local server. The code is valid for a few minutes and only once.
 3. **Isolated module.** `lib/banche/`: `enable_banking.dart` (JWT with the `cryptography`/`pointycastle` package, HTTP calls) and pure logic in `lib/core/` (amount conversion, duplicates, rules), testable without network. Amounts: the string `"12.34"` is converted to cents by moving the decimal point over the digits, never with `double` (as for spreadsheet import, entry 23).
 4. **Linking accounts.** New table `collegamenti_banca` (schema version 10): existing `conto_id`, bank, bank-side account `uid`, consent expiry, date of last download. Created by choosing, for each bank account, which app account it matches. Amounts end up in the existing accounts.
-5. **Duplicates.** Each downloaded movement is saved with `id_esterno` (`entry_reference` or `transaction_id`, otherwise a hash of date, amount, description and position). If the id is already there, it is skipped. For transactions already present (hand-entered or from CSV) the import rule is reused: same date and amount on the account = already present; same amount and date within 3 days = matched and marked with the id, without duplicating. Only BOOK movements are imported.
+5. **Duplicates.** Each downloaded movement is saved with `id_esterno` (`entry_reference`, otherwise a hash of date, amount, description and position; `transaction_id` is only used to recognise movements saved up to 0.1.30). If the id is already there, it is skipped. For transactions already present (hand-entered or from CSV) the import rule is reused: same date and amount on the account = already present; same amount and date within 3 days = matched and marked with the id, without duplicating. Only BOOK movements are imported.
 6. **Automatic payee and category.** Table `regole_beneficiario` (contained text or name → category). Without a rule, the last category given to the same payee is used (as in the form, entry 35). Without rule or history: no category (stays in "To be assigned" / "No category") and appears in a "To categorise" list to create the rule with one tap. The payee is `creditor.name` for expenses and `debtor.name` for income, otherwise the first description line.
 7. **When.** An "Update from the bank" button and a download when the budget opens if there is network; without network the app works as always. First time: last 90 days. Afterwards: from the date of the last download minus a few days of overlap. A warning 7 days before consent expiry and a "Renew" button.
 8. **Consent expiry.** After the bank's maximum the user must log in to the bank again; the app shows "Consent expired" on the account, without losing data.
@@ -51,7 +51,7 @@ Check of 30 November on the public list `https://enablebanking.com/api/aspsps?co
 
 ## For people other than the owner
 
-The bank connection is optional and desktop only (not on Android). The owner's Enable Banking app is «restricted», personal use only: each user registers on Enable Banking, creates their own PRODUCTION application with redirect `https://bashbbq.github.io/duckysaving/callback`, activates it with «Activate by linking accounts», then in «Banks» saves the Application ID and imports their own `.pem` key. HYPE and Webank are in beta, tested but not guaranteed. Steps are in the guide ("Banks" section).
+The bank connection is optional, on desktop and Android (on trial). The owner's Enable Banking app is «restricted», personal use only: each user registers on Enable Banking, creates their own PRODUCTION application with redirect `https://bashbbq.github.io/duckysaving/callback`, activates it with «Activate by linking accounts», then in «Banks» saves the Application ID and imports their own `.pem` key. HYPE and Webank are in beta, tested but not guaranteed. Steps are in the guide ("Banks" section).
 
 ## What was done by hand (registration)
 

@@ -136,9 +136,6 @@ class RegistroAnnulla {
     return risultato;
   }
 
-  /// Vero se c'è qualcosa da annullare.
-  Future<bool> puoAnnullare() async => await ultimo() > 0;
-
   /// Disfa l'ultima operazione. Falso se non c'è nulla da annullare o se
   /// l'operazione era troppo grande (in quel caso il registro si svuota).
   Future<bool> annulla() async {

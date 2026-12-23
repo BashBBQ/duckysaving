@@ -19,6 +19,11 @@ class DropboxFinto {
   int token = 0;
   bool scaduto = false;
 
+  /// Accetta `Range` (206) come dice la documentazione; se falso lo ignora e
+  /// manda il file intero (200).
+  bool accettaRange = true;
+  int byteScaricati = 0;
+
   String _rev() => 'rev${++_n}';
 
   Future<RispostaHttp> invia(
@@ -69,8 +74,20 @@ class DropboxFinto {
       case '/2/files/download':
         final f = file[path];
         if (f == null) return nonTrovato();
-        return RispostaHttp(200, utf8.encode(f.testo), {
+        final byte = utf8.encode(f.testo);
+        final inizio = int.tryParse(
+          RegExp(r'^bytes=(\d+)-$')
+                  .firstMatch(testata['range'] ?? '')
+                  ?.group(1) ??
+              '',
+        );
+        final parziale = accettaRange && inizio != null && inizio < byte.length;
+        final corpoRisposta = parziale ? byte.sublist(inizio) : byte;
+        byteScaricati += corpoRisposta.length;
+        return RispostaHttp(parziale ? 206 : 200, corpoRisposta, {
           'dropbox-api-result': jsonEncode({'rev': f.rev}),
+          if (parziale)
+            'content-range': 'bytes $inizio-${byte.length - 1}/${byte.length}',
         });
       case '/2/files/get_metadata':
         final f = file[path];
@@ -279,6 +296,74 @@ void main() {
       expect(d.chiamate.where((p) => p == '/2/files/download'), isEmpty);
     },
   );
+
+  group('registro letto a pezzi', () {
+    late DropboxFinto d;
+    late CartellaDropbox scrive, legge;
+    // Accenti e simboli: il taglio può cadere in mezzo a una lettera.
+    final prima = [for (var i = 0; i < 400; i++) 'riga $i però €\n'].join();
+
+    setUp(() async {
+      d = DropboxFinto();
+      final c = ConnessioneDropbox(
+        chiaveApp: 'k',
+        tokenRinnovo: 'r1',
+        invia: d.invia,
+      );
+      scrive = CartellaDropbox(() async => c, '/D');
+      legge = CartellaDropbox(() async => c, '/D');
+      await scrive.scrivi('b', 'x.jsonl', prima);
+      await legge.elenca('b');
+      expect(await legge.leggi('b', 'x.jsonl'), prima);
+      d.byteScaricati = 0;
+    });
+
+    Future<String?> rileggi() async {
+      await legge.elenca('b');
+      return legge.leggi('b', 'x.jsonl');
+    }
+
+    test('si scarica solo la coda nuova', () async {
+      await scrive.aggiungi('b', 'x.jsonl', 'nuova è\n');
+      expect(await rileggi(), '${prima}nuova è\n');
+      expect(d.byteScaricati, lessThan(1100));
+      // E di nuovo, a partire dal testo ricomposto.
+      await scrive.aggiungi('b', 'x.jsonl', 'altra\n');
+      expect(await rileggi(), '${prima}nuova è\naltra\n');
+      expect(d.byteScaricati, lessThan(2200));
+    });
+
+    test('se Dropbox ignora Range vale il file intero', () async {
+      d.accettaRange = false;
+      await scrive.aggiungi('b', 'x.jsonl', 'nuova\n');
+      expect(await rileggi(), '${prima}nuova\n');
+    });
+
+    test('un file riscritto si riscarica intero', () async {
+      final altro = prima.replaceAll('riga', 'voce');
+      await scrive.scrivi('b', 'x.jsonl', '$altro$altro');
+      expect(await rileggi(), '$altro$altro');
+    });
+
+    test('un file accorciato si riscarica intero', () async {
+      await scrive.scrivi('b', 'x.jsonl', 'corto\n');
+      expect(await rileggi(), 'corto\n');
+    });
+
+    test('Range non soddisfacibile (416): file intero', () async {
+      final c = ConnessioneDropbox(
+        chiaveApp: 'k',
+        tokenRinnovo: 'r1',
+        invia: (m, u, t, b) async => t.containsKey('range')
+            ? const RispostaHttp(416, [])
+            : d.invia(m, u, t, b),
+      );
+      legge = CartellaDropbox(() async => c, '/D');
+      await rileggi();
+      await scrive.aggiungi('b', 'x.jsonl', 'nuova\n');
+      expect(await rileggi(), '${prima}nuova\n');
+    });
+  });
 }
 
 class _Fisso implements Random {

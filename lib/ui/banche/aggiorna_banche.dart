@@ -92,9 +92,7 @@ Future<EnableBanking> clientBanca() async {
   final id = await segretiBanca.idApp();
   final pem = await segretiBanca.chiavePem();
   if (id == null || id.isEmpty || pem == null) {
-    throw const ErroreBanca(
-      'Prima inserisci l\'Application ID e importa la chiave .pem.',
-    );
+    throw ErroreBanca(lCorrente.errBancaMancanoCredenziali);
   }
   return EnableBanking(
     idApp: id,
