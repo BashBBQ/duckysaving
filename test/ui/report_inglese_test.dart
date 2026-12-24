@@ -47,6 +47,8 @@ void main() {
     expect(find.text('Net worth'), findsOneWidget);
     expect(find.text('Single month'), findsOneWidget);
     expect(find.text('Assigned'), findsOneWidget);
+    // Con «Assigned» si vede anche lo speso.
+    expect(find.text('spent in categories'), findsOneWidget);
     expect(find.text('The flow of expenses'), findsWidgets);
     expect(find.text('Item by item'), findsOneWidget);
     expect(find.text('Dove vanno i soldi'), findsNothing);

@@ -103,6 +103,7 @@ class _GraficoMesi extends StatelessWidget {
     required this.onScelto,
     required this.pittore,
     required this.descrizione,
+    this.dallInizio = false,
   });
 
   final List<Mese> mesi;
@@ -110,6 +111,9 @@ class _GraficoMesi extends StatelessWidget {
   final ValueChanged<int> onScelto;
   final CustomPainter Function(Rect Function(Size) area) pittore;
   final String descrizione;
+
+  /// Se non ci sta tutto, si parte dal primo mese e non dall'ultimo.
+  final bool dallInizio;
 
   Rect _area(Size s) => Rect.fromLTRB(
     _margineSinistro,
@@ -150,7 +154,7 @@ class _GraficoMesi extends StatelessWidget {
         if (larghezza <= vincoli.maxWidth) return grafico;
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          reverse: true,
+          reverse: !dallInizio,
           child: grafico,
         );
       },

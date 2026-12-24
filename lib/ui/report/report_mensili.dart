@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /// Le schede del Report oltre a "Dove vanno i soldi": spesa per beneficiario,
-/// andamento della spesa mese per mese, entrate e uscite in tabella e
-/// patrimonio a fine mese.
+/// andamento della spesa mese per mese, entrate e uscite in tabella,
+/// patrimonio a fine mese e previsione del saldo.
 library;
 
 import 'dart:math' as math;
@@ -13,7 +13,9 @@ import '../../core/filtro_report.dart';
 import '../../core/andamento.dart';
 import '../../core/importo.dart';
 import '../../core/mese.dart';
+import '../../core/previsione.dart';
 import '../../dati/database.dart';
+import '../../l10n/app_localizations.dart';
 import '../../l10n/contesto.dart';
 import '../budget/spese_categoria.dart' show RigaSpesa, rigaAggiornata;
 import '../dialoghi.dart' show apriNuovaTransazione;
@@ -28,6 +30,7 @@ part 'report_andamento.dart';
 part 'report_beneficiari.dart';
 part 'report_entrate_uscite.dart';
 part 'report_patrimonio.dart';
+part 'report_previsione.dart';
 
 /// Colore di un gruppo nelle viste mese per mese: lo stesso delle altre
 /// schede, perché dipende dalla posizione nel Budget.

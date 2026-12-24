@@ -24,6 +24,7 @@ import '../stato_app.dart';
 import '../tema.dart';
 import 'autoscorrimento.dart';
 import '../transazioni/avviso_divisioni.dart';
+import 'avviso_previsione.dart';
 import 'avviso_ricorrenti.dart';
 import 'conto_da_assegnare.dart';
 import 'spese_categoria.dart';

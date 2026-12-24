@@ -152,6 +152,7 @@ class _BudgetDesktopState extends State<_BudgetDesktop> {
                     ),
                   ),
                   const AvvisoConsensi(),
+                  const AvvisoPrevisione(),
                   const AvvisoRicorrenti(),
                   const AvvisoDivisioni(),
                   PromemoriaFineMese(riepilogo: r),

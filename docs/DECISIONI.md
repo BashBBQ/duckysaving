@@ -531,7 +531,12 @@ Ogni voce riporta la scelta, il motivo e le alternative scartate.
 
 ## 53. Ricorrenti e movimenti già scaricati (3 dicembre 2026)
 
-Quando una ricorrente crea una transazione (automatica o confermata), cerca sul conto una transazione già scaricata dalla banca, non legata a ricorrenti né a trasferimenti, con lo stesso importo in centesimi e data entro 5 giorni (stessa regola di `confrontaMovimenti`, `scaricataPerRicorrenza`). Se la trova la lega alla ricorrente (`ricorrenzaId`; categoria della ricorrente solo se manca) e non crea la riga. Vale per entrate e uscite, non per i trasferimenti né per importi a zero. Dati già esistenti non toccati. Restano fuori i movimenti in "Da abbinare".
+Quando una ricorrente crea una transazione (automatica o confermata), cerca sul conto una transazione già scaricata dalla banca, non legata a ricorrenti né a trasferimenti, con lo stesso importo in centesimi e data entro 5 giorni (stessa regola di `confrontaMovimenti`, `scaricataPerRicorrenza`). Se la trova la lega alla ricorrente (`ricorrenzaId`; categoria della ricorrente solo se manca) e non crea la riga. Non vale per importi a zero. Restano fuori i movimenti in "Da abbinare".
+
+**Trasferimenti e movimenti in anticipo (24 dicembre 2026):**
+
+- Un trasferimento ricorrente si lega al bonifico già arrivato se le due metà sono unite in un trasferimento sugli stessi due conti, con lo stesso importo. Con una sola metà scaricata no: potrebbe essere una spesa qualunque dello stesso importo. Se così nasce un doppione, lo trova «Cerca doppioni».
+- Il collegamento non aspetta la scadenza: dopo lo scarico e all'apertura dell'app `legaRicorrentiArrivate` guarda le volte da confermare e quelle dei prossimi 5 giorni. Se il movimento c'è già, la volta è fatta: esce dall'elenco o la serie passa alla successiva, e in «Movimenti scaricati» l'esito diventa «Abbinato a ricorrente». Prima, fino alla scadenza, la previsione (voce 81) contava due volte la stessa uscita.
 
 ## 54. Uscite senza categoria evidenziate (3 dicembre 2026)
 
@@ -768,3 +773,30 @@ Punti lasciati fuori dalle verifiche del 2 dicembre (P4, P6, P7) e del 4 dicembr
 - **P6, fotografia mensile del Budget: non fatta, risultato ottenuto in un altro modo.** Una fotografia salvata può restare sbagliata dopo una modifica a un mese passato. `budgetDeiMesi` fa invece sommare a SQL, per mese, le spese con una categoria e legge una per una solo le righe con altre regole (senza categoria, trasferimenti, divise). Tre mesi di budget: da 105 a 16 ms (obiettivo 60). Un test su dati casuali confronta con il calcolo di prima.
 - **P4, paginazione del registro: no.** Con la lista pigra (P1) lo schermo costruisce solo le righe visibili; leggere tutti i 19.200 movimenti costa 93 ms. Ricerca e totali hanno comunque bisogno di tutte le righe.
 - **P7 e I2 (lo stesso punto: potare il registro delle modifiche): no.** Da 1.000 a 100.000 modifiche una scrittura resta sotto 1 ms e il Budget non cambia; un giro a vuoto passa da 3 a 6 ms. Con i segmenti (voce 78) non cresce più nemmeno il traffico. Restano lo spazio su disco (circa 60 MB a 100.000 modifiche) e il primo collegamento di un dispositivo senza riassunto (13 s): poco, contro il rischio di perdere modifiche.
+
+## 81. Previsione del saldo (24 dicembre 2026)
+
+- **Cosa conta:** saldo di oggi dei conti aperti nel budget, più transazioni già nel registro con data futura, scadenze da confermare e volte future delle ricorrenti non in pausa. Niente stima delle spese non programmate: sarebbe un numero inventato, e la schermata lo dice. Conti fuori budget e chiusi esclusi.
+- **Importo variabile:** media delle ultime tre volte con un importo (`volteDaMediare`); senza precedenti non conta e la schermata elenca quali. Contarlo zero farebbe scattare l'avviso a chi ha lo stipendio variabile.
+- **Per giorno, non per mese:** il saldo si guarda a fine giornata, così si vede un conto che scende sotto zero a metà mese e poi risale. Entrate e uscite dello stesso giorno si sommano. Una scadenza in ritardo vale come se fosse di oggi.
+- **Avviso:** sotto zero vuol dire meno di 0,00. Le carte di credito sono nel totale ma non avvisano. Nel Budget l'avviso guarda fino alla fine del mese prossimo e tace per i conti già sotto zero oggi (si vedono da sé); la chiusura vale fino al prossimo avvio.
+- **Dove:** sesta scheda del Report, senza mese, periodo, filtri né esportazione, perché parte sempre da oggi. Sul telefono l'avviso apre la stessa vista in una schermata a sé.
+- **Voci contate:** toccando un conto si vedono i movimenti sommati, con origine (nel registro, da confermare, ricorrente) e saldo dopo ognuno; il giorno del minimo è evidenziato. Senza, una cifra inattesa non si poteva controllare.
+- **Codice:** calcolo in `lib/core/previsione.dart`, lettura in `previsioneSaldo` (`database_ricorrenti.dart`). Nessuna modifica allo schema.
+
+## 82. Sblocco con l'impronta (24 dicembre 2026)
+
+- **Facoltativo, per budget e per telefono,** solo Android 9 (API 28) e successivi. Si attiva scrivendo la password anche a budget aperto, così chi trova il telefono sbloccato non può aggiungere la propria impronta.
+- **Come funziona:** la chiave dei dati (voce 38) si cifra con AES-256-GCM usando una chiave del Keystore che richiede l'impronta a ogni uso; `BiometricPrompt` sblocca proprio quel `Cipher` (`CryptoObject`), quindi non basta aggirare un «sì» dell'interfaccia. Prima dell'impronta sul `Cipher` si chiama solo `init`: anche `updateAAD` usa la chiave e il Keystore la rifiuta. Accettata solo la biometria forte, non il PIN del telefono. Il risultato sta nelle `SharedPreferences` «impronta», già escluse dal backup.
+- **Si disattiva** se cambiano le impronte del telefono, se si toglie la password o si elimina il budget. Alla lettura la chiave si controlla con la firma della protezione: se è di un'altra protezione si butta e si chiede la password. Cambiare la password non la disattiva, perché la chiave dei dati resta la stessa.
+- **Password sempre possibile;** resta necessaria per togliere o cambiare la password e per eliminare un budget protetto dalla cartella condivisa.
+- **Scartato `local_auth`:** dà solo un sì o un no, chiede `FlutterFragmentActivity` e aggiunge una dipendenza. Il codice è in `SbloccoImpronta.kt` e `lib/ui/impronta.dart`.
+
+## 83. Notifiche (24 dicembre 2026)
+
+- **Cosa:** ricorrenti da confermare (una notifica al giorno, con i nomi) e consenso di una banca, 7 giorni prima della scadenza e il giorno stesso. Alle 9. Con l'importo dalla banca la notifica arriva 5 giorni dopo la scadenza, cioè solo se la banca non ha portato il movimento.
+- **Solo Android, spente di partenza,** per telefono: interruttore in Altro. Sui computer l'app chiusa non può mostrare niente e, aperta, ha già gli avvisi nel Budget.
+- **Niente lavoro in background:** un budget con password non si può leggere ad app chiusa. L'app consegna al telefono i promemoria dei prossimi 60 giorni quando apre un budget, quando torna in primo piano e quando ne esce. Una volta confermata altrove (un altro dispositivo) la notifica può arrivare lo stesso, finché il telefono non riapre l'app.
+- **Budget con password:** i testi non dicono nomi di ricorrenti né di banche, perché si leggono senza aprire il budget. Mai importi, in nessun caso. Il piano sta nelle `SharedPreferences` «notifiche», escluse dal backup.
+- **Sveglia non esatta** (`setAndAllowWhileIdle`): può tardare di qualche minuto ma non chiede il permesso delle sveglie esatte. Si rimette dopo riavvio, aggiornamento dell'app e cambio di ora o fuso.
+- **Scartato `flutter_local_notifications`:** bastano poche righe native, senza dipendenze in più. Codice in `Notifiche.kt`, `lib/ui/notifiche.dart` e `lib/core/promemoria.dart`.

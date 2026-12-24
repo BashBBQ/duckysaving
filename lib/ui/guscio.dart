@@ -23,6 +23,7 @@ import 'esporta/dialogo_esporta_tutto.dart';
 import 'i_miei_budget.dart';
 import 'importa/schermata_importa.dart';
 import 'navigazione.dart';
+import 'notifiche.dart';
 import 'report/schermata_report.dart';
 import 'ricorrenti/schermata_ricorrenti.dart';
 import 'sincronizzazione/luce_sinc.dart';
@@ -886,6 +887,7 @@ class _AltroTelefono extends StatelessWidget {
             subtitle: const Text('GPL-3.0-or-later'),
             onTap: () => mostraLicenze(context),
           ),
+          const InterruttoreNotifiche(),
           const InterruttoreAggiornamenti(),
         ],
       ),

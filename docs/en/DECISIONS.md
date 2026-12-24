@@ -530,7 +530,12 @@ Each entry gives the choice, the reason and the alternatives rejected.
 
 ## 53. Recurrences and already downloaded movements (3 December 2026)
 
-When a recurrence creates a transaction (automatic or confirmed), it looks on the account for a transaction already downloaded from the bank, not linked to recurrences or transfers, with the same amount in cents and date within 5 days (same rule as `confrontaMovimenti`, `scaricataPerRicorrenza`). If found it links it to the recurrence (`ricorrenzaId`; recurrence category only if missing) and creates no row. Applies to income and expenses, not transfers or zero amounts. Existing data untouched. Movements in "To match" are left out.
+When a recurrence creates a transaction (automatic or confirmed), it looks on the account for a transaction already downloaded from the bank, not linked to recurrences or transfers, with the same amount in cents and date within 5 days (same rule as `confrontaMovimenti`, `scaricataPerRicorrenza`). If found it links it to the recurrence (`ricorrenzaId`; recurrence category only if missing) and creates no row. Does not apply to zero amounts. Movements in "To match" are left out.
+
+**Transfers and early movements (24 December 2026):**
+
+- A recurring transfer links to the bank transfer already arrived if its two halves are joined in a transfer on the same two accounts, with the same amount. Not with only one half downloaded: it could be any expense of the same amount. If a duplicate comes from that, "Find duplicates" finds it.
+- Linking does not wait for the due date: after the download and when the app opens, `legaRicorrentiArrivate` looks at the occurrences to confirm and those of the next 5 days. If the movement is already there, the occurrence is done: it leaves the list or the series moves to the next one, and in "Downloaded transactions" the outcome becomes "Matched to recurring". Before, until the due date, the forecast (entry 81) counted the same expense twice.
 
 ## 54. Uncategorised expenses highlighted (3 December 2026)
 
@@ -766,3 +771,30 @@ Points left out of the reviews of 2 December (P4, P6, P7) and 4 December (I2). M
 - **P6, monthly snapshot of the Budget: not done, same result reached another way.** A saved snapshot can stay wrong after a change to a past month. Instead `budgetDeiMesi` lets SQL add up, per month, the expenses that have a category and reads one by one only the rows with other rules (no category, transfers, splits). Three months of budget: from 105 to 16 ms (target 60). A test on random data compares it with the previous calculation.
 - **P4, pagination of the register: no.** With the lazy list (P1) the screen builds only the visible rows; reading all 19,200 movements takes 93 ms. Search and totals need all the rows anyway.
 - **P7 and I2 (the same point: pruning the change log): no.** From 1,000 to 100,000 changes a write stays under 1 ms and the Budget does not change; an idle round goes from 3 to 6 ms. With the segments (entry 78) traffic no longer grows either. What remains is disk space (about 60 MB at 100,000 changes) and the first link of a device without a summary (13 s): little, against the risk of losing changes.
+
+## 81. Balance forecast (24 December 2026)
+
+- **What counts:** today's balance of the open accounts in the budget, plus transactions already in the register with a future date, items to confirm and future occurrences of recurring transactions that are not paused. No estimate of unscheduled expenses: it would be an invented number, and the screen says so. Off-budget and closed accounts are excluded.
+- **Variable amount:** average of the last three times with an amount (`volteDaMediare`); with no previous times it does not count and the screen lists which. Counting it as zero would trigger the notice for anyone with a variable salary.
+- **By day, not by month:** the balance is taken at the end of each day, so an account that drops below zero mid-month and then recovers is seen. Income and expenses of the same day are added together. An overdue item counts as if it were today.
+- **Notice:** below zero means less than 0.00. Credit cards are in the total but do not trigger it. In the Budget the notice looks up to the end of next month and is silent for accounts already below zero today; closing it lasts until the next launch.
+- **Where:** sixth tab of the Report, without month, period, filters or export, because it always starts from today. On the phone the notice opens the same view in its own screen.
+- **Transactions counted:** tapping an account shows the transactions added up, with their origin (in the register, to confirm, recurring) and the balance after each; the day of the lowest point is highlighted. Without it an unexpected figure could not be checked.
+- **Code:** calculation in `lib/core/previsione.dart`, reading in `previsioneSaldo` (`database_ricorrenti.dart`). No schema change.
+
+## 82. Fingerprint unlock (24 December 2026)
+
+- **Optional, per budget and per phone,** only Android 9 (API 28) and later. It is turned on by typing the password even with the budget open, so whoever finds the phone unlocked cannot add their own fingerprint.
+- **How it works:** the data key (entry 38) is encrypted with AES-256-GCM using a Keystore key that requires the fingerprint at every use; `BiometricPrompt` unlocks that very `Cipher` (`CryptoObject`), so bypassing a "yes" in the interface is not enough. Before the fingerprint only `init` is called on the `Cipher`: `updateAAD` uses the key too and the Keystore refuses it. Only strong biometrics are accepted, not the phone's PIN. The result is in the "impronta" `SharedPreferences`, already excluded from backup.
+- **It turns off** if the phone's fingerprints change, if the password is removed or the budget is deleted. On reading, the key is checked with the signature of the protection: if it belongs to another protection it is discarded and the password is asked. Changing the password does not turn it off, because the data key stays the same.
+- **The password is always possible;** it is still needed to remove or change the password and to delete a protected budget from the shared folder.
+- **`local_auth` rejected:** it only gives a yes or no, requires `FlutterFragmentActivity` and adds a dependency. The code is in `SbloccoImpronta.kt` and `lib/ui/impronta.dart`.
+
+## 83. Notifications (24 December 2026)
+
+- **What:** recurring transactions to confirm (one notification a day, with the names) and a bank consent, 7 days before it expires and on the day. At 9 in the morning. With the amount from the bank the notification comes 5 days after the due date, that is, only if the bank did not bring the transaction.
+- **Android only, off by default,** per phone: switch in More. On computers the app cannot show anything when closed and, when open, it already has the notices in the Budget.
+- **No background work:** a budget with a password cannot be read with the app closed. The app hands the phone the reminders of the next 60 days when it opens a budget, when it returns to the foreground and when it leaves it. If an item is confirmed elsewhere (another device), the notification can still arrive until the phone reopens the app.
+- **Budgets with a password:** the texts give no names of recurring transactions or banks, because they can be read without opening the budget. Never amounts, in any case. The plan is in the `SharedPreferences` "notifiche", excluded from the backup.
+- **Inexact alarm** (`setAndAllowWhileIdle`): it can be a few minutes late but does not ask for the exact alarm permission. It is set again after a restart, an app update and a change of time or time zone.
+- **`flutter_local_notifications` rejected:** a few native lines are enough, with no extra dependency. Code in `Notifiche.kt`, `lib/ui/notifiche.dart` and `lib/core/promemoria.dart`.

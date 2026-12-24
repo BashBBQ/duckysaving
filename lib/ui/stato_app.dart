@@ -157,6 +157,33 @@ class StatoApp extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool _avvisoPrevisioneNascosto = false;
+
+  /// Avviso dei conti che vanno sotto zero chiuso nel Budget: vale fino alla
+  /// chiusura dell'app, non si salva.
+  bool get avvisoPrevisioneNascosto => _avvisoPrevisioneNascosto;
+
+  void nascondiAvvisoPrevisione() {
+    _avvisoPrevisioneNascosto = true;
+    notifyListeners();
+  }
+
+  bool _previsioneRichiesta = false;
+
+  /// Apre il Report sulla scheda Previsione (su desktop).
+  void apriPrevisione() {
+    _previsioneRichiesta = true;
+    sezione = Sezione.report;
+  }
+
+  /// Vero, una volta sola, dopo [apriPrevisione]: lo legge il Report quando
+  /// si apre.
+  bool prendiPrevisioneRichiesta() {
+    final richiesta = _previsioneRichiesta;
+    _previsioneRichiesta = false;
+    return richiesta;
+  }
+
   /// Mese per cui è stato chiuso il promemoria di fine mese; si salva con il
   /// budget, se c'è un archivio.
   int? _promemoriaChiuso;

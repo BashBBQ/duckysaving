@@ -385,6 +385,7 @@ class _BudgetTelefonoState extends State<_BudgetTelefono>
         ),
         SpesePreviste(mese: r.mese, telefono: true),
         const AvvisoConsensi(telefono: true),
+        const AvvisoPrevisione(telefono: true),
         const AvvisoRicorrenti(telefono: true),
         const AvvisoDivisioni(),
         PromemoriaFineMese(riepilogo: r, telefono: true),

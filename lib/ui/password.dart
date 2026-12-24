@@ -14,6 +14,7 @@ import '../l10n/app_localizations.dart';
 import '../l10n/contesto.dart';
 import '../l10n/lingua_scelta.dart';
 import 'aspetto.dart';
+import 'impronta.dart';
 import 'tema.dart';
 
 /// Margini della finestra: su un telefono stretto lascia più spazio ai campi,
@@ -90,12 +91,14 @@ class _CampoPasswordState extends State<CampoPassword> {
 }
 
 /// Chiede la password del budget [nome] e la prova con [sblocca].
-/// Restituisce la chiave dei dati, o `null` se si annulla.
+/// Restituisce la chiave dei dati, o `null` se si annulla. Con [impronta]
+/// il budget si può aprire anche con l'impronta, se è attiva.
 Future<Uint8List?> chiediPasswordBudget(
   BuildContext context, {
   required String nome,
   required Future<Uint8List> Function(String password) sblocca,
   bool bloccante = false,
+  (ArchivioBudget, VoceBudget)? impronta,
 }) => showDialog<Uint8List>(
   context: context,
   barrierDismissible: !bloccante,
@@ -103,7 +106,12 @@ Future<Uint8List?> chiediPasswordBudget(
   barrierColor: bloccante ? Theme.of(context).colorScheme.surface : null,
   builder: (_) => PopScope(
     canPop: !bloccante,
-    child: _DialogoSblocco(nome: nome, sblocca: sblocca, bloccante: bloccante),
+    child: _DialogoSblocco(
+      nome: nome,
+      sblocca: sblocca,
+      bloccante: bloccante,
+      impronta: impronta,
+    ),
   ),
 );
 
@@ -112,10 +120,12 @@ class _DialogoSblocco extends StatefulWidget {
     required this.nome,
     required this.sblocca,
     required this.bloccante,
+    this.impronta,
   });
 
   final String nome;
   final bool bloccante;
+  final (ArchivioBudget, VoceBudget)? impronta;
   final Future<Uint8List> Function(String password) sblocca;
 
   @override
@@ -180,6 +190,14 @@ class _DialogoSbloccoState extends State<_DialogoSblocco> {
             abilitato: !_inCorso,
             onSubmitted: (_) => _conferma(),
           ),
+          if (widget.impronta case (final archivio, final voce))
+            PulsanteImpronta(
+              archivio: archivio,
+              voce: voce,
+              abilitato: !_inCorso,
+              onChiave: (chiave) => Navigator.pop(context, chiave),
+              onErrore: (testo) => setState(() => _errore = testo(context.l)),
+            ),
           const SizedBox(height: 8),
           TextButton(
             onPressed: () => mostraPasswordDimenticata(context),
@@ -462,13 +480,20 @@ class _SbloccoAvvioState extends State<SbloccoAvvio> {
   }
 
   Future<void> _sblocca() async {
-    if (_inCorso || _campo.text.isEmpty) return;
+    if (_campo.text.isEmpty) return;
+    await _apriCon(() => widget.archivio.sblocca(_budget, _campo.text));
+  }
+
+  /// Apre il budget con la chiave data da [leggiChiave] (password o
+  /// impronta).
+  Future<void> _apriCon(Future<Uint8List> Function() leggiChiave) async {
+    if (_inCorso) return;
     setState(() {
       _inCorso = true;
       _errore = null;
     });
     try {
-      final chiave = await widget.archivio.sblocca(_budget, _campo.text);
+      final chiave = await leggiChiave();
       final db = await widget.archivio.apriConChiave(_budget, chiave);
       await widget.archivio.segnaAperto(_budget);
       widget.apri(_budget, db, chiave);
@@ -610,6 +635,16 @@ class _SbloccoAvvioState extends State<SbloccoAvvio> {
                                       ),
                                     )
                                   : Text(context.l.apri),
+                            ),
+                            PulsanteImpronta(
+                              key: ValueKey(_budget.id),
+                              archivio: widget.archivio,
+                              voce: _budget,
+                              abilitato: !_inCorso,
+                              onChiave: (chiave) =>
+                                  _apriCon(() async => chiave),
+                              onErrore: (testo) =>
+                                  setState(() => _errore = testo),
                             ),
                             TextButton(
                               onPressed: () =>

@@ -6,6 +6,8 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    private var notifiche: CanaleNotifiche? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         // FLAG_SECURE solo mentre è aperto un budget con password: niente
@@ -25,5 +27,23 @@ class MainActivity : FlutterActivity() {
                 result.notImplemented()
             }
         }
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "io.github.bashbbq.duckysaving/impronta"
+        ).setMethodCallHandler(SbloccoImpronta(this))
+        notifiche = CanaleNotifiche(this)
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "io.github.bashbbq.duckysaving/notifiche"
+        ).setMethodCallHandler(notifiche)
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<String>,
+        grantResults: IntArray
+    ) {
+        if (notifiche?.permessoDeciso(requestCode) == true) return
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
     }
 }

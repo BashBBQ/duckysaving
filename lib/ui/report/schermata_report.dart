@@ -2,8 +2,8 @@
 /// Schermata Report: dove vanno le entrate del periodo. In alto entrate,
 /// assegnato (o speso) e resto; poi la barra delle entrate divisa per gruppi,
 /// il flusso entrate → gruppi → categorie e le schede "voce per voce".
-/// Le altre schede (beneficiari, andamento, entrate e uscite, patrimonio)
-/// sono in `report_mensili.dart`.
+/// Le altre schede (beneficiari, andamento, entrate e uscite, patrimonio,
+/// previsione) sono in `report_mensili.dart`.
 library;
 
 import 'dart:typed_data';
@@ -39,7 +39,8 @@ enum SchedaReport {
   beneficiari,
   andamento,
   entrateUscite,
-  patrimonio;
+  patrimonio,
+  previsione;
 
   String etichetta(AppLocalizations l) => switch (this) {
     doveVanno => l.rpSchedaDoveVanno,
@@ -47,6 +48,7 @@ enum SchedaReport {
     andamento => l.rpSchedaAndamento,
     entrateUscite => l.rpSchedaEntrateUscite,
     patrimonio => l.rpSchedaPatrimonio,
+    previsione => l.rpSchedaPrevisione,
   };
 
   /// Le schede che mostrano un mese accanto all'altro, con un periodo
@@ -75,6 +77,15 @@ class _SchermataReportState extends State<SchermataReport> {
   /// Periodo delle schede mese per mese.
   PeriodoReport _periodoMesi = PeriodoReport.dodiciMesi;
   MisuraReport _misura = MisuraReport.assegnato;
+
+  @override
+  void initState() {
+    super.initState();
+    if (StatoApp.leggi(context).prendiPrevisioneRichiesta()) {
+      _scheda = SchedaReport.previsione;
+    }
+  }
+
   bool _esportazione = false;
 
   /// Primo mese di "Mesi a scelta"; l'ultimo è il mese mostrato.
@@ -157,6 +168,7 @@ class _SchermataReportState extends State<SchermataReport> {
     final fine = stato.mese;
     final filtro = stato.filtroReport;
     final mensile = _scheda.mensile;
+    final previsione = _scheda == SchedaReport.previsione;
     final periodo = mensile ? _periodoMesi : _periodo;
     final inizio = _inizio(periodo, fine);
     final selettore = Wrap(
@@ -220,7 +232,10 @@ class _SchermataReportState extends State<SchermataReport> {
               ? const EdgeInsets.fromLTRB(16, 8, 16, 24)
               : const EdgeInsets.fromLTRB(32, 24, 32, 32),
           children: [
-            if (telefono) ...[
+            // La previsione parte da oggi: mese, periodo e filtri non servono.
+            if (previsione)
+              const SizedBox.shrink()
+            else if (telefono) ...[
               Center(
                 child: SelettoreMese(
                   mese: fine,
@@ -248,10 +263,12 @@ class _SchermataReportState extends State<SchermataReport> {
                   ),
                 ],
               ),
-            const SizedBox(height: 12),
-            const BarraFiltri(),
-            const NotaFiltri(),
-            SizedBox(height: telefono ? 12 : 20),
+            if (!previsione) ...[
+              const SizedBox(height: 12),
+              const BarraFiltri(),
+              const NotaFiltri(),
+              SizedBox(height: telefono ? 12 : 20),
+            ],
             _Schede(
               scelta: _scheda,
               onChanged: (s) => setState(() => _scheda = s),
@@ -272,6 +289,7 @@ class _SchermataReportState extends State<SchermataReport> {
                 fine: fine,
                 telefono: telefono,
               ),
+              SchedaReport.previsione => ReportPrevisione(telefono: telefono),
               _ => Osserva<DatiAndamento>(
                 chiave: (inizio, fine, filtro),
                 carica: (db) => db.andamentoMesi(inizio, fine, filtro: filtro),
@@ -297,7 +315,10 @@ class _SchermataReportState extends State<SchermataReport> {
               context.l.sezioneReport,
               style: stile(dimensione: 20, peso: 700, titolo: true),
             ),
-            actions: [const PulsanteAggiornaBanche(), _pulsanteEsporta],
+            actions: [
+              const PulsanteAggiornaBanche(),
+              if (!previsione) _pulsanteEsporta,
+            ],
           ),
           body: contenuto,
         );
@@ -483,6 +504,13 @@ class _ContenutoReport extends StatelessWidget {
         etichetta: assegnato ? l.rpAssegnatoCategorie : l.rpSpesoCategorie,
         dimensione: dimensione,
       ),
+      // Con «Assegnato» si vede anche lo speso; con «Speso» c'è già sopra.
+      if (assegnato)
+        _Numero(
+          importo: euro(dati.distribuzione(MisuraReport.speso).totale),
+          etichetta: l.rpSpesoCategorie,
+          dimensione: dimensione,
+        ),
       if (!soloUscite)
         _Numero(
           importo: assegnato ? euro(d.resto) : _conSegno(d.resto),

@@ -22,6 +22,8 @@ import 'ui/aspetto.dart';
 import 'ui/banner_aggiornamento.dart';
 import 'ui/benvenuto.dart';
 import 'ui/guscio.dart';
+import 'ui/impronta.dart';
+import 'ui/notifiche.dart';
 import 'ui/password.dart';
 import 'ui/schermo_protetto.dart';
 import 'ui/stato_app.dart';
@@ -204,6 +206,7 @@ class _DuckySavingAppState extends State<DuckySavingApp>
         nome: voce.nome,
         sblocca: (password) => archivio.sblocca(voce, password),
         bloccante: true,
+        impronta: (archivio, voce),
       );
     } finally {
       _bloccato = false;
@@ -229,6 +232,7 @@ class _DuckySavingAppState extends State<DuckySavingApp>
     await _backup(stato);
     await stato.avviaSinc();
     await stato.db.generaRicorrentiFuoriAnnulla();
+    await aggiornaPromemoria(stato);
   });
 
   /// Il backup del giorno del budget aperto, se non c'è ancora. Un errore
@@ -307,6 +311,8 @@ class _DuckySavingAppState extends State<DuckySavingApp>
       if (stato.budget?.id == voce.id) return;
       await _chiusura;
       await archivio.elimina(voce);
+      await sbloccoImpronta.togli(voce.id);
+      await notifiche.togli(voce.id);
     } catch (e) {
       _messaggi.currentState?.showSnackBar(
         SnackBar(
@@ -338,6 +344,7 @@ class _DuckySavingAppState extends State<DuckySavingApp>
         contesto,
         nome: voce.nome,
         sblocca: (password) => archivio.sblocca(voce, password),
+        impronta: (archivio, voce),
       );
       if (chiave == null || !mounted || stato != vecchio) return;
     }
@@ -378,6 +385,7 @@ class _DuckySavingAppState extends State<DuckySavingApp>
     ]);
     await SchedulerBinding.instance.endOfFrame;
     await vecchio.fermaSinc();
+    await aggiornaPromemoria(vecchio);
     vecchio.dispose();
     await vecchio.db.close();
   }
@@ -429,6 +437,10 @@ class _DuckySavingAppState extends State<DuckySavingApp>
         state == AppLifecycleState.detached) {
       unawaited(stato.sincronizza());
     }
+    // I promemoria seguono ciò che si è cambiato ad app aperta.
+    if (state == AppLifecycleState.paused) {
+      unawaited(aggiornaPromemoria(stato));
+    }
     if (state == AppLifecycleState.paused) _eraInPausa = true;
     if (widget.bloccoAutomatico) {
       if (state == AppLifecycleState.paused && !_bloccato) {
@@ -449,6 +461,7 @@ class _DuckySavingAppState extends State<DuckySavingApp>
       Future<void> allinea() async {
         await attuale.sincronizza();
         await attuale.db.generaRicorrentiFuoriAnnulla();
+        await aggiornaPromemoria(attuale);
       }
 
       // L'indicazione solo dopo una vera pausa (telefono): sul computer si

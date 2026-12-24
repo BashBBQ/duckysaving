@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 part of 'database.dart';
 
+/// Su quante delle ultime volte si fa la media per stimare un importo
+/// variabile.
+const volteDaMediare = 3;
+
 /// Transazioni ricorrenti.
 extension RicorrentiDatabase on DatabaseDuckySaving {
   /// Crea una ricorrenza, o la modifica se [id] è indicato, e ne restituisce
@@ -93,7 +97,8 @@ extension RicorrentiDatabase on DatabaseDuckySaving {
   /// Per ogni volta arrivata fino a [oggi] compreso, anche nei giorni in cui
   /// l'app è rimasta chiusa, inserisce la transazione nel registro (ricorrenti
   /// automatiche) o prepara una scadenza da confermare, ognuna con la sua
-  /// data. Restituisce quante volte ha trattato.
+  /// data. Le volte che la banca ha già portato si legano a quei movimenti
+  /// ([legaRicorrentiArrivate]). Restituisce quante volte ha trattato.
   ///
   /// Si chiama all'apertura dell'app, al ritorno in primo piano e dopo aver
   /// salvato una ricorrenza; chiamarla più volte non crea doppioni.
@@ -137,7 +142,7 @@ extension RicorrentiDatabase on DatabaseDuckySaving {
         RicorrenzeCompanion(generate: Value(dovute.last.numero + 1)),
       );
     }
-    return preparate;
+    return preparate + await legaRicorrentiArrivate(oggi: adesso);
   });
 
   /// [generaRicorrenti] all'apertura e al ritorno nell'app, fuori da
@@ -360,6 +365,138 @@ extension RicorrentiDatabase on DatabaseDuckySaving {
     return righe.isNotEmpty;
   }
 
+  /// Lega alla ricorrente [r] il movimento già scaricato dalla banca che le
+  /// corrisponde: stesso conto e [importo] (positivo), entro
+  /// [giorniAbbinamento] giorni da [data], il più vicino
+  /// ([scaricataPerRicorrenza]). Per un trasferimento servono le due metà già
+  /// unite, sugli stessi due conti: un'uscita sola potrebbe essere una spesa
+  /// qualunque. La categoria della ricorrente va solo a chi non ne ha. Vero se
+  /// l'ha legato.
+  Future<bool> _legaScaricata(Ricorrenza r, DateTime data, int importo) async {
+    if (importo == 0) return false;
+    final trasferimento = r.tipo == TipoMovimento.trasferimento;
+    final firmato = r.tipo == TipoMovimento.entrata ? importo : -importo;
+    final libere =
+        await (select(transazioni)..where(
+              (t) =>
+                  t.contoId.equals(r.contoId) &
+                  t.ricorrenzaId.isNull() &
+                  t.saldoIniziale.equals(false) &
+                  t.importo.equals(firmato) &
+                  (trasferimento
+                      ? t.trasferimentoId.isNotNull()
+                      : t.trasferimentoId.isNull() & t.idEsterno.isNotNull()),
+            ))
+            .get();
+    if (libere.isEmpty) return false;
+    final arrivi = <String, Transazione>{
+      if (trasferimento)
+        for (final t
+            in await (select(transazioni)..where(
+                  (t) =>
+                      t.contoId.equals(r.versoContoId!) &
+                      t.ricorrenzaId.isNull() &
+                      t.trasferimentoId.isIn([
+                        for (final l in libere) l.trasferimentoId!,
+                      ]),
+                ))
+                .get())
+          t.trasferimentoId!: t,
+    };
+    final id = scaricataPerRicorrenza(
+      data: data,
+      importo: firmato,
+      scaricate: [
+        for (final t in libere)
+          if (!trasferimento || arrivi.containsKey(t.trasferimentoId))
+            (
+              id: t.id,
+              data: t.data,
+              importo: t.importo,
+              // Basta che la banca abbia portato una delle due metà.
+              idEsterno: t.idEsterno ?? arrivi[t.trasferimentoId]?.idEsterno,
+            ),
+      ],
+    );
+    if (id == null) return false;
+    final trovata = libere.firstWhere((t) => t.id == id);
+    final categoriaPer = trasferimento
+        ? (await _metaTrasferimento(
+            r.contoId,
+            r.versoContoId!,
+            r.categoriaId,
+            false,
+          )).categoriaPer
+        : (String _) => r.categoriaId;
+    for (final t in [trovata, ?arrivi[trovata.trasferimentoId]]) {
+      final divisa = (await partiDi(t.id)).isNotEmpty;
+      await (update(transazioni)..where((x) => x.id.equals(t.id))).write(
+        TransazioniCompanion(
+          ricorrenzaId: Value(r.id),
+          categoriaId: t.categoriaId == null && !divisa
+              ? Value(categoriaPer(t.contoId))
+              : const Value.absent(),
+        ),
+      );
+      await (update(
+        storicoBanca,
+      )..where((s) => s.transazioneId.equals(t.id))).write(
+        const StoricoBancaCompanion(
+          esito: Value(EsitoBanca.abbinataRicorrente),
+        ),
+      );
+    }
+    return true;
+  }
+
+  /// Lega alle ricorrenti con importo i movimenti che la banca ha già
+  /// portato, anche qualche giorno prima della scadenza: la volta è fatta,
+  /// quindi esce da quelle da confermare o la serie passa alla successiva.
+  /// Senza, fino alla scadenza la previsione la conterebbe due volte.
+  /// Restituisce quante volte ha legato.
+  ///
+  /// Si chiama dopo lo scarico, a trasferimenti già uniti, e da
+  /// [generaRicorrenti].
+  Future<int> legaRicorrentiArrivate({DateTime? oggi}) => transaction(() async {
+    final adesso = oggi ?? DateTime.now();
+    final attese = <String, List<ScadenzaInAttesa>>{};
+    for (final s in await (select(
+      scadenzeInAttesa,
+    )..orderBy([(s) => OrderingTerm(expression: s.data)])).get()) {
+      (attese[s.ricorrenzaId] ??= []).add(s);
+    }
+    var legate = 0;
+    for (final r in await select(ricorrenze).get()) {
+      if (r.inPausa || r.importo == 0) continue;
+      for (final s in attese[r.id] ?? const <ScadenzaInAttesa>[]) {
+        if (!await _legaScaricata(r, s.data, r.importo)) continue;
+        await (delete(scadenzeInAttesa)..where((x) => x.id.equals(s.id))).go();
+        legate++;
+      }
+      var generate = r.generate;
+      for (final s in scadenzeDovute(
+        inizio: r.inizio,
+        frequenza: r.frequenza,
+        generate: r.generate,
+        oggi: DateTime(
+          adesso.year,
+          adesso.month,
+          adesso.day + giorniAbbinamento,
+        ),
+        fine: r.fine,
+      )) {
+        if (!await _legaScaricata(r, s.data, r.importo)) break;
+        generate = s.numero + 1;
+        legate++;
+      }
+      if (generate == r.generate) continue;
+      await (update(ricorrenze)..where((x) => x.id.equals(r.id))).write(
+        RicorrenzeCompanion(generate: Value(generate)),
+      );
+    }
+    return legate;
+  });
+
   /// Inserisce nel registro la transazione di [r] alla [data], legata alla
   /// ricorrenza. [importo] (positivo) sostituisce quello della ricorrenza.
   Future<void> _inserisciDaRicorrenza(
@@ -369,6 +506,9 @@ extension RicorrentiDatabase on DatabaseDuckySaving {
     String? seme,
   }) async {
     final valore = importo ?? r.importo;
+    // Se la banca ha già scaricato questo movimento, la voce della ricorrenza
+    // si lega a quello invece di crearne un doppione.
+    if (await _legaScaricata(r, data, valore)) return;
     if (r.tipo == TipoMovimento.trasferimento) {
       await aggiungiTrasferimento(
         daContoId: r.contoId,
@@ -383,45 +523,6 @@ extension RicorrentiDatabase on DatabaseDuckySaving {
       );
     } else {
       final firmato = r.tipo == TipoMovimento.uscita ? -valore : valore;
-      // Se la banca ha già scaricato questo movimento, la voce della
-      // ricorrenza si lega a quella transazione invece di crearne un doppione.
-      final scaricate =
-          await (select(transazioni)..where(
-                (t) =>
-                    t.contoId.equals(r.contoId) &
-                    t.idEsterno.isNotNull() &
-                    t.ricorrenzaId.isNull() &
-                    t.trasferimentoId.isNull() &
-                    t.saldoIniziale.equals(false) &
-                    t.importo.equals(firmato),
-              ))
-              .get();
-      final giaScaricata = scaricataPerRicorrenza(
-        data: data,
-        importo: firmato,
-        scaricate: [
-          for (final t in scaricate)
-            (
-              id: t.id,
-              data: t.data,
-              importo: t.importo,
-              idEsterno: t.idEsterno,
-            ),
-        ],
-      );
-      if (giaScaricata != null) {
-        final t = scaricate.firstWhere((x) => x.id == giaScaricata);
-        final divisa = (await partiDi(t.id)).isNotEmpty;
-        await (update(transazioni)..where((x) => x.id.equals(t.id))).write(
-          TransazioniCompanion(
-            ricorrenzaId: Value(r.id),
-            categoriaId: t.categoriaId == null && !divisa
-                ? Value(r.categoriaId)
-                : const Value.absent(),
-          ),
-        );
-        return;
-      }
       await aggiungiTransazione(
         contoId: r.contoId,
         data: data,
@@ -569,6 +670,219 @@ extension RicorrentiDatabase on DatabaseDuckySaving {
       }
     }
     return (totale: totale, variabili: variabili);
+  }
+
+  /// Il saldo previsto dei conti aperti nel budget per [quantiMesi] mesi, da
+  /// quello di [oggi]: saldo di oggi, transazioni già nel registro con una
+  /// data futura, scadenze da confermare e volte future delle ricorrenti non
+  /// in pausa. Un importo variabile vale la media delle ultime
+  /// [volteDaMediare] volte della ricorrente; senza precedenti non conta.
+  Future<PrevisioneSaldo> previsioneSaldo({
+    required int quantiMesi,
+    DateTime? oggi,
+  }) => transaction(() async {
+    final adesso = _soloGiorno(oggi ?? DateTime.now());
+    final domani = DateTime(adesso.year, adesso.month, adesso.day + 1);
+    final fine = DateTime(adesso.year, adesso.month + quantiMesi, 0);
+    final previsti = {
+      for (final s in await saldiConti())
+        if (!s.conto.fuoriBudget) s.conto.id: s,
+    };
+
+    final movimenti = <MovimentoPrevisto>[];
+    final futuri = <String, int>{};
+    final registrate = await (select(
+      transazioni,
+    )..where((t) => t.data.dalGiorno(domani))).get();
+    final nomiConti = {for (final c in await select(conti).get()) c.id: c.nome};
+    final nomiCategorie = {
+      for (final c in await select(categorie).get()) c.id: c.nome,
+    };
+    // I due conti di ogni trasferimento, per scrivere l'altro.
+    final contiTrasferimento = <String, Set<String>>{};
+    // Un trasferimento è interno se anche l'altra metà è su un conto previsto.
+    final metaPreviste = <String, int>{};
+    for (final t in registrate) {
+      if (t.trasferimentoId case final id?) {
+        (contiTrasferimento[id] ??= {}).add(t.contoId);
+      }
+      final id = t.trasferimentoId;
+      if (id == null || !previsti.containsKey(t.contoId)) continue;
+      metaPreviste[id] = (metaPreviste[id] ?? 0) + 1;
+    }
+    for (final t in registrate) {
+      futuri[t.contoId] = (futuri[t.contoId] ?? 0) + t.importo;
+      movimenti.add(
+        MovimentoPrevisto(
+          data: t.data,
+          contoId: t.contoId,
+          importo: t.importo,
+          interno: (metaPreviste[t.trasferimentoId] ?? 0) > 1,
+          nome: t.beneficiario ?? nomiCategorie[t.categoriaId],
+          trasferimento: t.trasferimentoId != null,
+          altroConto:
+              nomiConti[contiTrasferimento[t.trasferimentoId]
+                  ?.where((c) => c != t.contoId)
+                  .firstOrNull],
+        ),
+      );
+    }
+
+    final attese = <String, List<DateTime>>{};
+    for (final s in await select(scadenzeInAttesa).get()) {
+      (attese[s.ricorrenzaId] ??= []).add(s.data);
+    }
+    final stimate = <String>[];
+    final senzaImporto = <String>[];
+    for (final riga in await elencoRicorrenze()) {
+      final r = riga.ricorrenza;
+      final da = previsti.containsKey(r.contoId);
+      final a = previsti.containsKey(r.versoContoId);
+      if (!da && !a) continue;
+      final volte = [
+        for (final data in attese[r.id] ?? const <DateTime>[])
+          (data, OriginePrevista.daConfermare),
+        if (!r.inPausa)
+          for (final s in scadenzeDovute(
+            inizio: r.inizio,
+            frequenza: r.frequenza,
+            generate: r.generate,
+            oggi: fine,
+            fine: r.fine,
+          ))
+            (s.data, OriginePrevista.ricorrente),
+      ];
+      if (volte.isEmpty) continue;
+      var importo = r.importo;
+      if (importo == 0) {
+        final nome = [
+          r.beneficiario,
+          riga.categoria,
+          riga.versoConto,
+          riga.conto,
+        ].firstWhere((n) => n != null && n.isNotEmpty, orElse: () => '')!;
+        importo = await _importoStimato(r, adesso);
+        (importo == 0 ? senzaImporto : stimate).add(nome);
+        if (importo == 0) continue;
+      }
+      final trasferimento = r.tipo == TipoMovimento.trasferimento;
+      final nome = r.beneficiario ?? riga.categoria;
+      final stimato = r.importo == 0;
+      for (final (data, origine) in volte) {
+        if (da) {
+          movimenti.add(
+            MovimentoPrevisto(
+              data: data,
+              contoId: r.contoId,
+              importo: r.tipo == TipoMovimento.entrata ? importo : -importo,
+              interno: trasferimento && a,
+              nome: nome,
+              trasferimento: trasferimento,
+              altroConto: riga.versoConto,
+              origine: origine,
+              stimato: stimato,
+            ),
+          );
+        }
+        if (trasferimento && a) {
+          movimenti.add(
+            MovimentoPrevisto(
+              data: data,
+              contoId: r.versoContoId!,
+              importo: importo,
+              interno: da,
+              nome: nome,
+              trasferimento: true,
+              altroConto: riga.conto,
+              origine: origine,
+              stimato: stimato,
+            ),
+          );
+        }
+      }
+    }
+    return calcolaPrevisione(
+      oggi: adesso,
+      quantiMesi: quantiMesi,
+      conti: [
+        for (final s in previsti.values)
+          ContoDaPrevedere(
+            id: s.conto.id,
+            nome: s.conto.nome,
+            saldo: s.saldo - (futuri[s.conto.id] ?? 0),
+            avvisa: s.conto.tipo != TipoConto.cartaDiCredito,
+          ),
+      ],
+      movimenti: movimenti,
+      stimate: stimate,
+      senzaImporto: senzaImporto,
+    );
+  });
+
+  /// Le volte che chiederanno una conferma, da quelle già in attesa a quelle
+  /// dei prossimi [giorni] giorni. Con l'importo dalla banca si aspetta che la
+  /// banca lo porti: conta il giorno in cui non lo si aspetta più
+  /// ([giorniAbbinamento] dopo la scadenza).
+  Future<List<({DateTime giorno, String nome})>> volteDaConfermare({
+    required DateTime oggi,
+    required int giorni,
+  }) => transaction(() async {
+    final attese = await select(scadenzeInAttesa).get();
+    final volte = <({DateTime giorno, String nome})>[];
+    for (final riga in await elencoRicorrenze()) {
+      final r = riga.ricorrenza;
+      final ritardo = r.importoDaBanca ? giorniAbbinamento : 0;
+      final date = [
+        for (final s in attese)
+          if (s.ricorrenzaId == r.id) s.data,
+        if (!r.inPausa && !_entraDaSola(r))
+          for (final s in scadenzeDovute(
+            inizio: r.inizio,
+            frequenza: r.frequenza,
+            generate: r.generate,
+            oggi: DateTime(oggi.year, oggi.month, oggi.day + giorni),
+            fine: r.fine,
+          ))
+            s.data,
+      ];
+      final nome =
+          r.beneficiario ?? riga.categoria ?? riga.versoConto ?? riga.conto;
+      for (final d in date) {
+        volte.add((
+          giorno: DateTime(d.year, d.month, d.day + ritardo),
+          nome: nome,
+        ));
+      }
+    }
+    return volte;
+  });
+
+  /// Quanto vale di solito la ricorrente a importo variabile [r]: la media
+  /// delle sue ultime [volteDaMediare] transazioni con un importo, fino a
+  /// [oggi]; zero se non ce ne sono (o se il segno è l'opposto).
+  Future<int> _importoStimato(Ricorrenza r, DateTime oggi) async {
+    final uscita = r.tipo != TipoMovimento.entrata;
+    final ultime =
+        await (select(transazioni)
+              ..where(
+                (t) =>
+                    t.ricorrenzaId.equals(r.id) &
+                    t.data.primaDelGiorno(
+                      DateTime(oggi.year, oggi.month, oggi.day + 1),
+                    ) &
+                    (uscita
+                        ? t.importo.isSmallerThanValue(0)
+                        : t.importo.isBiggerThanValue(0)),
+              )
+              ..orderBy([
+                (t) =>
+                    OrderingTerm(expression: t.data, mode: OrderingMode.desc),
+                (t) => OrderingTerm(expression: t.id),
+              ])
+              ..limit(volteDaMediare))
+            .get();
+    if (ultime.isEmpty) return 0;
+    return mediaImporti([for (final t in ultime) t.importo.abs()]);
   }
 
   /// Crea una transazione e, dalla stessa, una ricorrenza che la ripete:

@@ -17,6 +17,7 @@ import '../core/budget.dart';
 import '../core/filtro_report.dart';
 import '../core/mese.dart';
 import '../core/movimenti_banca.dart';
+import '../core/previsione.dart';
 import '../core/report.dart';
 import '../core/ricorrenza.dart';
 import '../core/semaforo.dart';

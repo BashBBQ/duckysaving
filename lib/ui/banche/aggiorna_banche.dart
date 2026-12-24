@@ -224,6 +224,7 @@ class AggiornatoreBanche extends ChangeNotifier {
       // Bonifici tra conti propri (per esempio da ING a Webank): l'uscita
       // e l'entrata diventano un trasferimento, non una spesa e un'entrata.
       final giroconti = await db.unisciTrasferimentiBanca(idNuove);
+      await db.legaRicorrentiArrivate();
       final esito = EsitoScarico(
         nuove: nuove,
         abbinate: abbinate,

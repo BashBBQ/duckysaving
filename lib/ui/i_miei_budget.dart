@@ -16,6 +16,8 @@ import '../l10n/contesto.dart';
 import 'sincronizzazione/schermata_sincronizzazione.dart';
 import 'copie_budget.dart';
 import 'formati.dart';
+import 'impronta.dart';
+import 'notifiche.dart';
 import 'sincronizzazione/luce_sinc.dart';
 import 'nuovo_anno.dart';
 import 'password.dart';
@@ -109,6 +111,7 @@ enum _Azione {
   proteggi,
   cambiaPassword,
   togliPassword,
+  impronta,
   nuovoAnno,
   copie,
   backup,
@@ -170,6 +173,11 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
   List<VoceBudget>? _voci;
   String? _errore;
 
+  /// Vero se il telefono ha un'impronta da usare, e i budget (per id) che si
+  /// aprono già così.
+  bool _improntaDisponibile = false;
+  Set<String> _conImpronta = const {};
+
   @override
   void initState() {
     super.initState();
@@ -180,7 +188,19 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
 
   Future<void> _ricarica() async {
     final voci = await _archivio.elenco();
-    if (mounted) setState(() => _voci = voci);
+    if (!mounted) return;
+    setState(() => _voci = voci);
+    final disponibile = await sbloccoImpronta.disponibile();
+    final conImpronta = {
+      if (disponibile)
+        for (final v in voci)
+          if (await sbloccoImpronta.attiva(v.id)) v.id,
+    };
+    if (!mounted) return;
+    setState(() {
+      _improntaDisponibile = disponibile;
+      _conImpronta = conImpronta;
+    });
   }
 
   /// Passa al budget [voce]. Se non si può aprire (per esempio perché è di
@@ -275,6 +295,7 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
               context,
               nome: voce.nome,
               sblocca: (password) => _archivio.sblocca(voce, password),
+              impronta: (_archivio, voce),
             );
       if (chiave == null) return;
     }
@@ -349,10 +370,39 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
       ),
       esegui: (vecchia, _) => _cambiaCifratura(l, stato, () async {
         await _archivio.togliPassword(voce, stato.db, vecchia!);
+        await sbloccoImpronta.togli(voce.id);
         stato.protezioneCambiata(null);
       }),
     );
     _dopo(avviso);
+  }
+
+  /// Attiva lo sblocco con l'impronta per [voce], o lo toglie. Per attivarlo
+  /// serve la password, anche a budget aperto: chi ha in mano il telefono
+  /// sbloccato non deve poter aggiungere la propria impronta.
+  Future<void> _cambiaImpronta(VoceBudget voce) async {
+    final l = context.l;
+    if (_conImpronta.contains(voce.id)) {
+      await sbloccoImpronta.togli(voce.id);
+      _dopo(null, conferma: l.improntaDisattivata(voce.nome));
+      return;
+    }
+    final chiave = await chiediPasswordBudget(
+      context,
+      nome: voce.nome,
+      sblocca: (password) => _archivio.sblocca(voce, password),
+    );
+    if (chiave == null || !mounted) return;
+    try {
+      final salvata = await sbloccoImpronta.salva(voce.id, chiave, (
+        titolo: l.improntaAttivaTitolo,
+        budget: voce.nome,
+        annulla: l.annulla,
+      ));
+      if (salvata) _dopo(null, conferma: l.improntaAttivata(voce.nome));
+    } catch (e) {
+      _dopo(l.improntaErrore('$e'));
+    }
   }
 
   void _dopo(String? avviso, {String? conferma}) {
@@ -422,7 +472,11 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
           errore = await _eliminaCondiviso(l, voce, info);
         }
       }
-      if (errore == null) await archivio.elimina(voce);
+      if (errore == null) {
+        await archivio.elimina(voce);
+        await sbloccoImpronta.togli(voce.id);
+        await notifiche.togli(voce.id);
+      }
     } catch (e) {
       errore = l.nonRiescoEliminare(voce.nome, '$e');
     }
@@ -640,6 +694,7 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
           _Azione.proteggi => _proteggi(v),
           _Azione.cambiaPassword => _cambiaPassword(v),
           _Azione.togliPassword => _togliPassword(v),
+          _Azione.impronta => _cambiaImpronta(v),
           _Azione.nuovoAnno => mostraNuovoAnno(context),
           _Azione.copie => mostraCopieBudget(context),
           _Azione.backup => _ripristina(v),
@@ -680,6 +735,12 @@ class _IMieiBudgetState extends State<_IMieiBudget> {
                     : context.l.togliPasswordApriPrima,
               ),
             ),
+            if (_improntaDisponibile)
+              CheckedPopupMenuItem(
+                value: _Azione.impronta,
+                checked: _conImpronta.contains(v.id),
+                child: Text(context.l.improntaSblocca),
+              ),
           ],
           PopupMenuItem(
             value: _Azione.nuovoAnno,

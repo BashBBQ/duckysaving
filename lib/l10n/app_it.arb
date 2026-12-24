@@ -3589,5 +3589,180 @@
   "bnVoceSenzaNome": "senza nome",
   "errBancaMancanoCredenziali": "Prima inserisci l'Application ID e importa la chiave .pem.",
   "notaChiusuraConto": "Chiusura conto",
-  "errChiaveIllegibile": "Il file con la chiave del budget è illeggibile."
+  "errChiaveIllegibile": "Il file con la chiave del budget è illeggibile.",
+  "rpSchedaPrevisione": "Previsione",
+  "prevTitolo": "Quanto avrai",
+  "prevOggi": "nei conti oggi",
+  "prevFineDi": "previsti a fine {mese}",
+  "@prevFineDi": {
+    "placeholders": {
+      "mese": {
+        "type": "String"
+      }
+    }
+  },
+  "prevMesi": "Mesi da prevedere",
+  "prevTreMesi": "Tre mesi",
+  "prevSeiMesi": "Sei mesi",
+  "prevDodiciMesi": "Dodici mesi",
+  "prevGrafico": "Il saldo a fine mese",
+  "prevGraficoSpiega": "La somma dei conti nel budget alla fine di ogni mese, se succede solo quello che è già programmato: ricorrenti, scadenze da confermare e transazioni con una data futura. Le altre spese non contano. Tocca una colonna per scegliere il mese.",
+  "prevGraficoDescrizione": "Saldo previsto a fine mese",
+  "prevPerConto": "Conto per conto",
+  "prevPerContoSpiega": "Il saldo previsto a fine {mese} e, sotto, il punto più basso da oggi alla fine del periodo. Tocca un conto per vedere i movimenti contati.",
+  "@prevPerContoSpiega": {
+    "placeholders": {
+      "mese": {
+        "type": "String"
+      }
+    }
+  },
+  "prevMinimo": "minimo {importo} il {data}",
+  "@prevMinimo": {
+    "placeholders": {
+      "importo": {
+        "type": "String"
+      },
+      "data": {
+        "type": "String"
+      }
+    }
+  },
+  "prevMeseXMese": "Mese per mese",
+  "prevMeseXMeseSpiega": "Entrate e uscite programmate del mese (per questo mese, da oggi in poi) e saldo alla fine. I trasferimenti tra conti nel budget non contano.",
+  "prevContoSottoZero": "«{conto}» va sotto zero il {data}",
+  "@prevContoSottoZero": {
+    "placeholders": {
+      "conto": {
+        "type": "String"
+      },
+      "data": {
+        "type": "String"
+      }
+    }
+  },
+  "prevContoGiaSottoZero": "«{conto}» è già sotto zero",
+  "@prevContoGiaSottoZero": {
+    "placeholders": {
+      "conto": {
+        "type": "String"
+      }
+    }
+  },
+  "prevContiSottoZero": "{n, plural, =1{1 conto va sotto zero} other{{n} conti vanno sotto zero}}, il primo il {data}",
+  "@prevContiSottoZero": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "data": {
+        "type": "String"
+      }
+    }
+  },
+  "prevArrivaA": "Con i movimenti programmati arriva a {importo} il {data}.",
+  "@prevArrivaA": {
+    "placeholders": {
+      "importo": {
+        "type": "String"
+      },
+      "data": {
+        "type": "String"
+      }
+    }
+  },
+  "prevVedi": "Vedi la previsione",
+  "prevNascondi": "Nascondi fino al prossimo avvio",
+  "prevStimate": "Importo variabile, contate con la media delle ultime volte: {nomi}.",
+  "@prevStimate": {
+    "placeholders": {
+      "nomi": {
+        "type": "String"
+      }
+    }
+  },
+  "prevSenzaImporto": "Importo variabile senza volte precedenti, non contate: {nomi}.",
+  "@prevSenzaImporto": {
+    "placeholders": {
+      "nomi": {
+        "type": "String"
+      }
+    }
+  },
+  "prevCarte": "Le carte di credito contano nel totale ma non fanno scattare l'avviso.",
+  "prevNessunConto": "Non ci sono conti nel budget da prevedere.",
+  "prevVociTitolo": "Da dove viene la previsione di {conto}",
+  "@prevVociTitolo": {
+    "placeholders": {
+      "conto": {
+        "type": "String"
+      }
+    }
+  },
+  "prevVociSaldoOggi": "Saldo di oggi",
+  "prevVociNessuna": "Nessun movimento programmato nel periodo.",
+  "prevVoceRegistro": "già nel registro",
+  "prevVoceRicorrente": "ricorrente",
+  "prevVoceInRitardo": "in ritardo dal {data}",
+  "@prevVoceInRitardo": {
+    "placeholders": {
+      "data": {
+        "type": "String"
+      }
+    }
+  },
+  "prevVoceStimata": "importo stimato",
+  "notTitolo": "Notifiche",
+  "notSub": "Ricorrenti da confermare e consensi bancari in scadenza",
+  "notNegate": "Android non permette le notifiche: attivale per DuckySaving nelle impostazioni del telefono.",
+  "notRicorrentiRiservate": "Apri DuckySaving per confermarle.",
+  "notConsensoTitolo": "Consenso bancario in scadenza",
+  "notConsenso": "{banche}: il consenso scade il {data}. Rinnovalo in Banche.",
+  "@notConsenso": {
+    "placeholders": {
+      "banche": {
+        "type": "String"
+      },
+      "data": {
+        "type": "String"
+      }
+    }
+  },
+  "notConsensoRiservato": "Un consenso scade il {data}. Rinnovalo in Banche.",
+  "@notConsensoRiservato": {
+    "placeholders": {
+      "data": {
+        "type": "String"
+      }
+    }
+  },
+  "improntaSblocca": "Sblocca con l'impronta",
+  "improntaUsa": "Usa l'impronta",
+  "improntaUsaPassword": "Usa la password",
+  "improntaAttivaTitolo": "Attiva l'impronta",
+  "improntaAttivata": "Impronta attiva per \"{nome}\". Ricorda la password: serve ancora se cambi le impronte del telefono o il telefono.",
+  "@improntaAttivata": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "improntaDisattivata": "Impronta tolta da \"{nome}\": si apre solo con la password.",
+  "@improntaDisattivata": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "improntaNonPiuValida": "L'impronta salvata non vale più (sono cambiate le impronte del telefono o la protezione del budget). Scrivi la password; poi puoi riattivarla da \"I miei budget\".",
+  "improntaErrore": "L'impronta non ha funzionato: {errore}",
+  "@improntaErrore": {
+    "placeholders": {
+      "errore": {
+        "type": "String"
+      }
+    }
+  }
 }
