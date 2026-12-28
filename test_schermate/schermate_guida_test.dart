@@ -170,7 +170,8 @@ void main() {
     await _salva(tester, 'transazioni');
   });
 
-  schermata('ricorrenti su desktop', (tester) async {
+  /// I dati di esempio con tre ricorrenti, per Ricorrenti e Previsione.
+  Future<void> caricaRicorrenti(WidgetTester tester) async {
     await tester.runAsync(() async {
       await caricaDatiEsempio(db);
       final conto = (await db.saldiConti()).first.conto.id;
@@ -206,6 +207,10 @@ void main() {
         automatica: false,
       );
     });
+  }
+
+  schermata('ricorrenti su desktop', (tester) async {
+    await caricaRicorrenti(tester);
     await avvia(tester, desktop, esempio: false);
     await tester.tap(find.text(_l.sezioneRicorrenti).first);
     await _salva(tester, 'ricorrenti');
@@ -221,6 +226,15 @@ void main() {
     await avvia(tester, desktop);
     await tester.tap(find.text(_l.sezioneReport).first);
     await _salva(tester, 'report');
+  });
+
+  schermata('previsione su desktop', (tester) async {
+    await caricaRicorrenti(tester);
+    await avvia(tester, desktop, esempio: false);
+    await tester.tap(find.text(_l.sezioneReport).first);
+    await _attendi(tester);
+    await tester.tap(find.text(_l.rpSchedaPrevisione));
+    await _salva(tester, 'previsione');
   });
 
   schermata('budget e nuova transazione sul telefono', (tester) async {

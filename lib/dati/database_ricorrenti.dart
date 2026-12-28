@@ -631,19 +631,38 @@ extension RicorrentiDatabase on DatabaseDuckySaving {
 
   /// Uscite ricorrenti che cadono dopo [oggi] ed entro la fine del suo mese:
   /// il totale in centesimi (positivo) di quelle con importo e quante sono
-  /// a importo variabile (non si sa quanto costeranno). Contano le uscite dei
-  /// conti nel budget e i trasferimenti verso un conto fuori budget con una
-  /// categoria (per il Budget sono spese); le entrate e gli altri
-  /// trasferimenti no.
+  /// a importo variabile (non si sa quanto costeranno). Vedi
+  /// [elencoSpesePreviste] per quali contano.
   Future<({int totale, int variabili})> spesePreviste({DateTime? oggi}) async {
-    final adesso = oggi ?? DateTime.now();
-    final fineMese = DateTime(adesso.year, adesso.month + 1, 0);
-    final fuori = {
-      for (final c in await select(conti).get())
-        if (c.fuoriBudget) c.id,
-    };
     var totale = 0;
     var variabili = 0;
+    for (final s in await elencoSpesePreviste(oggi: oggi)) {
+      if (s.importo <= 0) {
+        variabili++;
+      } else {
+        totale += s.importo;
+      }
+    }
+    return (totale: totale, variabili: variabili);
+  }
+
+  /// Le singole spese dietro [spesePreviste], dalla più vicina. Contano le
+  /// uscite dei conti nel budget e i trasferimenti verso un conto fuori
+  /// budget con una categoria (per il Budget sono spese); le entrate e gli
+  /// altri trasferimenti no.
+  Future<List<SpesaPrevista>> elencoSpesePreviste({DateTime? oggi}) async {
+    final adesso = oggi ?? DateTime.now();
+    final fineMese = DateTime(adesso.year, adesso.month + 1, 0);
+    final tuttiConti = await select(conti).get();
+    final fuori = {
+      for (final c in tuttiConti)
+        if (c.fuoriBudget) c.id,
+    };
+    final nomiConti = {for (final c in tuttiConti) c.id: c.nome};
+    final nomiCategorie = {
+      for (final c in await select(categorie).get()) c.id: c.nome,
+    };
+    final spese = <SpesaPrevista>[];
     for (final r in await select(ricorrenze).get()) {
       if (r.inPausa) continue;
       final spesa = switch (r.tipo) {
@@ -655,21 +674,31 @@ extension RicorrentiDatabase on DatabaseDuckySaving {
         TipoMovimento.entrata => false,
       };
       if (!spesa) continue;
-      final quante = scadenzePreviste(
+      final date = scadenzePreviste(
         inizio: r.inizio,
         frequenza: r.frequenza,
         generate: r.generate,
         oggi: adesso,
         finoA: fineMese,
         fine: r.fine,
-      ).length;
-      if (r.importo <= 0) {
-        variabili += quante;
-      } else {
-        totale += quante * r.importo;
+      );
+      for (final data in date) {
+        spese.add(
+          SpesaPrevista(
+            data: data,
+            importo: r.importo,
+            conto: nomiConti[r.contoId] ?? '',
+            beneficiario: r.beneficiario,
+            categoria: nomiCategorie[r.categoriaId],
+          ),
+        );
       }
     }
-    return (totale: totale, variabili: variabili);
+    spese.sort((a, b) {
+      final perData = a.data.compareTo(b.data);
+      return perData != 0 ? perData : a.conto.compareTo(b.conto);
+    });
+    return spese;
   }
 
   /// Il saldo previsto dei conti aperti nel budget per [quantiMesi] mesi, da

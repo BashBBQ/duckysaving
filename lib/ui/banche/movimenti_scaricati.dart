@@ -76,6 +76,61 @@ bool passaFiltro(FiltroEsito f, RigaStorico r) => switch (f) {
   _ => f.esiti.contains(r.movimento.esito),
 };
 
+/// Ricerca libera tra i movimenti scaricati. I campi vuoti non filtrano.
+class RicercaStorico {
+  const RicercaStorico({
+    this.testo = '',
+    this.importo = '',
+    this.date,
+    this.contoId,
+  });
+
+  /// Parte di beneficiario, causale, nome del conto o della banca, senza
+  /// distinguere maiuscole e minuscole.
+  final String testo;
+
+  /// Prime cifre dell'importo in euro (virgola o punto per i decimali):
+  /// «3» trova 3,50, 32 e 300, non 13. Vale per entrate e uscite.
+  final String importo;
+
+  /// Intervallo di date, estremi compresi.
+  final DateTimeRange? date;
+  final String? contoId;
+
+  bool get vuota =>
+      testo.trim().isEmpty &&
+      importo.trim().isEmpty &&
+      date == null &&
+      contoId == null;
+}
+
+/// Vero se [r], sul conto [conto], passa la ricerca [q].
+bool passaRicerca(RicercaStorico q, RigaStorico r, Conto? conto) {
+  final m = r.movimento;
+  if (q.contoId != null && m.contoId != q.contoId) return false;
+  final cifre = q.importo
+      .replaceAll(RegExp(r'[\s€+\-−]'), '')
+      .replaceAll('.', ',');
+  if (cifre.isNotEmpty) {
+    final c = m.importo.abs();
+    final testoImporto = '${c ~/ 100},${(c % 100).toString().padLeft(2, '0')}';
+    if (!testoImporto.startsWith(cifre)) return false;
+  }
+  final date = q.date;
+  if (date != null) {
+    final fine = DateTime(date.end.year, date.end.month, date.end.day + 1);
+    if (m.data.isBefore(date.start) || !m.data.isBefore(fine)) return false;
+  }
+  final cerca = q.testo.trim().toLowerCase();
+  if (cerca.isEmpty) return true;
+  return [
+    m.beneficiario,
+    m.causale,
+    m.banca,
+    conto?.nome,
+  ].any((t) => t != null && t.toLowerCase().contains(cerca));
+}
+
 /// Periodo mostrato, contando all'indietro da oggi.
 enum PeriodoStorico {
   mese(30),
@@ -154,6 +209,28 @@ class _SchermataMovimentiScaricatiState
   FiltroEsito _esito = FiltroEsito.tutti;
   String? _banca;
   PeriodoStorico _periodo = PeriodoStorico.tre;
+  final _testo = TextEditingController();
+  final _importo = TextEditingController();
+  DateTimeRange? _date;
+  String? _contoId;
+
+  @override
+  void dispose() {
+    _testo.dispose();
+    _importo.dispose();
+    super.dispose();
+  }
+
+  Future<void> _scegliDate() async {
+    final oggi = DateTime.now();
+    final scelta = await showDateRangePicker(
+      context: context,
+      initialDateRange: _date,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(oggi.year + 1),
+    );
+    if (scelta != null) setState(() => _date = scelta);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -195,11 +272,25 @@ class _SchermataMovimentiScaricatiState
                       oggi.day - _periodo.giorni!,
                     );
               final esiti = {for (final r in righe) r.movimento.esito};
+              final ricerca = RicercaStorico(
+                testo: _testo.text,
+                importo: _importo.text,
+                date: _date,
+                contoId: conti.containsKey(_contoId) ? _contoId : null,
+              );
+              final idConti = {for (final r in righe) r.movimento.contoId};
+              final contiPresenti = [
+                for (final c in conti.values)
+                  if (idConti.contains(c.id)) c,
+              ]..sort((a, b) => a.nome.compareTo(b.nome));
               final visibili = [
                 for (final r in righe)
                   if (passaFiltro(_esito, r) &&
                       (_banca == null || r.movimento.banca == _banca) &&
-                      (dal == null || !r.movimento.data.isBefore(dal)))
+                      (_date != null ||
+                          dal == null ||
+                          !r.movimento.data.isBefore(dal)) &&
+                      passaRicerca(ricerca, r, conti[r.movimento.contoId]))
                     r,
               ];
               final entrate = visibili
@@ -244,12 +335,81 @@ class _SchermataMovimentiScaricatiState
                                   ),
                             ],
                           ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            key: const Key('ricerca-testo'),
+                            controller: _testo,
+                            decoration: InputDecoration(
+                              prefixIcon: const Icon(Icons.search),
+                              labelText: context.l.bnRicercaTesto,
+                              suffixIcon: _testo.text.isEmpty
+                                  ? null
+                                  : IconButton(
+                                      tooltip: context.l.bnRicercaAzzera,
+                                      icon: const Icon(Icons.clear),
+                                      onPressed: () => setState(_testo.clear),
+                                    ),
+                            ),
+                            onChanged: (_) => setState(() {}),
+                          ),
                           const SizedBox(height: 8),
                           Wrap(
                             spacing: 16,
                             runSpacing: 8,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
+                              SizedBox(
+                                width: 160,
+                                child: TextField(
+                                  key: const Key('ricerca-importo'),
+                                  controller: _importo,
+                                  keyboardType:
+                                      const TextInputType.numberWithOptions(
+                                        decimal: true,
+                                        signed: true,
+                                      ),
+                                  decoration: InputDecoration(
+                                    labelText: context.l.importo,
+                                  ),
+                                  onChanged: (_) => setState(() {}),
+                                ),
+                              ),
+                              OutlinedButton.icon(
+                                key: const Key('ricerca-date'),
+                                icon: const Icon(Icons.date_range, size: 18),
+                                label: Text(
+                                  _date == null
+                                      ? context.l.bnRicercaDate
+                                      : '${dataCompleta(_date!.start)} – '
+                                            '${dataCompleta(_date!.end)}',
+                                ),
+                                onPressed: _scegliDate,
+                              ),
+                              if (_date != null)
+                                IconButton(
+                                  key: const Key('ricerca-date-azzera'),
+                                  tooltip: context.l.bnRicercaAzzera,
+                                  icon: const Icon(Icons.clear),
+                                  onPressed: () => setState(() => _date = null),
+                                ),
+                              DropdownButton<String?>(
+                                key: const Key('ricerca-conto'),
+                                value: conti.containsKey(_contoId)
+                                    ? _contoId
+                                    : null,
+                                items: [
+                                  DropdownMenuItem(
+                                    value: null,
+                                    child: Text(context.l.tuttiIConti),
+                                  ),
+                                  for (final c in contiPresenti)
+                                    DropdownMenuItem(
+                                      value: c.id,
+                                      child: Text(nomeContoBanca(context.l, c)),
+                                    ),
+                                ],
+                                onChanged: (c) => setState(() => _contoId = c),
+                              ),
                               DropdownButton<String?>(
                                 value: banche.contains(_banca) ? _banca : null,
                                 items: [

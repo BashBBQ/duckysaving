@@ -3,6 +3,7 @@
 import 'dart:convert';
 
 import 'package:duckysaving/banche/enable_banking.dart';
+import 'package:duckysaving/core/lingua.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'enable_banking_test.dart' show chiavePkcs1;
@@ -251,6 +252,38 @@ void main() {
         expect(s.conti.map((c) => c.descrizione), ['Arancio …3456', 'Conto']);
       },
     );
+
+    test('in inglese: la lingua del consenso e il conto senza nome', () async {
+      addTearDown(() => Lingua.imposta('it'));
+      Lingua.imposta('en');
+      final corpi = <String?>[];
+      final c = EnableBanking(
+        idApp: 'id-app',
+        chiave: leggiChiavePem(chiavePkcs1),
+        orologio: () => ora,
+        trasporto: (metodo, uri, intestazioni, corpo) async {
+          corpi.add(corpo);
+          return uri.path.endsWith('/auth')
+              ? (stato: 200, corpo: jsonEncode({'url': 'https://banca.test/'}))
+              : (
+                  stato: 200,
+                  corpo: jsonEncode({
+                    'session_id': 's',
+                    'accounts': [
+                      {'uid': 'b'},
+                    ],
+                  }),
+                );
+        },
+      );
+      await c.avviaAutorizzazione(
+        banca: 'Arancio',
+        stato: 'x',
+        scadenza: DateTime.utc(2027, 3),
+      );
+      expect((jsonDecode(corpi.single!) as Map)['language'], 'en');
+      expect((await c.creaSessione('c')).conti.single.descrizione, 'Account');
+    });
 
     test('la rilettura della sessione fallisce: l\'errore dice che conti non ci sono', () async {
       copione

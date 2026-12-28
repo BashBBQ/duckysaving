@@ -1475,6 +1475,12 @@ void main() {
     final previste = await vuoto.spesePreviste(oggi: DateTime(2026, 11, 22));
     expect(previste.totale, 15000);
     expect(previste.variabili, 1);
+    final elenco = await vuoto.elencoSpesePreviste(
+      oggi: DateTime(2026, 11, 22),
+    );
+    expect([for (final s in elenco) s.data.day], [25, 28, 30]);
+    expect(elenco.fold(0, (t, s) => t + s.importo), previste.totale);
+    expect(elenco.where((s) => s.importo == 0).length, previste.variabili);
     final dopo = await vuoto.spesePreviste(oggi: DateTime(2026, 11, 30));
     expect((dopo.totale, dopo.variabili), (0, 0));
   });

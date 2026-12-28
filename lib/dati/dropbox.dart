@@ -725,6 +725,13 @@ class CartellaDropbox implements CartellaRinominabile {
       final rev = v['rev'];
       if (rev is String) _riviste[_percorso(budget, nome)] = rev;
     }
+    // I file spariti (cancellati da un altro dispositivo, o cartella
+    // sparita) non devono più passare per «invariati» in `leggi`.
+    final cartella = '${_percorso(budget)}/';
+    final presenti = {for (final n in nomi) _percorso(budget, n)};
+    _riviste.removeWhere(
+      (k, _) => k.startsWith(cartella) && !presenti.contains(k),
+    );
     return nomi;
   }
 

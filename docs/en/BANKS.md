@@ -31,7 +31,7 @@ Research and proposal of 30 November 2026; the code supports ING, Webank, N26 an
 
 **Wording and reconciliation.** Transactions created or matched from a bank movement are reconciled; on matched ones the bank text is appended to the note (`DECISIONS.md` entry 46).
 
-**Downloaded movements.** In Banks, «See downloaded movements» lists every movement received from the banks with date, amount, payee, account, bank and outcome (matched to a hand-entered expense, to a recurring one, new transaction with category, to match, ignored). Filters by outcome, bank and period; a tap opens the linked transaction, or restores an ignored one (`DECISIONS.md` entry 45).
+**Downloaded movements.** In Banks, «See downloaded movements» lists every movement received from the banks with date, amount, payee, account, bank and outcome (matched to a hand-entered expense, to a recurring one, new transaction with category, to match, ignored). Search over the whole history by text, amount (from the first digit) and date range. Filters by outcome, bank and period; a tap opens the linked transaction, or restores an ignored one (`DECISIONS.md` entry 45).
 
 Check of 30 November on the public list `https://enablebanking.com/api/aspsps?country=IT` (391 entries; it also includes Banco BPM, Banca Sella and illimity).
 

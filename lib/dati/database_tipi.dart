@@ -9,6 +9,25 @@ class RigaDaConfermare {
   final RigaRicorrenza ricorrenza;
 }
 
+/// Una spesa ricorrente prevista entro la fine del mese.
+class SpesaPrevista {
+  const SpesaPrevista({
+    required this.data,
+    required this.importo,
+    required this.conto,
+    this.beneficiario,
+    this.categoria,
+  });
+
+  final DateTime data;
+
+  /// Centesimi, positivi; zero se l'importo è variabile.
+  final int importo;
+  final String conto;
+  final String? beneficiario;
+  final String? categoria;
+}
+
 /// Una ricorrenza con i nomi che servono a mostrarla e la prossima scadenza.
 class RigaRicorrenza {
   const RigaRicorrenza({

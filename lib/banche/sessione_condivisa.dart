@@ -35,6 +35,10 @@ class SessioneCondivisa {
   String get _mioFile => '$dispositivo$_estensione';
 
   Future<bool> attiva() async {
+    // L'elenco prima della lettura: su Dropbox via API `leggi` si fida
+    // dell'ultimo elenco, e un marcatore cancellato da un altro dispositivo
+    // risulterebbe ancora acceso fino al giro dopo.
+    if (!(await cartella.elenca(budget)).contains(marcatore)) return false;
     final testo = await cartella.leggi(budget, marcatore);
     if (testo == null || testo.trim().isEmpty) return false;
     try {

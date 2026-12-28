@@ -81,9 +81,6 @@ class DatiBudget {
       categorie.fold(0, (s, c) => s + campo(riepilogo.voce(c.id)!));
 }
 
-Future<DatiBudget> caricaBudget(DatabaseDuckySaving db, Mese mese) async =>
-    (await caricaMesi(db, mese, 1)).single;
-
 /// Stile dello "Speso" di una voce: in rosso se supera l'assegnato.
 TextStyle stileSpeso(VoceBudget voce, TextStyle base) =>
     voce.spesoOltreAssegnato ? base.copyWith(color: Colori.errore) : base;

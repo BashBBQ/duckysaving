@@ -840,6 +840,10 @@
     }
   },
   "previsteFinoAFineMese": "Previste fino a fine mese",
+  "previsteElencoTitolo": "Spese previste fino a fine mese",
+  "previsteImportoVariabile": "Importo variabile",
+  "previsteTotale": "Totale",
+  "previsteSenzaBeneficiario": "Senza beneficiario",
   "previsteVariabili": " + {n, plural, =1{1 a importo variabile} other{{n} a importo variabile}}",
   "@previsteVariabili": {
     "placeholders": {
@@ -2259,6 +2263,9 @@
   "bnMovimentiScaricati": "Movimenti scaricati",
   "bnStoricoSpiega": "Ogni movimento arrivato dalle banche e dove è finito. Tocca una riga per aprire la transazione collegata.",
   "bnTutteLeBanche": "Tutte le banche",
+  "bnRicercaTesto": "Cerca per beneficiario, causale, conto o banca",
+  "bnRicercaDate": "Intervallo di date",
+  "bnRicercaAzzera": "Azzera",
   "bnRiepilogoFiltro": "{n, plural, =1{1 movimento} other{{n} movimenti}} · entrate {entrate} · uscite {uscite}",
   "@bnRiepilogoFiltro": {
     "placeholders": {
@@ -3587,6 +3594,7 @@
   "sncNomeProtetto": "Budget protetto da password",
   "bnVoceTrasferimento": "trasferimento",
   "bnVoceSenzaNome": "senza nome",
+  "sncDispositivoSenzaNome": "Dispositivo",
   "errBancaMancanoCredenziali": "Prima inserisci l'Application ID e importa la chiave .pem.",
   "notaChiusuraConto": "Chiusura conto",
   "errChiaveIllegibile": "Il file con la chiave del budget è illeggibile.",

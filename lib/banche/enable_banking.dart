@@ -13,6 +13,7 @@ import 'dart:typed_data';
 import 'package:pointycastle/asn1.dart';
 import 'package:pointycastle/export.dart';
 
+import '../core/lingua.dart';
 import '../dati/giorno.dart';
 import '../l10n/contesto.dart';
 
@@ -318,7 +319,7 @@ class EnableBanking {
         'state': stato,
         'redirect_url': redirect,
         'psu_type': 'personal',
-        'language': 'it',
+        'language': Lingua.codice,
       },
     );
     final url = r['url'];
@@ -427,7 +428,7 @@ class EnableBanking {
         ? null
         : '…${iban.substring(iban.length - 4)}';
     return [?nome, ?coda].join(' ').trim().isEmpty
-        ? 'Conto'
+        ? lCorrente.conto
         : [?nome, ?coda].join(' ');
   }
 

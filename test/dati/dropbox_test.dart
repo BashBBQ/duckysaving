@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
+import 'package:duckysaving/banche/sessione_condivisa.dart';
 import 'package:duckysaving/dati/cartelle_budget.dart';
 import 'package:duckysaving/dati/dati_esempio.dart';
 import 'package:duckysaving/dati/database.dart';
@@ -224,6 +225,62 @@ void main() {
     d.scaduto = true;
     expect(await cartella.leggi('b1', 'budget.json'), '{}');
   });
+
+  test('un file cancellato da un altro dispositivo non si rilegge dalla '
+      'copia vecchia', () async {
+    final d = DropboxFinto();
+    CartellaDropbox nuova() => CartellaDropbox(
+      () async => ConnessioneDropbox(
+        chiaveApp: 'k',
+        tokenRinnovo: 'r1',
+        invia: d.invia,
+      ),
+      '/DuckySaving',
+    );
+    final a = nuova();
+    final b = nuova();
+    await a.scrivi('b1', 'condivisione.banca', '{"attiva":true}');
+    await a.scrivi('b1', 'tel.banca', '{}');
+    expect(await b.elenca('b1'), contains('condivisione.banca'));
+    expect(await b.leggi('b1', 'condivisione.banca'), '{"attiva":true}');
+    await a.elimina('b1', 'condivisione.banca');
+    expect(await b.elenca('b1'), ['tel.banca']);
+    expect(await b.leggi('b1', 'condivisione.banca'), isNull);
+    // Anche se sparisce l'intera cartella.
+    await a.elimina('b1', 'tel.banca');
+    expect(await b.elenca('b1'), isEmpty);
+    expect(await b.leggi('b1', 'tel.banca'), isNull);
+  });
+
+  test(
+    'la condivisione spenta da un altro dispositivo risulta subito spenta',
+    () async {
+      final d = DropboxFinto();
+      CartellaDropbox nuova() => CartellaDropbox(
+        () async => ConnessioneDropbox(
+          chiaveApp: 'k',
+          tokenRinnovo: 'r1',
+          invia: d.invia,
+        ),
+        '/DuckySaving',
+      );
+      final a = nuova();
+      final b = nuova();
+      SessioneCondivisa su(CartellaDropbox c, String dispositivo) =>
+          SessioneCondivisa(
+            cartella: c,
+            budget: 'b1',
+            dispositivo: dispositivo,
+          );
+      await a.scrivi('b1', SessioneCondivisa.marcatore, '{"attiva":true}');
+      expect(await su(b, 'B').attiva(), isTrue);
+      await b.elenca('b1'); // il giro della sincronizzazione
+      expect(await su(b, 'B').attiva(), isTrue);
+      await a.elimina('b1', SessioneCondivisa.marcatore);
+      // Senza un nuovo giro di elenco, prima del controllo.
+      expect(await su(b, 'B').attiva(), isFalse);
+    },
+  );
 
   test('cartella col nome del budget: si trova per id e si rinomina', () async {
     final d = DropboxFinto();

@@ -68,13 +68,124 @@ class SpesePreviste extends StatelessWidget {
             ],
           ),
         );
+        final toccabile = InkWell(
+          onTap: () => mostraSpesePreviste(context),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            child: testo,
+          ),
+        );
         return telefono
             ? Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: testo,
+                padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: toccabile,
+                ),
               )
-            : testo;
+            : toccabile;
       },
+    );
+  }
+}
+
+/// L'elenco delle spese dietro "Previste fino a fine mese", con lo stesso
+/// totale mostrato nel Budget.
+Future<void> mostraSpesePreviste(BuildContext context) {
+  return showDialog<void>(
+    context: context,
+    builder: (contesto) => AlertDialog(
+      title: Text(
+        contesto.l.previsteElencoTitolo,
+        style: stile(dimensione: 20, peso: 700, titolo: true),
+      ),
+      contentPadding: const EdgeInsets.fromLTRB(0, 16, 0, 0),
+      content: SizedBox(
+        key: const Key('elenco-spese-previste'),
+        width: 520,
+        child: Osserva<List<SpesaPrevista>>(
+          carica: (db) => db.elencoSpesePreviste(),
+          caricamento: SizedBox(
+            height: 120,
+            child: Center(
+              child: CircularProgressIndicator(
+                semanticsLabel: contesto.l.caricamentoInCorso,
+              ),
+            ),
+          ),
+          builder: (context, spese) => _ElencoSpesePreviste(spese: spese),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(contesto).pop(),
+          child: Text(contesto.l.chiudi),
+        ),
+      ],
+    ),
+  );
+}
+
+class _ElencoSpesePreviste extends StatelessWidget {
+  const _ElencoSpesePreviste({required this.spese});
+
+  final List<SpesaPrevista> spese;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final totale = spese.fold(0, (s, x) => s + x.importo);
+    final variabili = spese.where((x) => x.importo <= 0).length;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Flexible(
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              for (final s in spese)
+                ListTile(
+                  dense: true,
+                  title: Text(
+                    s.beneficiario ?? l.previsteSenzaBeneficiario,
+                    style: stile(peso: 600),
+                  ),
+                  subtitle: Text(
+                    [
+                      dataCompleta(s.data),
+                      s.conto,
+                      if (s.categoria != null) s.categoria!,
+                    ].join(' · '),
+                    style: stile(dimensione: 12, colore: Colori.testoTenue),
+                  ),
+                  trailing: Text(
+                    s.importo > 0
+                        ? formattaImporto(s.importo, conValuta: true)
+                        : l.previsteImportoVariabile,
+                    style: stile(peso: 600),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const Divider(height: 1),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
+          child: Row(
+            key: const Key('totale-spese-previste'),
+            children: [
+              Text(l.previsteTotale, style: stile(peso: 700)),
+              const Spacer(),
+              Text(
+                formattaImporto(totale, conValuta: true) +
+                    (variabili > 0 ? l.previsteVariabili(variabili) : ''),
+                style: stile(peso: 700),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

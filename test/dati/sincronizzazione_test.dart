@@ -649,6 +649,48 @@ void main() {
       await sa.chiudi();
     });
 
+    test(
+      'budget protetto e dispositivo senza nome seguono la lingua',
+      () async {
+        final protezione = {
+          'versione': 1,
+          'kdf': 'argon2id',
+          'memoria': 8192,
+          'iterazioni': 1,
+          'parallelismo': 1,
+          'sale': base64.encode(List.filled(16, 1)),
+          'chiave': base64.encode(List.filled(60, 2)),
+          'modificata': 1,
+          'firma': base64.encode(List.filled(32, 3)),
+        };
+        await cartella.scrivi(
+          'protetto',
+          'budget.json',
+          jsonEncode({'protezione': protezione}),
+        );
+        final idCondiviso = (await RegistroSinc.budgetCondivisi(cartella))
+            .firstWhere((c) => c.id != 'protetto')
+            .id;
+        await cartella.scrivi(idCondiviso, 'senza-nome.json', '{}');
+        Lingua.imposta('en');
+        final condivisi = await RegistroSinc.budgetCondivisi(cartella);
+        expect(
+          condivisi.firstWhere((c) => c.id == 'protetto').nome,
+          'Password-protected budget',
+        );
+        expect([
+          for (final d in await ra.altriDispositivi(cartella)) d.nome,
+        ], contains('Device'));
+        Lingua.imposta('it');
+        expect(
+          (await RegistroSinc.budgetCondivisi(cartella))
+              .firstWhere((c) => c.id == 'protetto')
+              .nome,
+          'Budget protetto da password',
+        );
+      },
+    );
+
     test('un errore sconosciuto porta il testo tradotto davanti', () {
       Lingua.imposta('en');
       expect(

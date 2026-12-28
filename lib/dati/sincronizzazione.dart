@@ -37,129 +37,21 @@ import 'dart:io';
 import 'dart:math' show max;
 
 import 'package:drift/drift.dart';
-import 'package:flutter/foundation.dart'
-    show ChangeNotifier, debugPrint, visibleForTesting;
+import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
 import 'package:uuid/uuid.dart';
 
 import '../core/ricorrenza.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/contesto.dart';
+import 'cartella_sinc.dart';
 import 'cartelle_budget.dart';
 import 'dropbox.dart' show ErroreDropbox;
 import 'database.dart';
 import 'protezione.dart';
 
-/// Dove si scrivono e leggono i file della sincronizzazione. Su desktop è
-/// una cartella sincronizzata dal client di Dropbox ([CartellaLocale]).
-abstract interface class CartellaSinc {
-  /// Contenuto del file [nome] nella sottocartella [budget], `null` se non
-  /// c'è.
-  Future<String?> leggi(String budget, String nome);
-
-  /// Scrive (sostituendolo) il file [nome] nella sottocartella [budget].
-  Future<void> scrivi(String budget, String nome, String contenuto);
-
-  /// Aggiunge [contenuto] in fondo al file [nome] della sottocartella
-  /// [budget], creandolo se manca.
-  Future<void> aggiungi(String budget, String nome, String contenuto);
-
-  /// Dimensione in byte del file [nome], `null` se non c'è.
-  Future<int?> dimensione(String budget, String nome);
-
-  /// Elimina il file [nome], se c'è.
-  Future<void> elimina(String budget, String nome);
-
-  /// Nomi dei file nella sottocartella [budget].
-  Future<List<String>> elenca(String budget);
-
-  /// Sottocartelle presenti, cioè i budget condivisi.
-  Future<List<String>> budget();
-
-  /// Descrizione da mostrare (il percorso della cartella).
-  String get descrizione;
-}
-
-/// Una cartella del disco, di norma dentro quella di Dropbox.
-class CartellaLocale implements CartellaRinominabile {
-  CartellaLocale(this.percorso);
-
-  final String percorso;
-
-  @override
-  String get descrizione => percorso;
-
-  File _file(String budget, String nome) => File(
-    '$percorso${Platform.pathSeparator}$budget'
-    '${Platform.pathSeparator}$nome',
-  );
-
-  @override
-  Future<String?> leggi(String budget, String nome) async {
-    final f = _file(budget, nome);
-    if (!await f.exists()) return null;
-    return f.readAsString();
-  }
-
-  /// Scrive in un file temporaneo e poi lo rinomina: chi legge (o il client
-  /// di Dropbox) non vede mai un file scritto a metà.
-  @override
-  Future<void> scrivi(String budget, String nome, String contenuto) async {
-    final f = _file(budget, nome);
-    await f.parent.create(recursive: true);
-    final temporaneo = File('${f.path}.tmp');
-    await temporaneo.writeAsString(contenuto, flush: true);
-    await temporaneo.rename(f.path);
-  }
-
-  @override
-  Future<void> aggiungi(String budget, String nome, String contenuto) async {
-    final f = _file(budget, nome);
-    await f.parent.create(recursive: true);
-    await f.writeAsString(contenuto, mode: FileMode.append, flush: true);
-  }
-
-  @override
-  Future<int?> dimensione(String budget, String nome) async {
-    final f = _file(budget, nome);
-    return await f.exists() ? f.length() : null;
-  }
-
-  @override
-  Future<void> elimina(String budget, String nome) async {
-    final f = _file(budget, nome);
-    if (await f.exists()) await f.delete();
-  }
-
-  @override
-  Future<List<String>> elenca(String budget) async {
-    final d = Directory('$percorso${Platform.pathSeparator}$budget');
-    if (!await d.exists()) return [];
-    return [
-      await for (final e in d.list())
-        if (e is File) e.uri.pathSegments.last,
-    ];
-  }
-
-  @override
-  Future<void> rinominaSottocartella(String da, String a) async {
-    final sep = Platform.pathSeparator;
-    final destinazione = Directory('$percorso$sep$a');
-    if (await destinazione.exists()) {
-      throw FileSystemException('Cartella già presente', destinazione.path);
-    }
-    await Directory('$percorso$sep$da').rename(destinazione.path);
-  }
-
-  @override
-  Future<List<String>> budget() async {
-    final d = Directory(percorso);
-    if (!await d.exists()) return [];
-    return [
-      await for (final e in d.list())
-        if (e is Directory) e.uri.pathSegments.where((s) => s.isNotEmpty).last,
-    ];
-  }
-}
+// Il file è stato diviso: chi importa questo file vede ancora tutto.
+export 'cartella_sinc.dart';
+export 'sincronizzatore.dart';
 
 /// Un budget trovato nella cartella condivisa.
 class BudgetCondiviso {
@@ -827,7 +719,7 @@ class RegistroSinc {
     try {
       return Platform.localHostname;
     } catch (_) {
-      return 'Dispositivo';
+      return lCorrente.sncDispositivoSenzaNome;
     }
   }
 
@@ -1219,7 +1111,7 @@ class RegistroSinc {
         risultato.add(
           AltroDispositivo(
             id: id,
-            nome: (j['nome'] as String?) ?? 'Dispositivo',
+            nome: (j['nome'] as String?) ?? lCorrente.sncDispositivoSenzaNome,
             aggiornato: DateTime.tryParse((j['aggiornato'] as String?) ?? '')
                 ?.toLocal(),
           ),
@@ -1617,175 +1509,4 @@ class RegistroSinc {
     false => 0,
     _ => v,
   };
-}
-
-/// Tiene allineato un budget aperto con la cartella condivisa: all'avvio,
-/// poco dopo ogni modifica e a intervalli regolari.
-class Sincronizzatore {
-  Sincronizzatore(
-    this.db, {
-    required this.cartella,
-    this.nomeBudget,
-    this.intervallo = const Duration(seconds: 30),
-    this.attesaDopoModifica = const Duration(seconds: 3),
-  }) : registro = RegistroSinc(db);
-
-  final DatabaseDuckySaving db;
-  final RegistroSinc registro;
-  final CartellaSinc cartella;
-
-  /// Nome del budget, scritto nella cartella per chi vuole collegarsi.
-  String? nomeBudget;
-  final Duration intervallo;
-  final Duration attesaDopoModifica;
-
-  /// Stato da mostrare nell'interfaccia.
-  final stato = StatoSinc();
-
-  Timer? _periodico;
-  Timer? _rinvio;
-  StreamSubscription<void>? _iscrizione;
-  Future<EsitoSinc>? _inCorso;
-  bool _chiuso = false;
-
-  /// Primo giro e poi i giri automatici.
-  Future<void> avvia() async {
-    await registro.prepara();
-    await sincronizza();
-    if (_chiuso) return;
-    _periodico = Timer.periodic(intervallo, (_) => sincronizza());
-    _iscrizione = db.modifiche().listen((_) {
-      if (_applicando) return;
-      _modifiche++;
-      stato._attesa();
-      _rinvio?.cancel();
-      _rinvio = Timer(attesaDopoModifica, sincronizza);
-    });
-  }
-
-  /// Quante modifiche locali sono state notate: se aumentano durante un giro,
-  /// alla fine resta qualcosa da inviare.
-  int _modifiche = 0;
-
-  bool _applicando = false;
-
-  /// Un giro completo: prima riceve, poi invia. Se un giro è già in corso
-  /// restituisce quello.
-  Future<EsitoSinc> sincronizza() {
-    if (_chiuso) {
-      return Future.value(const EsitoSinc(ricevute: 0, inviate: 0));
-    }
-    return _inCorso ??= _giro().whenComplete(() => _inCorso = null);
-  }
-
-  Future<EsitoSinc> _giro() async {
-    stato._aggiorna(inCorso: true);
-    final modifiche = _modifiche;
-    try {
-      final c = cartella;
-      if (c is CartellaCifrata) {
-        final budget = (await registro.info()).budgetId;
-        if (budget != null) await c.allineaProtezione(budget);
-      }
-      _applicando = true;
-      final ricevute = await registro.ricevi(cartella);
-      // Le notifiche delle modifiche ricevute arrivano dopo questo punto:
-      // si aspetta un giro del ciclo degli eventi prima di riascoltarle.
-      await Future<void>.delayed(Duration.zero);
-      _applicando = false;
-      final inviate = await registro.invia(cartella, nomeBudget: nomeBudget);
-      stato.inAttesa = _modifiche != modifiche;
-      stato._aggiorna(inCorso: false, ultima: DateTime.now(), errore: null);
-      return EsitoSinc(ricevute: ricevute, inviate: inviate);
-    } catch (e) {
-      _applicando = false;
-      // Il testo grezzo resta nel log di debug; all'utente va quello tradotto.
-      debugPrint('Sincronizzazione non riuscita: $e');
-      stato._aggiorna(
-        inCorso: false,
-        errore: testoErroreSinc(e),
-        eliminato: e is BudgetSostituito && e.eliminato,
-      );
-      return const EsitoSinc(ricevute: 0, inviate: 0);
-    }
-  }
-
-  /// Prima di chiudere l'app: scrive subito le modifiche in attesa e
-  /// restituisce l'errore, o `null` se è andato tutto bene. Non ferma la
-  /// sincronizzazione, perché la chiusura si può ancora annullare.
-  Future<String?> scriviPrimaDiUscire({
-    Duration limite = const Duration(seconds: 15),
-  }) {
-    Future<String?> scrivi() async {
-      _rinvio?.cancel();
-      // Un giro già in corso può aver inviato prima dell'ultima modifica.
-      await _inCorso;
-      await sincronizza();
-      final errore = stato.errore;
-      if (errore != null) {
-        // Il giro si ferma se non riesce a ricevere: l'invio si tenta lo
-        // stesso.
-        try {
-          await registro.invia(cartella, nomeBudget: nomeBudget);
-        } catch (_) {
-          // L'errore da mostrare è quello del giro.
-        }
-      }
-      return errore;
-    }
-
-    return scrivi().timeout(
-      limite,
-      onTimeout: () => lCorrente.sncCartellaNonRisponde,
-    );
-  }
-
-  /// Ferma i giri automatici; se c'erano modifiche da scrivere, le scrive.
-  Future<void> chiudi() async {
-    if (_chiuso) return;
-    _periodico?.cancel();
-    _rinvio?.cancel();
-    await _iscrizione?.cancel();
-    await _inCorso;
-    try {
-      await registro.invia(cartella, nomeBudget: nomeBudget);
-    } catch (_) {
-      // Si riproverà alla prossima apertura.
-    }
-    _chiuso = true;
-  }
-}
-
-/// Ultimo esito della sincronizzazione, per l'interfaccia.
-class StatoSinc extends ChangeNotifier {
-  bool inCorso = false;
-  DateTime? ultima;
-  String? errore;
-
-  /// Vero se ci sono modifiche locali non ancora inviate.
-  bool inAttesa = false;
-
-  void _attesa() {
-    if (inAttesa) return;
-    inAttesa = true;
-    notifyListeners();
-  }
-
-  /// Vero se un altro dispositivo ha eliminato il budget dalla cartella.
-  bool eliminato = false;
-
-  void _aggiorna({
-    bool? eliminato,
-    required bool inCorso,
-    DateTime? ultima,
-    Object? errore = _nessuno,
-  }) {
-    this.inCorso = inCorso;
-    if (eliminato != null) this.eliminato = eliminato;
-    if (ultima != null) this.ultima = ultima;
-    if (!identical(errore, _nessuno)) this.errore = errore as String?;
-    notifyListeners();
-  }
-
-  static const _nessuno = Object();
 }
