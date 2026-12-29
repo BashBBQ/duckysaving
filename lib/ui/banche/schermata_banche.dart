@@ -898,7 +898,12 @@ class _SchermataBancheState extends State<SchermataBanche> {
         collegamenti,
         {for (final c in await db.select(db.conti).get()) c.id: c},
         saldiApp,
-        {for (final c in collegamenti) c.id: await segretiBanca.saldi(c.id)},
+        {
+          for (final c in collegamenti)
+            c.id:
+                SaldiBanca.daJsonSalvato(c.saldi) ??
+                await segretiBanca.saldi(c.id),
+        },
         {
           for (final c in collegamenti)
             c.contoId: await db.movimentiInAttesaBanca(c.contoId),
@@ -961,6 +966,7 @@ class _SchermataBancheState extends State<SchermataBanche> {
                       dati.saldiApp[c.contoId] ?? 0,
                       inAttesa: dati.inAttesa[c.contoId] ?? const [],
                       sospesi: dati.sospesi[c.id] ?? const [],
+                      ora: DateTime.now(),
                       accantonati: [
                         for (final id
                             in dati.accantonati[c.id] ?? const <String>[])

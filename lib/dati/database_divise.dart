@@ -320,7 +320,8 @@ extension DiviseDatabase on DatabaseDuckySaving {
   ///
   /// La spesa di una categoria è quella netta del mese (i rimborsi oltre la
   /// spesa contano zero), senza trasferimenti tra conti del budget. Le
-  /// ricorrenti sono le sole uscite con categoria; quelle a importo variabile
+  /// ricorrenti contano come in [elencoSpesePreviste] (uscite e trasferimenti
+  /// verso conti fuori budget, con categoria); quelle a importo variabile
   /// (zero) non contano.
   Future<List<({String categoriaId, int attuale, int nuovo})>>
   anteprimaRiempimento(
@@ -357,10 +358,14 @@ extension DiviseDatabase on DatabaseDuckySaving {
         nuovi = {for (final id in ids) id: mediaSpesa(spesa[id]!, mese, mesi)};
       case RiempimentoBudget.ricorrenti:
         nuovi = {for (final id in ids) id: 0};
+        final fuori = {
+          for (final c in await select(conti).get())
+            if (c.fuoriBudget) c.id,
+        };
         for (final r in await select(ricorrenze).get()) {
           final id = r.categoriaId;
           if (r.inPausa ||
-              r.tipo != TipoMovimento.uscita ||
+              !ricorrenzaContaComeSpesa(r, fuori) ||
               !nuovi.containsKey(id)) {
             continue;
           }

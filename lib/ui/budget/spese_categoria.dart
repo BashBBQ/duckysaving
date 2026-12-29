@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /// Le transazioni che formano lo speso di una categoria in un mese, aperte
-/// toccando la cifra "Speso" nel Budget.
+/// toccando la cifra "Speso" nel Budget o una categoria nel Report.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/filtro_report.dart';
 import '../../core/importo.dart';
 import '../../core/mese.dart';
 import '../../dati/database.dart';
@@ -20,20 +21,52 @@ Future<void> mostraSpeseCategoria(
   BuildContext context,
   Categoria categoria,
   Mese mese,
-) {
+) => _mostraElenco(
+  context,
+  titolo: '${categoria.nome} · ${titoloMese(mese)}',
+  chiave: (categoria.id, mese),
+  carica: (db) => db.movimentiCategoria(categoria.id, mese),
+  vuoto: context.l.nessunaSpesaCategoria(mese.nome),
+);
+
+/// Le transazioni di una categoria nel periodo del Report, con i suoi filtri.
+/// [categoriaId] `null` sono le uscite senza categoria.
+Future<void> mostraSpeseReport(
+  BuildContext context, {
+  required String? categoriaId,
+  required String nome,
+  required Mese inizio,
+  required Mese fine,
+  required FiltroReport filtro,
+}) => _mostraElenco(
+  context,
+  titolo: '$nome · ${titoloPeriodo(inizio, fine)}',
+  chiave: (categoriaId, inizio, fine, filtro),
+  carica: (db) =>
+      db.movimentiReportCategoria(categoriaId, inizio, fine, filtro: filtro),
+  vuoto: context.l.nessunaSpesaPeriodo,
+);
+
+Future<void> _mostraElenco(
+  BuildContext context, {
+  required String titolo,
+  required Object chiave,
+  required Future<List<RigaRegistro>> Function(DatabaseDuckySaving) carica,
+  required String vuoto,
+}) {
   return showDialog<void>(
     context: context,
     builder: (contesto) => AlertDialog(
       title: Text(
-        '${categoria.nome} · ${titoloMese(mese)}',
+        titolo,
         style: stile(dimensione: 20, peso: 700, titolo: true),
       ),
       contentPadding: const EdgeInsets.fromLTRB(0, 16, 0, 0),
       content: SizedBox(
         width: 520,
         child: Osserva<List<RigaRegistro>>(
-          chiave: (categoria.id, mese),
-          carica: (db) => db.movimentiCategoria(categoria.id, mese),
+          chiave: chiave,
+          carica: carica,
           caricamento: SizedBox(
             height: 120,
             child: Center(
@@ -42,7 +75,7 @@ Future<void> mostraSpeseCategoria(
               ),
             ),
           ),
-          builder: (context, righe) => _ElencoSpese(righe: righe, mese: mese),
+          builder: (context, righe) => _ElencoSpese(righe: righe, vuoto: vuoto),
         ),
       ),
       actions: [
@@ -56,10 +89,12 @@ Future<void> mostraSpeseCategoria(
 }
 
 class _ElencoSpese extends StatefulWidget {
-  const _ElencoSpese({required this.righe, required this.mese});
+  const _ElencoSpese({required this.righe, required this.vuoto});
 
   final List<RigaRegistro> righe;
-  final Mese mese;
+
+  /// Il testo da mostrare senza transazioni.
+  final String vuoto;
 
   @override
   State<_ElencoSpese> createState() => _ElencoSpeseState();
@@ -71,14 +106,10 @@ class _ElencoSpeseState extends State<_ElencoSpese> {
   @override
   Widget build(BuildContext context) {
     final righe = widget.righe;
-    final mese = widget.mese;
     if (righe.isEmpty) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-        child: Text(
-          context.l.nessunaSpesaCategoria(mese.nome),
-          style: stile(colore: Colori.testoTenue),
-        ),
+        child: Text(widget.vuoto, style: stile(colore: Colori.testoTenue)),
       );
     }
     final speso = -righe.fold(0, (s, r) => s + r.importo);

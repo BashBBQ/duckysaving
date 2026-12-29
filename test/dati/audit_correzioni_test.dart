@@ -6,6 +6,7 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:duckysaving/core/movimenti_banca.dart';
 import 'package:duckysaving/core/ricorrenza.dart';
+import 'package:duckysaving/core/saldo_banca.dart';
 import 'package:duckysaving/dati/database.dart';
 import 'package:duckysaving/dati/protezione.dart';
 import 'package:duckysaving/dati/sincronizzazione.dart';
@@ -48,6 +49,25 @@ void main() {
         importo: -100,
         beneficiario: nome,
       );
+
+  test('il saldo della banca non entra in «Annulla»', () async {
+    await db.salvaCollegamentoBanca(
+      uid: 'c1',
+      contoId: conto,
+      banca: 'ING',
+      descrizione: 'IT00',
+      scadenzaConsenso: DateTime(2027, 6, 1),
+    );
+    await db.annulla.dimentica();
+    await spesa(db, 'PC');
+    // Oltre l'intervallo che unisce le righe in una sola operazione.
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    await db.salvaSaldiBanca('c1', SaldiBanca(letti: DateTime(2026, 12, 28)));
+
+    await db.annulla.annulla();
+
+    expect(await nomi(db), isEmpty);
+  });
 
   test(
     'annulla dopo la sincronizzazione non tocca le righe ricevute',

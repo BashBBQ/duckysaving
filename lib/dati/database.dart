@@ -65,7 +65,7 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
   late final RegistroAnnulla annulla = RegistroAnnulla(this);
 
   @override
-  int get schemaVersion => 20;
+  int get schemaVersion => 21;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -200,6 +200,9 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
         await aggiungi(ricorrenze, ricorrenze.importoDaBanca);
       }
       if (da < 20) await _soloGiorni(da);
+      if (da >= 10 && da < 21) {
+        await aggiungi(collegamentiBanca, collegamentiBanca.saldi);
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

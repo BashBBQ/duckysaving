@@ -185,7 +185,7 @@ class AggiornatoreBanche extends ChangeNotifier {
             uid = (await segretiBanca.sessione(c.id))!.uid;
             righe = await client.movimenti(uid, dal);
           }
-          await _leggiSaldi(client, c.id, uid);
+          await _leggiSaldi(client, db, c, uid);
           final esito = await db.importaMovimentiBanca(
             c.contoId,
             movimentiDaJson(righe),
@@ -245,17 +245,23 @@ class AggiornatoreBanche extends ChangeNotifier {
   }
 }
 
-/// Legge i saldi della banca e li tiene sul dispositivo. Un errore qui non
-/// ferma lo scarico: se la banca non li dà, resta il saldo di prima, oppure
-/// «nessun saldo» se non ce n'era.
-Future<void> _leggiSaldi(EnableBanking client, String id, String uid) async {
+/// Legge i saldi della banca e li scrive nel budget (si sincronizzano). Un
+/// errore qui non ferma lo scarico: se la banca non li dà, resta il saldo di
+/// prima (anche quello vecchio del portachiavi), oppure «nessun saldo» se non
+/// ce n'era.
+Future<void> _leggiSaldi(
+  EnableBanking client,
+  DatabaseDuckySaving db,
+  CollegamentoBanca c,
+  String uid,
+) async {
   final ora = DateTime.now();
   try {
     final saldi = saldiDaJson(await client.saldi(uid), quando: ora);
-    await segretiBanca.salvaSaldi(id, saldi);
+    await db.salvaSaldiBanca(c.id, saldi);
   } on ErroreBanca {
-    if (await segretiBanca.saldi(id) == null) {
-      await segretiBanca.salvaSaldi(id, SaldiBanca(letti: ora));
+    if (c.saldi == null && await segretiBanca.saldi(c.id) == null) {
+      await db.salvaSaldiBanca(c.id, SaldiBanca(letti: ora));
     }
   }
 }

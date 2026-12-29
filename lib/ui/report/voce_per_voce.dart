@@ -96,56 +96,79 @@ class _SchedaGruppo extends StatelessWidget {
                 Text(euro(gruppo.totale), style: stile(peso: 600, cifre: true)),
               ],
             ),
-            for (final v in gruppo.voci) ...[
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      dati.nomeCategoria(
-                        v.categoriaId,
-                        context.l.senzaCategoria,
+            for (final v in gruppo.voci) _voce(context, v),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Una categoria con la sua barretta; toccandola si vedono le transazioni
+  /// del periodo.
+  Widget _voce(BuildContext context, VoceDistribuzione v) {
+    final nome = dati.nomeCategoria(v.categoriaId, context.l.senzaCategoria);
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Tooltip(
+        message: context.l.vediLeSpese,
+        waitDuration: const Duration(milliseconds: 500),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(4),
+          onTap: () => mostraSpeseReport(
+            context,
+            categoriaId: v.categoriaId,
+            nome: nome,
+            inizio: dati.report.inizio,
+            fine: dati.report.fine,
+            filtro: StatoApp.leggi(context).filtroReport,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(child: Text(nome)),
+                    const SizedBox(width: 10),
+                    Text(
+                      percentuale(Distribuzione.millesimi(v.importo, totale)),
+                      style: stile(
+                        dimensione: 12,
+                        colore: Colori.testoTenue,
+                        cifre: true,
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    percentuale(Distribuzione.millesimi(v.importo, totale)),
-                    style: stile(
-                      dimensione: 12,
-                      colore: Colori.testoTenue,
-                      cifre: true,
+                    const SizedBox(width: 8),
+                    Text(
+                      euro(v.importo),
+                      style: stile(colore: Colori.testoTenue, cifre: true),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    euro(v.importo),
-                    style: stile(colore: Colori.testoTenue, cifre: true),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 3),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(3),
-                child: SizedBox(
-                  height: 6,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      ColoredBox(color: Colori.bordo),
-                      FractionallySizedBox(
-                        alignment: Alignment.centerLeft,
-                        widthFactor: massimo == 0
-                            ? 0
-                            : (v.importo / massimo).clamp(0.0, 1.0),
-                        child: ColoredBox(color: colore),
-                      ),
-                    ],
+                  ],
+                ),
+                const SizedBox(height: 3),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(3),
+                  child: SizedBox(
+                    height: 6,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        ColoredBox(color: Colori.bordo),
+                        FractionallySizedBox(
+                          alignment: Alignment.centerLeft,
+                          widthFactor: massimo == 0
+                              ? 0
+                              : (v.importo / massimo).clamp(0.0, 1.0),
+                          child: ColoredBox(color: colore),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ],
+              ],
+            ),
+          ),
         ),
       ),
     );

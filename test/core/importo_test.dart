@@ -154,7 +154,13 @@ void _calcoli() {
       expect(calcolaImporto('/4', base: 20000), 5000);
       expect(calcolaImporto('+50*2', base: 20000), 30000);
       expect(calcolaImporto('+50'), 5000);
-      expect(calcolaImporto('-50', base: 20000), -5000);
+      expect(calcolaImporto('-50', base: 20000), 15000);
+      expect(calcolaImporto('-50+10', base: 20000), 16000);
+      expect(calcolaImporto('- 10*2', base: 20000), 18000);
+      // Il meno tipografico è il segno di un importo scritto dall'app.
+      expect(calcolaImporto('−50,00', base: 20000), -5000);
+      expect(calcolaImporto('0-50', base: 20000), -5000);
+      expect(calcolaImporto('-50'), -5000);
       expect(calcolaImporto('200,00+50', base: 20000), 25000);
     });
     test('errori', () {

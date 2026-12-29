@@ -170,12 +170,6 @@ class SegretiBanca {
     }
   }
 
-  Future<void> salvaSaldi(String collegamento, SaldiBanca saldi) async {
-    try {
-      await portachiavi.scrivi(_saldo(collegamento), saldi.toJson());
-    } catch (_) {}
-  }
-
   Future<void> eliminaSaldi(String collegamento) async {
     try {
       await portachiavi.elimina(_saldo(collegamento));

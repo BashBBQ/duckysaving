@@ -537,7 +537,11 @@ class _Attiva extends StatelessWidget {
                 const SizedBox(height: 16),
                 if (sinc == null)
                   Text(
-                    context.l.sncPartiraApertura,
+                    stato.protezioneSincIllegibile
+                        ? context.l.sncProtezioneIllegibile
+                        : stato.erroreSinc != null
+                        ? context.l.sncNonPartita(stato.erroreSinc!)
+                        : context.l.sncPartiraApertura,
                     style: stile(colore: Colori.testoTenue),
                   )
                 else

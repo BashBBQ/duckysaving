@@ -56,7 +56,14 @@ cerca "token o chiavi" '(sl\.[A-Za-z0-9_-]{30,}|ghp_[A-Za-z0-9]{20,}|github_pat_
 cerca "IBAN reali (ammessi solo IT00… e quello di esempio IT60X0542811101000000123456)" 'IT(0[1-9]|[1-9][0-9])[A-Z][0-9]{10}[0-9A-Z]{12}' --exclude=enable_banking_test.dart
 cerca "email personali" '[A-Za-z0-9._%+-]+@(gmail|outlook|hotmail|yahoo|libero|icloud)\.[a-z]+' -i --exclude=THIRD_PARTY_LICENSES
 cerca "riferimenti a Claude o Anthropic" '(claude|anthropic)' -i
-cerca "nome o email del proprietario" '(vinsmano|\bVinS\b)' -i
+# Il nome e l'email del proprietario non stanno nel repository: l'espressione
+# regolare è in un file locale (una riga, estesa, senza distinzione di maiuscole).
+DATI="${DATI_PERSONALI:-$HOME/.duckysaving-firma/dati_personali.txt}"
+if [ -s "$DATI" ]; then
+  cerca "nome o email del proprietario" "$(head -n1 "$DATI")" -i
+else
+  segnala "manca il file con nome ed email da cercare ($DATI): crearlo prima di pubblicare"
+fi
 # UUID: ammessi solo quelli fittizi dei test
 UUID="$(grep -rIhoiE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' "$TMP" --exclude=pubspec.lock --exclude=runner.exe.manifest 2>/dev/null | sort -u | grep -vE '^(11111111-1111-4111-8111-111111111111|00000000-0000-4000-8000-000000000000|0f8fad5b-d9cb-469f-a165-70867728950e)$' || true)"
 [ -z "$UUID" ] || segnala "UUID da controllare (possibile Application ID): $UUID"

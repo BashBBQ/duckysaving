@@ -256,6 +256,12 @@ class _SchermataImportaState extends State<SchermataImporta> {
     final EsitoImportazione esito;
     try {
       if (nuovo == null) {
+        // Sostituire i dati è irreversibile: prima una copia; se non riesce,
+        // non si tocca nulla.
+        final voce = stato.budget;
+        if (!vuoto && voce != null) {
+          await stato.archivio?.salvaCopia(voce, stato.db);
+        }
         esito = await importaYnab4(stato.db, piano);
         await stato.db.generaRicorrenti();
       } else {

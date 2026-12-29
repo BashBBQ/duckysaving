@@ -144,7 +144,7 @@ Sul telefono il tocco sul nome di una categoria apre le sue spese del mese; il t
 ### Assegnare
 
 - Il pulsante **"Assegna"** accanto a "Da assegnare" chiede la categoria e l'importo da aggiungere.
-- Toccando una categoria si apre la sua finestra: lì cambi l'assegnato del mese. Nel campo, **Invio** fa il calcolo (`100 + 100` diventa 200,00; `+50` parte dall'assegnato) e un secondo Invio salva; senza calcoli Invio salva subito.
+- Toccando una categoria si apre la sua finestra: lì cambi l'assegnato del mese. Nel campo, **Invio** fa il calcolo (`100 + 100` diventa 200,00; `+50` e `-50` aggiungono e tolgono dall'assegnato; per scrivere proprio −50 digita `0-50`) e un secondo Invio salva; senza calcoli Invio salva subito.
 - L'icona con l'orologio assegna **"Come il mese scorso"** o con la **"Media degli ultimi 3 mesi"**, per una categoria, per un gruppo o per tutte (con conferma).
 - **Promemoria di fine mese:** negli ultimi 5 giorni del mese in corso un avviso nel Budget dice quanto resta da assegnare e quante categorie sono in negativo; la **×** lo chiude per quel mese, su quel dispositivo.
 - **Menu sull'assegnato** (tasto destro sulla cifra «Assegnato» di una categoria o di un gruppo; sul telefono pressione lunga sul disponibile): **Come lo speso**, **Come il mese scorso**, **Media degli ultimi 3 mesi**, **Azzera**. Per una categoria vale subito, per un gruppo chiede conferma. «Come lo speso» c'è solo se nel mese si è speso, ed è anche nella finestra della categoria.
@@ -248,7 +248,7 @@ Le transazioni già nel registro vengono riconosciute e non si duplicano. Il pia
 
 Il Report riguarda il periodo che finisce nel mese scelto: **Mese singolo**, **Tre mesi**, **Sei mesi**, **Da inizio anno** o **Dodici mesi**. Le schede:
 
-- **Dove vanno i soldi:** entrate, uscite e differenza; la barra delle entrate divisa per gruppi; i diagrammi a flusso delle entrate (verso gruppi e categorie) e delle uscite (dai conti alle categorie), con **Schermo intero** (sul telefono ruotato in verticale, con zoom a due dita) e **Condividi immagine** (telefono) o **Salva immagine** (desktop, PNG); le categorie voce per voce. L'interruttore **Assegnato/Speso** cambia la misura. Con Assegnato in alto c'è anche **speso nelle categorie**, per confrontare le due cifre. Con Assegnato, senza filtri, contano anche i soldi **già disponibili** (avanzo dei mesi prima e saldi iniziali) e il resto è il «Da assegnare» del Budget.
+- **Dove vanno i soldi:** entrate, uscite e differenza; la barra delle entrate divisa per gruppi; i diagrammi a flusso delle entrate (verso gruppi e categorie) e delle uscite (dai conti alle categorie), con **Schermo intero** (sul telefono ruotato in verticale, con zoom a due dita) e **Condividi immagine** (telefono) o **Salva immagine** (desktop, PNG); le categorie voce per voce: toccando una categoria si vedono le sue transazioni del periodo. L'interruttore **Assegnato/Speso** cambia la misura. Con Assegnato in alto c'è anche **speso nelle categorie**, per confrontare le due cifre. Con Assegnato, senza filtri, contano anche i soldi **già disponibili** (avanzo dei mesi prima e saldi iniziali) e il resto è il «Da assegnare» del Budget.
 - **Beneficiari:** a chi vanno i soldi; toccando un beneficiario si vedono le transazioni.
 - **Andamento:** la spesa mese per mese in colonne divise per gruppo, con la media.
 - **Entrate e uscite:** tabella mese per mese con media, totale e netto; i gruppi si aprono nelle categorie.

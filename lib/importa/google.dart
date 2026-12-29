@@ -4,6 +4,7 @@
 /// con "Chiunque abbia il link" (o pubblicati sul web).
 library;
 
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -51,20 +52,22 @@ typedef ScaricaFoglio = Future<({int stato, Uint8List corpo})> Function(
 Future<({int stato, Uint8List corpo})> _scaricaReale(Uri uri) async {
   final client = HttpClient()..connectionTimeout = const Duration(seconds: 20);
   try {
-    final richiesta = await client.getUrl(uri);
-    final risposta = await richiesta.close().timeout(
-      const Duration(seconds: 60),
-    );
-    final byte = BytesBuilder(copy: false);
-    await for (final pezzo in risposta) {
-      byte.add(pezzo);
-      if (byte.length > dimensioneMassimaFoglio) {
-        throw FoglioNonValido((l) => l.impErrGoogleTroppoGrande);
+    // Un solo limite per intestazioni e contenuto: una connessione che si
+    // ferma a metà non deve tenere la schermata in attesa.
+    return await () async {
+      final richiesta = await client.getUrl(uri);
+      final risposta = await richiesta.close();
+      final byte = BytesBuilder(copy: false);
+      await for (final pezzo in risposta) {
+        byte.add(pezzo);
+        if (byte.length > dimensioneMassimaFoglio) {
+          throw FoglioNonValido((l) => l.impErrGoogleTroppoGrande);
+        }
       }
-    }
-    return (stato: risposta.statusCode, corpo: byte.takeBytes());
+      return (stato: risposta.statusCode, corpo: byte.takeBytes());
+    }().timeout(const Duration(seconds: 120));
   } finally {
-    client.close();
+    client.close(force: true);
   }
 }
 
@@ -90,6 +93,8 @@ Future<Uint8List> scaricaFoglioGoogle(
     }
     throw FoglioNonValido((l) => l.impErrGoogleNonDato);
   } on SocketException {
+    throw FoglioNonValido((l) => l.impErrGoogleRete);
+  } on TimeoutException {
     throw FoglioNonValido((l) => l.impErrGoogleRete);
   } on HttpException catch (e) {
     throw FoglioNonValido((l) => l.impErrScaricamento(e.message));

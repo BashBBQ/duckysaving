@@ -152,7 +152,7 @@ void invioImporto(
   final operatore = RegExp(r'[+\-−*/×÷x:()]');
   final calcolo =
       operatore.hasMatch(testo.replaceFirst(RegExp(r'^[-−]'), '')) ||
-      (base != null && RegExp(r'^[+*/×÷x:]').hasMatch(testo));
+      (base != null && parteDalValore(testo));
   if (calcolo) {
     try {
       final risultato = formattaImporto(calcolaImporto(testo, base: base));

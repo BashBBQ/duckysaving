@@ -175,7 +175,7 @@ void main() {
   test('giorni a 10 lettere, istanti invariati, copia verificata', () async {
     await preparaVersione19();
     await migra();
-    expect(versione(), 20);
+    expect(versione(), 21);
     expect(leggi(vecchie.keys), attese());
     expect(leggi(istanti.keys), istanti);
     // La copia è il database di prima, intatto.
@@ -203,7 +203,7 @@ void main() {
     grezzo.execute('PRAGMA user_version = 19');
     grezzo.close();
     await migra();
-    expect(versione(), 20);
+    expect(versione(), 21);
     expect(leggi(vecchie.keys), attese());
     expect(leggi(istanti.keys), istanti);
   });
@@ -257,7 +257,7 @@ void main() {
     ripara.execute('DROP TRIGGER blocca');
     ripara.close();
     await migra();
-    expect(versione(), 20);
+    expect(versione(), 21);
     expect(leggi(vecchie.keys), attese());
     expect(leggi(vecchie.keys, da: copia()), vecchie);
   });
@@ -266,7 +266,7 @@ void main() {
     final chiave = 'ab' * 32;
     await preparaVersione19(chiave: chiave);
     await migra(chiave);
-    expect(versione(chiave: chiave), 20);
+    expect(versione(chiave: chiave), 21);
     expect(leggi(vecchie.keys, chiave: chiave), attese());
     expect(leggi(istanti.keys, chiave: chiave), istanti);
     expect(versione(chiave: chiave, da: copia()), 19);

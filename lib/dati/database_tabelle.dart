@@ -195,6 +195,11 @@ class CollegamentiBanca extends Table {
   /// a parità, per descrizione.
   IntColumn get ordine => integer().withDefault(const Constant(0))();
 
+  /// Ultimi saldi letti dalla banca (JSON di `SaldiBanca`, con data e ora
+  /// dello scarico): viaggiano con il budget, così ogni dispositivo vede gli
+  /// stessi. `null` = ancora nessuno.
+  TextColumn get saldi => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }

@@ -125,6 +125,17 @@ extension BancheDatabase on DatabaseDuckySaving {
         ),
       );
 
+  /// Salva i saldi letti dalla banca per il collegamento [uid]: stanno nel
+  /// budget e si sincronizzano, con la data e l'ora dello scarico. Fuori da
+  /// «Annulla»: non è una scelta dell'utente e non deve prendere il posto
+  /// della sua ultima modifica.
+  Future<void> salvaSaldiBanca(String uid, SaldiBanca saldi) =>
+      annulla.senzaRegistrare(
+        () => (update(collegamentiBanca)..where((c) => c.id.equals(uid))).write(
+          CollegamentiBancaCompanion(saldi: Value(saldi.toJson())),
+        ),
+      );
+
   Future<void> eliminaCollegamentoBanca(String uid) =>
       (delete(collegamentiBanca)..where((c) => c.id.equals(uid))).go();
 

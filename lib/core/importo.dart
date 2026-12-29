@@ -160,17 +160,24 @@ int analizzaImporto(String testo) {
 /// Il calcolo è esatto, con frazioni di interi, senza `double`; solo il
 /// risultato finale si arrotonda al centesimo (a metà si va via dallo zero).
 ///
-/// Se [base] è indicato e il testo comincia con `+`, moltiplicazione o
-/// divisione, il calcolo parte da [base]: con base 20000 (200,00) il testo
-/// "+50" dà 25000. Un `-` iniziale resta il segno di un numero negativo.
+/// Se [base] è indicato e il testo comincia con un operatore (vedi
+/// [parteDalValore]), il calcolo parte da [base]: con base 20000 (200,00) il
+/// testo "+50" dà 25000 e "-50" dà 15000.
 int calcolaImporto(String testo, {int? base}) {
   final t = testo
       .replaceAll('€', '')
       .replaceAll(RegExp(r'\s'), '')
       .replaceAll(segnoMeno, '-');
   if (t.isEmpty) throw ImportoNonValido(testo);
-  return _Espressione(t, testo, base).calcola();
+  return _Espressione(t, testo, parteDalValore(testo) ? base : null).calcola();
 }
+
+/// Se [testo] comincia con un operatore, e quindi parte dal valore già
+/// presente nel campo. Vale il `-` della tastiera; il meno tipografico `−` è
+/// invece il segno degli importi scritti dall'app ([formattaImporto]).
+bool parteDalValore(String testo) =>
+    RegExp(r'^[+\-*/×÷x:]')
+        .hasMatch(testo.replaceAll('€', '').replaceAll(RegExp(r'\s'), ''));
 
 /// Frazione esatta con [BigInt].
 class _Frazione {
@@ -249,7 +256,7 @@ class _Espressione {
   _Frazione _fattore() {
     final c = _c;
     // Un operatore all'inizio parte dal valore attuale, se c'è.
-    if (_i == 0 && _base != null && c != null && '+*×x/÷:'.contains(c)) {
+    if (_i == 0 && _base != null && c != null && '+-*×x/÷:'.contains(c)) {
       return _Frazione(BigInt.from(_base), BigInt.from(100));
     }
     if (c == '-') {

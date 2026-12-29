@@ -334,6 +334,7 @@
   "obiettivoAlMese": " · €{quota} a month",
   "nessunaSpesaCategoria": "No expenses in this category in {mese}.",
   "nTransazioni": "{n, plural, =1{1 transaction} other{{n} transactions}}",
+  "nessunaSpesaPeriodo": "No spending in this category in the period.",
   "spesoImporto": "Spent {importo}",
   "entrateRiducono": "Income in the category, such as refunds, reduces what was spent.",
   "parteDiImporto": "part of {importo}",
@@ -542,7 +543,7 @@
   "rpGiornoPerGiorno": "{mese}, day by day",
   "rpSpGiorno": "Each day shows the variable spending and is colored against the month's average; tap it to see its transactions.",
   "rpVocePerVoce": "Item by item",
-  "rpSpVoce": "The bars are all on the same scale: the largest category is the reference.",
+  "rpSpVoce": "The bars are all on the same scale: the largest category is the reference. Tap a category to see its transactions.",
   "rpRestoOltreDisponibili": "Assigned beyond the available money",
   "rpRestoEntrateNonAssegnate": "Unassigned income",
   "rpRestoOltreEntrate": "Assigned beyond income",
@@ -742,6 +743,7 @@
   "bnIncollaCodiceSpiega": "In the browser, sign in to {banca} and authorize. At the end a DuckySaving page opens with a code: copy it and paste it here (the whole address of the page works too).",
   "bnCodice": "Code",
   "bnContinua": "Continue",
+  "bnSaldoVecchio": "Balance from more than a day ago: update from the bank to read it again.",
   "bnSaldiCoincidono": "The balances match.",
   "bnEtichettaDifferenza": "Difference",
   "bnInAttesaAccredito": "Pending credit",
@@ -914,6 +916,13 @@
   "sncCartellaCondivisaIntestazione": "SHARED FOLDER",
   "sncBudgetProtetto": "Budget protected by a password: the files in the shared folder are encrypted.",
   "sncPartiraApertura": "Syncing will start the next time you open the app.",
+  "sncNonPartita": "Syncing did not start: {errore}",
+  "@sncNonPartita": {
+    "placeholders": {
+      "errore": {"type": "String"}
+    }
+  },
+  "sncProtezioneIllegibile": "The budget protection file cannot be read, so syncing does not start. Reopen the budget with its password.",
   "sncSincronizzaOra": "Sync now",
   "sncSmettiDiSincronizzare": "Stop syncing",
   "sncAltriDispositivi": "OTHER DEVICES",

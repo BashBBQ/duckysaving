@@ -5,6 +5,19 @@ part of 'database.dart';
 /// variabile.
 const volteDaMediare = 3;
 
+/// Se la ricorrenza [r] è una spesa per il Budget: un'uscita da un conto nel
+/// budget, o un trasferimento verso un conto fuori budget con una categoria.
+/// [fuori] sono gli id dei conti fuori budget.
+bool ricorrenzaContaComeSpesa(Ricorrenza r, Set<String> fuori) =>
+    switch (r.tipo) {
+      TipoMovimento.uscita => !fuori.contains(r.contoId),
+      TipoMovimento.trasferimento =>
+        !fuori.contains(r.contoId) &&
+            fuori.contains(r.versoContoId) &&
+            r.categoriaId != null,
+      TipoMovimento.entrata => false,
+    };
+
 /// Transazioni ricorrenti.
 extension RicorrentiDatabase on DatabaseDuckySaving {
   /// Crea una ricorrenza, o la modifica se [id] è indicato, e ne restituisce
@@ -665,15 +678,7 @@ extension RicorrentiDatabase on DatabaseDuckySaving {
     final spese = <SpesaPrevista>[];
     for (final r in await select(ricorrenze).get()) {
       if (r.inPausa) continue;
-      final spesa = switch (r.tipo) {
-        TipoMovimento.uscita => !fuori.contains(r.contoId),
-        TipoMovimento.trasferimento =>
-          !fuori.contains(r.contoId) &&
-              fuori.contains(r.versoContoId) &&
-              r.categoriaId != null,
-        TipoMovimento.entrata => false,
-      };
-      if (!spesa) continue;
+      if (!ricorrenzaContaComeSpesa(r, fuori)) continue;
       final date = scadenzePreviste(
         inizio: r.inizio,
         frequenza: r.frequenza,

@@ -4159,6 +4159,15 @@ class $CollegamentiBancaTable extends CollegamentiBanca
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _saldiMeta = const VerificationMeta('saldi');
+  @override
+  late final GeneratedColumn<String> saldi = GeneratedColumn<String>(
+    'saldi',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4170,6 +4179,7 @@ class $CollegamentiBancaTable extends CollegamentiBanca
     dataInizio,
     inizioScelto,
     ordine,
+    saldi,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4250,6 +4260,12 @@ class $CollegamentiBancaTable extends CollegamentiBanca
         ordine.isAcceptableOrUnknown(data['ordine']!, _ordineMeta),
       );
     }
+    if (data.containsKey('saldi')) {
+      context.handle(
+        _saldiMeta,
+        saldi.isAcceptableOrUnknown(data['saldi']!, _saldiMeta),
+      );
+    }
     return context;
   }
 
@@ -4297,6 +4313,10 @@ class $CollegamentiBancaTable extends CollegamentiBanca
         DriftSqlType.int,
         data['${effectivePrefix}ordine'],
       )!,
+      saldi: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}saldi'],
+      ),
     );
   }
 
@@ -4338,6 +4358,11 @@ class CollegamentoBanca extends DataClass
   /// Posizione scelta a mano nell'elenco «Conti collegati» (si trascina);
   /// a parità, per descrizione.
   final int ordine;
+
+  /// Ultimi saldi letti dalla banca (JSON di `SaldiBanca`, con data e ora
+  /// dello scarico): viaggiano con il budget, così ogni dispositivo vede gli
+  /// stessi. `null` = ancora nessuno.
+  final String? saldi;
   const CollegamentoBanca({
     required this.id,
     required this.contoId,
@@ -4348,6 +4373,7 @@ class CollegamentoBanca extends DataClass
     this.dataInizio,
     required this.inizioScelto,
     required this.ordine,
+    this.saldi,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4367,6 +4393,9 @@ class CollegamentoBanca extends DataClass
     }
     map['inizio_scelto'] = Variable<bool>(inizioScelto);
     map['ordine'] = Variable<int>(ordine);
+    if (!nullToAbsent || saldi != null) {
+      map['saldi'] = Variable<String>(saldi);
+    }
     return map;
   }
 
@@ -4385,6 +4414,9 @@ class CollegamentoBanca extends DataClass
           : Value(dataInizio),
       inizioScelto: Value(inizioScelto),
       ordine: Value(ordine),
+      saldi: saldi == null && nullToAbsent
+          ? const Value.absent()
+          : Value(saldi),
     );
   }
 
@@ -4403,6 +4435,7 @@ class CollegamentoBanca extends DataClass
       dataInizio: serializer.fromJson<DateTime?>(json['dataInizio']),
       inizioScelto: serializer.fromJson<bool>(json['inizioScelto']),
       ordine: serializer.fromJson<int>(json['ordine']),
+      saldi: serializer.fromJson<String?>(json['saldi']),
     );
   }
   @override
@@ -4418,6 +4451,7 @@ class CollegamentoBanca extends DataClass
       'dataInizio': serializer.toJson<DateTime?>(dataInizio),
       'inizioScelto': serializer.toJson<bool>(inizioScelto),
       'ordine': serializer.toJson<int>(ordine),
+      'saldi': serializer.toJson<String?>(saldi),
     };
   }
 
@@ -4431,6 +4465,7 @@ class CollegamentoBanca extends DataClass
     Value<DateTime?> dataInizio = const Value.absent(),
     bool? inizioScelto,
     int? ordine,
+    Value<String?> saldi = const Value.absent(),
   }) => CollegamentoBanca(
     id: id ?? this.id,
     contoId: contoId ?? this.contoId,
@@ -4443,6 +4478,7 @@ class CollegamentoBanca extends DataClass
     dataInizio: dataInizio.present ? dataInizio.value : this.dataInizio,
     inizioScelto: inizioScelto ?? this.inizioScelto,
     ordine: ordine ?? this.ordine,
+    saldi: saldi.present ? saldi.value : this.saldi,
   );
   CollegamentoBanca copyWithCompanion(CollegamentiBancaCompanion data) {
     return CollegamentoBanca(
@@ -4465,6 +4501,7 @@ class CollegamentoBanca extends DataClass
           ? data.inizioScelto.value
           : this.inizioScelto,
       ordine: data.ordine.present ? data.ordine.value : this.ordine,
+      saldi: data.saldi.present ? data.saldi.value : this.saldi,
     );
   }
 
@@ -4479,7 +4516,8 @@ class CollegamentoBanca extends DataClass
           ..write('ultimoScarico: $ultimoScarico, ')
           ..write('dataInizio: $dataInizio, ')
           ..write('inizioScelto: $inizioScelto, ')
-          ..write('ordine: $ordine')
+          ..write('ordine: $ordine, ')
+          ..write('saldi: $saldi')
           ..write(')'))
         .toString();
   }
@@ -4495,6 +4533,7 @@ class CollegamentoBanca extends DataClass
     dataInizio,
     inizioScelto,
     ordine,
+    saldi,
   );
   @override
   bool operator ==(Object other) =>
@@ -4508,7 +4547,8 @@ class CollegamentoBanca extends DataClass
           other.ultimoScarico == this.ultimoScarico &&
           other.dataInizio == this.dataInizio &&
           other.inizioScelto == this.inizioScelto &&
-          other.ordine == this.ordine);
+          other.ordine == this.ordine &&
+          other.saldi == this.saldi);
 }
 
 class CollegamentiBancaCompanion extends UpdateCompanion<CollegamentoBanca> {
@@ -4521,6 +4561,7 @@ class CollegamentiBancaCompanion extends UpdateCompanion<CollegamentoBanca> {
   final Value<DateTime?> dataInizio;
   final Value<bool> inizioScelto;
   final Value<int> ordine;
+  final Value<String?> saldi;
   final Value<int> rowid;
   const CollegamentiBancaCompanion({
     this.id = const Value.absent(),
@@ -4532,6 +4573,7 @@ class CollegamentiBancaCompanion extends UpdateCompanion<CollegamentoBanca> {
     this.dataInizio = const Value.absent(),
     this.inizioScelto = const Value.absent(),
     this.ordine = const Value.absent(),
+    this.saldi = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   CollegamentiBancaCompanion.insert({
@@ -4544,6 +4586,7 @@ class CollegamentiBancaCompanion extends UpdateCompanion<CollegamentoBanca> {
     this.dataInizio = const Value.absent(),
     this.inizioScelto = const Value.absent(),
     this.ordine = const Value.absent(),
+    this.saldi = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        contoId = Value(contoId),
@@ -4560,6 +4603,7 @@ class CollegamentiBancaCompanion extends UpdateCompanion<CollegamentoBanca> {
     Expression<String>? dataInizio,
     Expression<bool>? inizioScelto,
     Expression<int>? ordine,
+    Expression<String>? saldi,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -4572,6 +4616,7 @@ class CollegamentiBancaCompanion extends UpdateCompanion<CollegamentoBanca> {
       if (dataInizio != null) 'data_inizio': dataInizio,
       if (inizioScelto != null) 'inizio_scelto': inizioScelto,
       if (ordine != null) 'ordine': ordine,
+      if (saldi != null) 'saldi': saldi,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -4586,6 +4631,7 @@ class CollegamentiBancaCompanion extends UpdateCompanion<CollegamentoBanca> {
     Value<DateTime?>? dataInizio,
     Value<bool>? inizioScelto,
     Value<int>? ordine,
+    Value<String?>? saldi,
     Value<int>? rowid,
   }) {
     return CollegamentiBancaCompanion(
@@ -4598,6 +4644,7 @@ class CollegamentiBancaCompanion extends UpdateCompanion<CollegamentoBanca> {
       dataInizio: dataInizio ?? this.dataInizio,
       inizioScelto: inizioScelto ?? this.inizioScelto,
       ordine: ordine ?? this.ordine,
+      saldi: saldi ?? this.saldi,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -4634,6 +4681,9 @@ class CollegamentiBancaCompanion extends UpdateCompanion<CollegamentoBanca> {
     if (ordine.present) {
       map['ordine'] = Variable<int>(ordine.value);
     }
+    if (saldi.present) {
+      map['saldi'] = Variable<String>(saldi.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -4652,6 +4702,7 @@ class CollegamentiBancaCompanion extends UpdateCompanion<CollegamentoBanca> {
           ..write('dataInizio: $dataInizio, ')
           ..write('inizioScelto: $inizioScelto, ')
           ..write('ordine: $ordine, ')
+          ..write('saldi: $saldi, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -10428,6 +10479,7 @@ typedef $$CollegamentiBancaTableCreateCompanionBuilder =
       Value<DateTime?> dataInizio,
       Value<bool> inizioScelto,
       Value<int> ordine,
+      Value<String?> saldi,
       Value<int> rowid,
     });
 typedef $$CollegamentiBancaTableUpdateCompanionBuilder =
@@ -10441,6 +10493,7 @@ typedef $$CollegamentiBancaTableUpdateCompanionBuilder =
       Value<DateTime?> dataInizio,
       Value<bool> inizioScelto,
       Value<int> ordine,
+      Value<String?> saldi,
       Value<int> rowid,
     });
 
@@ -10525,6 +10578,11 @@ class $$CollegamentiBancaTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get saldi => $composableBuilder(
+    column: $table.saldi,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$ContiTableFilterComposer get contoId {
     final $$ContiTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -10598,6 +10656,11 @@ class $$CollegamentiBancaTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get saldi => $composableBuilder(
+    column: $table.saldi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ContiTableOrderingComposer get contoId {
     final $$ContiTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -10666,6 +10729,9 @@ class $$CollegamentiBancaTableAnnotationComposer
   GeneratedColumn<int> get ordine =>
       $composableBuilder(column: $table.ordine, builder: (column) => column);
 
+  GeneratedColumn<String> get saldi =>
+      $composableBuilder(column: $table.saldi, builder: (column) => column);
+
   $$ContiTableAnnotationComposer get contoId {
     final $$ContiTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -10732,6 +10798,7 @@ class $$CollegamentiBancaTableTableManager
                 Value<DateTime?> dataInizio = const Value.absent(),
                 Value<bool> inizioScelto = const Value.absent(),
                 Value<int> ordine = const Value.absent(),
+                Value<String?> saldi = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CollegamentiBancaCompanion(
                 id: id,
@@ -10743,6 +10810,7 @@ class $$CollegamentiBancaTableTableManager
                 dataInizio: dataInizio,
                 inizioScelto: inizioScelto,
                 ordine: ordine,
+                saldi: saldi,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -10756,6 +10824,7 @@ class $$CollegamentiBancaTableTableManager
                 Value<DateTime?> dataInizio = const Value.absent(),
                 Value<bool> inizioScelto = const Value.absent(),
                 Value<int> ordine = const Value.absent(),
+                Value<String?> saldi = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CollegamentiBancaCompanion.insert(
                 id: id,
@@ -10767,6 +10836,7 @@ class $$CollegamentiBancaTableTableManager
                 dataInizio: dataInizio,
                 inizioScelto: inizioScelto,
                 ordine: ordine,
+                saldi: saldi,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

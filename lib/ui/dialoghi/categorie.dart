@@ -25,12 +25,12 @@ Future<void> mostraAzioniCategoria(
     text: formattaImporto(voce.assegnato),
   );
   final nomeCategoria = TextEditingController(text: categoria.nome);
-  // "+10" e simili: si ricorda anche dopo che Invio ha scritto il risultato,
+  // "+10", "-10" e simili: si ricorda anche dopo che Invio ha scritto il risultato,
   // per rifare il conto sull'assegnato del momento del salvataggio.
   String? relativo;
   assegnato.addListener(() {
     final testo = assegnato.text.trim();
-    if (RegExp(r'^[+*/×÷x:]').hasMatch(testo)) {
+    if (parteDalValore(testo)) {
       relativo = testo;
     } else if (relativo != null) {
       try {
@@ -98,6 +98,7 @@ Future<void> mostraAzioniCategoria(
         const SizedBox(height: 8),
         CampoConOperatori(
           controller: assegnato,
+          parteDalValore: true,
           builder: (tastiera) => TextFormField(
             key: const Key('assegnato'),
             controller: assegnato,

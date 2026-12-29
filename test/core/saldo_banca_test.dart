@@ -262,7 +262,8 @@ void main() {
         _saldo('CLBD', '12.34'),
         _saldo('CLAV', '20.00'),
       ], quando: _ora);
-      await segreti.salvaSaldi('h1', s);
+      // Il vecchio saldo del portachiavi: non si scrive più, si legge e basta.
+      memoria.valori['enablebanking.saldo.h1'] = s.toJson();
       final letto = (await segreti.saldi('h1'))!;
       expect(letto.contabile!.centesimi, 1234);
       expect(letto.disponibile!.centesimi, 2000);

@@ -13,6 +13,8 @@ import '../../core/report.dart';
 import '../../dati/database.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/contesto.dart';
+import '../budget/spese_categoria.dart' show mostraSpeseReport;
+import '../stato_app.dart';
 import '../tema.dart';
 import 'etichette.dart';
 

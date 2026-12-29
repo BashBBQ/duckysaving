@@ -192,6 +192,8 @@ class _Stato extends StatelessWidget {
   }
 }
 
+const _tuttiIContiVoce = '\u0000tutti';
+
 /// Filtri del registro: conto (menu) e mese (frecce, o tutti i mesi).
 class _BarraFiltri extends StatelessWidget {
   const _BarraFiltri({required this.dati});
@@ -207,18 +209,22 @@ class _BarraFiltri extends StatelessWidget {
       runSpacing: 8,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        PopupMenuButton<String?>(
+        // `PopupMenuButton` tratta il valore `null` come «menu chiuso senza
+        // scelta» e non chiama `onSelected`: «Tutti i conti» ha un segnaposto.
+        PopupMenuButton<String>(
           key: const Key('filtro-conto'),
           tooltip: context.l.filtraPerConto,
-          onSelected: (id) => StatoApp.leggi(context).filtraConto(id),
+          onSelected: (id) =>
+              StatoApp.leggi(context)
+                  .filtraConto(id == _tuttiIContiVoce ? null : id),
           itemBuilder: (_) => [
-            CheckedPopupMenuItem<String?>(
-              value: null,
+            CheckedPopupMenuItem<String>(
+              value: _tuttiIContiVoce,
               checked: conto == null,
               child: Text(context.l.tuttiIConti),
             ),
             for (final s in dati.conti)
-              CheckedPopupMenuItem<String?>(
+              CheckedPopupMenuItem<String>(
                 value: s.conto.id,
                 checked: conto?.id == s.conto.id,
                 child: Text(s.conto.nome),

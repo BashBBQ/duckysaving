@@ -33,12 +33,21 @@ chmod +x "$APPDIR/AppRun"
 
 TOOL="$(command -v appimagetool || true)"
 if [ -z "$TOOL" ]; then
-  TOOL=/tmp/appimagetool-x86_64.AppImage
-  [ -x "$TOOL" ] || {
+  # Versione fissata e controllata (SHA-256 della release 1.9.1): per
+  # aggiornarla, cambiare versione e hash insieme.
+  VERSIONE_TOOL=1.9.1
+  SHA_TOOL=ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0
+  TOOL="/tmp/appimagetool-$VERSIONE_TOOL-x86_64.AppImage"
+  if ! { [ -x "$TOOL" ] && echo "$SHA_TOOL  $TOOL" | sha256sum -c --status; }; then
     curl -fsSL -o "$TOOL" \
-      https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+      "https://github.com/AppImage/appimagetool/releases/download/$VERSIONE_TOOL/appimagetool-x86_64.AppImage"
+    echo "$SHA_TOOL  $TOOL" | sha256sum -c --status || {
+      rm -f "$TOOL"
+      echo "appimagetool: SHA-256 diverso dall'atteso, scaricamento scartato" >&2
+      exit 1
+    }
     chmod +x "$TOOL"
-  }
+  fi
 fi
 
 FILE="$USCITA/DuckySaving-$V-x86_64.AppImage"

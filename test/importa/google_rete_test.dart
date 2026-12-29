@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Scarico dei fogli Google senza rete: esiti di ogni risposta.
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -85,6 +86,16 @@ void main() {
       scaricaFoglioGoogle(
         _link,
         scarica: (_) async => throw const SocketException('giù'),
+      ),
+      _errore('controlla la connessione'),
+    );
+  });
+
+  test('troppo lento: stesso messaggio di quando manca la rete', () async {
+    await expectLater(
+      scaricaFoglioGoogle(
+        _link,
+        scarica: (_) async => throw TimeoutException('lento'),
       ),
       _errore('controlla la connessione'),
     );

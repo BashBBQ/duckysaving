@@ -23,4 +23,11 @@ void main() {
     expect(dopo('1 +'), '1 +');
     expect(dopo('+50'), '+50');
   });
+
+  test('con un valore attuale il meno iniziale resta da calcolare', () {
+    final c = TextEditingController(text: '-50+10');
+    calcolaNelCampo(c, parteDalValore: true);
+    expect(c.text, '-50+10');
+    expect(dopo('-50+10'), '−40,00');
+  });
 }

@@ -146,6 +146,28 @@ void main() {
     });
   });
 
+  test(
+    'ricorrenti: un trasferimento verso un conto fuori budget conta',
+    () async {
+      final fondo = await db.creaConto(
+        'Fondo',
+        TipoConto.deposito,
+        fuoriBudget: true,
+      );
+      await db.salvaRicorrenza(
+        tipo: TipoMovimento.trasferimento,
+        importo: 10000,
+        contoId: conto,
+        versoContoId: fondo,
+        categoriaId: c2,
+        frequenza: Frequenza.mensile,
+        prossima: DateTime(2026, 11, 20),
+        automatica: false,
+      );
+      expect((await nuovi(RiempimentoBudget.ricorrenti))[c2], 10000);
+    },
+  );
+
   test('disponibile a zero: anche con categoria sforata', () async {
     // c1: 5000 − 1200 = 3800 → assegnato 1200. c2 riporta 294 da ottobre
     // (300 − 6): 294 + 100 − 500 = −106 → assegnato 206.

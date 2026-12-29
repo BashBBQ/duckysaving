@@ -21,8 +21,12 @@ void inserisciSimbolo(TextEditingController controller, String simbolo) {
 
 /// Se il testo del campo è un'espressione (per esempio "1 + 1"), lo sostituisce
 /// con il risultato in formato importo. Un testo già valido o non valido resta
-/// com'è: l'errore lo segnala il validatore del modulo.
-void calcolaNelCampo(TextEditingController controller) {
+/// com'è: l'errore lo segnala il validatore del modulo. Con
+/// [parteDalValore] anche un `-` iniziale parte da un importo di base.
+void calcolaNelCampo(
+  TextEditingController controller, {
+  bool parteDalValore = false,
+}) {
   final testo = controller.text.trim();
   // Un solo numero (anche negativo) non è un'espressione. Un testo che
   // comincia con un operatore parte da un importo di base: lo gestisce chi
@@ -32,6 +36,7 @@ void calcolaNelCampo(TextEditingController controller) {
     return;
   }
   if (RegExp(r'^[+*/×÷x:]').hasMatch(testo)) return;
+  if (parteDalValore && testo.startsWith('-')) return;
   try {
     controller.text = formattaImporto(calcolaImporto(testo));
   } on ImportoNonValido {
@@ -73,11 +78,15 @@ class CampoConOperatori extends StatefulWidget {
     required this.controller,
     required this.builder,
     this.sempre = false,
+    this.parteDalValore = false,
   });
 
   final TextEditingController controller;
   final Widget Function(TextInputType tastiera) builder;
   final bool sempre;
+
+  /// Vero se chi conferma fa partire il calcolo dal valore attuale.
+  final bool parteDalValore;
 
   @override
   State<CampoConOperatori> createState() => _CampoConOperatoriState();
@@ -96,13 +105,16 @@ class _CampoConOperatoriState extends State<CampoConOperatori> {
   /// il tastierino.
   void _cambioFocus(bool f) {
     if (!f) {
-      calcolaNelCampo(widget.controller);
+      _calcola();
       if (_aperto) setState(() => _aperto = false);
       return;
     }
     final c = widget.controller;
     c.selection = TextSelection(baseOffset: 0, extentOffset: c.text.length);
   }
+
+  void _calcola() =>
+      calcolaNelCampo(widget.controller, parteDalValore: widget.parteDalValore);
 
   Widget _tasto(String etichetta, VoidCallback azione, {Key? chiave}) {
     return Expanded(
@@ -118,8 +130,13 @@ class _CampoConOperatoriState extends State<CampoConOperatori> {
 
   Widget _tastierino() {
     final c = widget.controller;
-    Widget simbolo(String s) =>
-        _tasto(s, () => inserisciSimbolo(c, s), chiave: Key('tasto-$s'));
+    // Il tasto «−» scrive il trattino, come la tastiera: il segno «−» è
+    // riservato agli importi scritti dall'app.
+    Widget simbolo(String s) => _tasto(
+      s,
+      () => inserisciSimbolo(c, s == segnoMeno ? '-' : s),
+      chiave: Key('tasto-$s'),
+    );
     return ExcludeFocus(
       child: Column(
         key: const Key('tastierino'),
@@ -141,7 +158,7 @@ class _CampoConOperatoriState extends State<CampoConOperatori> {
           _riga([
             simbolo('('),
             simbolo(')'),
-            _tasto('=', () => calcolaNelCampo(c), chiave: const Key('tasto-=')),
+            _tasto('=', _calcola, chiave: const Key('tasto-=')),
           ]),
         ],
       ),

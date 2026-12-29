@@ -225,6 +225,32 @@ void main() {
     var b = await tester.runAsync(() => db.budgetDelMese(meseEsempio));
     expect(b!.voce(trasporti)!.assegnato, 20000);
 
+    // «-50» sottrae: Invio calcola e un secondo Invio salva.
+    await tester.tap(find.text('Trasporti'));
+    await _attendi(tester);
+    await tester.enterText(campo, '-250');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await _attendi(tester);
+    // Un risultato negativo non viene sottratto di nuovo.
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await _attendi(tester);
+    b = await tester.runAsync(() => db.budgetDelMese(meseEsempio));
+    expect(b!.voce(trasporti)!.assegnato, -5000);
+
+    // Riaperta e salvata senza modifiche, la cifra negativa resta.
+    await tester.tap(find.text('Trasporti'));
+    await _attendi(tester);
+    await tester.tap(find.text('Salva'));
+    await _attendi(tester);
+    b = await tester.runAsync(() => db.budgetDelMese(meseEsempio));
+    expect(b!.voce(trasporti)!.assegnato, -5000);
+
+    await tester.tap(find.text('Trasporti'));
+    await _attendi(tester);
+    await tester.enterText(campo, '+250');
+    await tester.tap(find.text('Salva'));
+    await _attendi(tester);
+
     // «+50» parte dall'assegnato; senza calcoli Invio salva subito.
     await tester.tap(find.text('Trasporti'));
     await _attendi(tester);

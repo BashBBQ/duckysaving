@@ -4,7 +4,7 @@
 
 Le note delle release devono già includere Windows (zip `windows-x64`): pubblicare le release con tutti e tre i file, non aggiungerli dopo.
 
-**Automatico (al momento sospeso: Actions fermo per la quota minuti, usare i passi manuali sotto):** il workflow `Release` (`.github/workflows/release.yml`) compila e pubblica da solo a ogni tag `vX.Y.Z` (il tag deve coincidere con `version:` in `pubspec.yaml`). Dopo aver alzato la versione e unito in `main`: `git tag vX.Y.Z && git push origin vX.Y.Z`. Produce `duckysaving-X.Y.Z-linux-x64.tar.gz` (senza cartella `bundle`), `DuckySaving-X.Y.Z-x86_64.AppImage`, `duckysaving-X.Y.Z.apk` (firmato, controllato con `apksigner`, rifiutato se firmato in debug) e, se la build riesce, `duckysaving-X.Y.Z-windows-x64.zip`. La release `vX.Y.Z` nel repository del codice usa `GITHUB_TOKEN`; le note vanno poi completate con `gh release edit`. Avvio a mano o PR che toccano il workflow: compila e carica solo artefatti, nessuna release. Non tocca `versione.json` (passo 5, a mano).
+**Automatico (al momento sospeso: Actions fermo per la quota minuti, usare i passi manuali sotto):** il workflow `Release` (`.github/workflows/release.yml`) esegue prima `tool/verifica.sh`, poi compila e pubblica da solo a ogni tag `vX.Y.Z` (il tag deve coincidere con `version:` in `pubspec.yaml`). Dopo aver alzato la versione e unito in `main`: `git tag vX.Y.Z && git push origin vX.Y.Z`. La release parte solo se Linux, Android e Windows riescono tutti e tre. Produce `duckysaving-X.Y.Z-linux-x64.tar.gz` (senza cartella `bundle`), `DuckySaving-X.Y.Z-x86_64.AppImage`, `duckysaving-X.Y.Z.apk` (firmato, controllato con `apksigner`, rifiutato se firmato in debug) e `duckysaving-X.Y.Z-windows-x64.zip`. La release `vX.Y.Z` nel repository del codice usa `GITHUB_TOKEN`; le note sono quelle di `docs/NOTE_RELEASE.md`, da scrivere prima del tag (la release fallisce se il file manca, è vuoto o non nomina la versione `X.Y.Z` esatta, così non escono le note della precedente); `versione.json` (passo 5) usa lo stesso testo in breve. Avvio a mano o PR che toccano il workflow: compila e carica solo artefatti, nessuna release. Non tocca `versione.json` (passo 5, a mano).
 
 Prima di ogni merge (e prima di alzare la versione) eseguire `tool/verifica.sh`: format, analyze e test, perché Actions è fermo.
 
@@ -42,7 +42,7 @@ Passi manuali per pubblicare una nuova versione (regole in `DECISIONI.md`, voci 
 3. Release nel repository del codice: tag `v<versione>` e file caricati.
 
    ```
-   gh release create v0.1.3 --repo BashBBQ/duckysaving --title "DuckySaving 0.1.3" --notes "Novità in breve" <file…>
+   gh release create v0.1.3 --repo BashBBQ/duckysaving-dev --title "DuckySaving 0.1.3" --notes "Novità in breve" <file…>
    ```
 
 4. Release pubblica per i download, con gli stessi file, tag `duckysaving-v<versione>`:
@@ -60,6 +60,8 @@ Passi manuali per pubblicare una nuova versione (regole in `DECISIONI.md`, voci 
    ```
 
    Lo script legge la versione da `pubspec.yaml`, scrive `build/dist/versione.json` e lo carica con `gh` in `BashBBQ/bashbbq.github.io` (`duckysaving/versione.json`, servito da https://bashbbq.github.io/duckysaving/versione.json). Senza `--pubblica` scrive solo il file. `pagina` è di norma la release pubblica `duckysaving-v<versione>`; `--pagina URL` la cambia.
+
+6. **Allineare il repository pubblico** `BashBBQ/duckysaving` (solo a ogni release): `git fetch --tags` (il tag del passo 3 esiste solo su GitHub) e poi `tool/allinea_pubblico.sh v<versione>` (cerca nome ed email del proprietario con l'espressione in `~/.duckysaving-firma/dati_personali.txt`, fuori dal repository; senza quel file si ferma) crea in `../duckysaving-pubblico` un commit anonimo da controllare con `git show`; solo dopo, e solo se si decide di pubblicarlo, rieseguire con `--push`.
 
 ## Formato di `versione.json`
 

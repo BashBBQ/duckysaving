@@ -1036,6 +1036,7 @@
       }
     }
   },
+  "nessunaSpesaPeriodo": "Nessuna spesa in questa categoria nel periodo.",
   "spesoImporto": "Speso {importo}",
   "@spesoImporto": {
     "placeholders": {
@@ -1481,7 +1482,7 @@
   },
   "rpSpGiorno": "Ogni giorno mostra la spesa variabile e si colora rispetto alla media del mese; toccalo per vederne le transazioni.",
   "rpVocePerVoce": "Voce per voce",
-  "rpSpVoce": "Le barrette sono tutte sulla stessa scala: la categoria più grande fa da riferimento.",
+  "rpSpVoce": "Le barrette sono tutte sulla stessa scala: la categoria più grande fa da riferimento. Tocca una categoria per vedere le sue transazioni.",
   "rpRestoOltreDisponibili": "Assegnato oltre i soldi disponibili",
   "rpRestoEntrateNonAssegnate": "Entrate non assegnate",
   "rpRestoOltreEntrate": "Assegnato oltre le entrate",
@@ -2074,6 +2075,7 @@
   },
   "bnCodice": "Codice",
   "bnContinua": "Continua",
+  "bnSaldoVecchio": "Saldo di più di un giorno fa: aggiorna dalla banca per rileggerlo.",
   "bnSaldiCoincidono": "I saldi coincidono.",
   "bnEtichettaDifferenza": "Differenza",
   "bnInAttesaAccredito": "In attesa di accredito",
@@ -2634,6 +2636,13 @@
   "sncCartellaCondivisaIntestazione": "CARTELLA CONDIVISA",
   "sncBudgetProtetto": "Budget protetto da password: i file nella cartella condivisa sono cifrati.",
   "sncPartiraApertura": "La sincronizzazione partirà alla prossima apertura.",
+  "sncNonPartita": "La sincronizzazione non è partita: {errore}",
+  "@sncNonPartita": {
+    "placeholders": {
+      "errore": {"type": "String"}
+    }
+  },
+  "sncProtezioneIllegibile": "Il file della protezione del budget non si legge: la sincronizzazione non parte. Riapri il budget con la password.",
   "sncSincronizzaOra": "Sincronizza ora",
   "sncSmettiDiSincronizzare": "Smetti di sincronizzare",
   "sncAltriDispositivi": "ALTRI DISPOSITIVI",

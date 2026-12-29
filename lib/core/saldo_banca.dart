@@ -2,8 +2,8 @@
 /// Saldo del conto letto dalla banca (`GET /accounts/{uid}/balances`) e
 /// confronto con il saldo del conto in DuckySaving. Importi in centesimi.
 ///
-/// Il saldo della banca resta sul dispositivo (portachiavi): non entra nel
-/// budget né nella sincronizzazione.
+/// Il saldo della banca sta nel budget (colonna `saldi` dei collegamenti) e
+/// viaggia con la sincronizzazione, con data e ora dello scarico.
 library;
 
 import 'dart:convert';
@@ -250,6 +250,7 @@ List<String> testoConfrontoSaldo(
   List<MovimentoInAttesa> inAttesa = const [],
   List<ContoAccantonato> accantonati = const [],
   List<MovimentoSospeso> sospesi = const [],
+  DateTime? ora,
 }) {
   if (saldi == null) return const [];
   final conAccantonati = accantonati.fold(saldoApp, (s, a) => s + a.saldo);
@@ -290,6 +291,8 @@ List<String> testoConfrontoSaldo(
     if (disponibile != c.saldoBanca)
       l.bnSaldoDisponibileRiga(formattaImporto(disponibile, conValuta: true)),
     if (accantonati.isNotEmpty) l.bnCompresiAccantonamenti(nomiAccantonati),
+    if (ora != null && ora.difference(quando) > const Duration(days: 1))
+      l.bnSaldoVecchio,
     if (c.coincide) l.bnSaldiCoincidono,
     if (attesa.isNotEmpty)
       l.bnInAttesaRiga(

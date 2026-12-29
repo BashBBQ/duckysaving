@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:drift/native.dart';
 import 'package:duckysaving/l10n/contesto.dart';
 import 'package:duckysaving/core/mese.dart';
 import 'package:duckysaving/importa/tabella.dart';
+import 'package:duckysaving/dati/archivio_budget.dart';
 import 'package:duckysaving/dati/database.dart';
 import 'package:duckysaving/dati/dati_esempio.dart';
 import 'package:duckysaving/main.dart';
@@ -142,6 +144,71 @@ void main() {
     final ricorrenti = await tester.runAsync(() => db.elencoRicorrenze());
     expect(ricorrenti, hasLength(6));
     expect(stato.sezione, Sezione.budget);
+  });
+
+  group('«Sostituisci e importa» salva prima una copia', () {
+    late Directory cartella;
+    late ArchivioBudget archivio;
+    late VoceBudget voce;
+
+    Future<void> sostituisci(
+      WidgetTester tester, {
+      bool bloccaCopie = false,
+    }) async {
+      finestra(tester);
+      await tester.runAsync(() async {
+        cartella = await Directory.systemTemp.createTemp('importa');
+        archivio = ArchivioBudget(cartella, apriDatabase: (file, chiave) => db);
+        voce = await archivio.daAprire();
+        await caricaDatiEsempio(db);
+        // Un file al posto della cartella delle copie: salvarle è impossibile.
+        if (bloccaCopie) {
+          File('${cartella.path}/backup/${voce.file}/copie')
+              .createSync(recursive: true);
+        }
+      });
+      addTearDown(() => cartella.delete(recursive: true));
+      final stato = StatoApp(db, archivio: archivio, budget: voce);
+      addTearDown(stato.dispose);
+      await tester.pumpWidget(
+        AmbitoStato(
+          stato: stato,
+          child: MaterialApp(
+            locale: Locale('it'),
+            localizationsDelegates: delegatiLocalizzazione,
+            supportedLocales: AppLocalizations.supportedLocales,
+            theme: temaDuckySaving(),
+            home: SchermataImporta(
+              scegliFile: () async => [
+                (nome: 'Budget.csv', testo: budgetFinto),
+                (nome: 'Register.csv', testo: registroFinto),
+                (nome: 'Budget.yfull', testo: budgetCompletoFinto),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Scegli i file…'));
+      await attendi(tester);
+      await tester.ensureVisible(find.text('Importa questi dati'));
+      await tester.pump();
+      await tester.tap(find.text('Importa questi dati'));
+      await attendi(tester);
+      await tester.tap(find.text('Sostituisci e importa'));
+      await attendi(tester);
+    }
+
+    testWidgets('la copia c\'è', (tester) async {
+      await sostituisci(tester);
+      expect(await tester.runAsync(() => archivio.copie(voce)), hasLength(1));
+    });
+
+    testWidgets('se la copia fallisce non si sostituisce', (tester) async {
+      await sostituisci(tester, bloccaCopie: true);
+      final conti = await tester.runAsync(() => db.select(db.conti).get());
+      expect(conti!.map((c) => c.nome), isNot(contains('Risparmio')));
+      expect(find.textContaining('Importazione non riuscita'), findsOneWidget);
+    });
   });
 
   testWidgets('un file sbagliato viene segnalato', (tester) async {

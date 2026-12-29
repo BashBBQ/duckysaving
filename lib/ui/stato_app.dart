@@ -342,6 +342,8 @@ class StatoApp extends ChangeNotifier {
     if (_chiuso) return;
     await _sinc?.chiudi();
     _sinc = null;
+    erroreSinc = null;
+    protezioneSincIllegibile = false;
     try {
       final info = await RegistroSinc(db).info();
       if (!info.attiva || _chiuso) return;
@@ -350,7 +352,11 @@ class StatoApp extends ChangeNotifier {
       final b = _budget;
       final protezione = a != null && b != null ? a.protezione(b) : null;
       // Protetto, ma il file della protezione è illeggibile.
-      if (protezione == null && (_chiave != null || protetto)) return;
+      if (protezione == null && (_chiave != null || protetto)) {
+        protezioneSincIllegibile = true;
+        notifyListeners();
+        return;
+      }
       if (protezione != null) {
         // Un budget protetto non scrive mai nella cartella in chiaro.
         final chiave = _chiave;
@@ -376,10 +382,21 @@ class StatoApp extends ChangeNotifier {
       _sinc = sinc;
       notifyListeners();
       await sinc.avvia();
-    } catch (_) {
-      // Il budget resta usabile anche se la sincronizzazione non parte.
+    } catch (e) {
+      if (_chiuso) return;
+      // Il budget resta usabile anche se la sincronizzazione non parte; il
+      // motivo si vede nella schermata della sincronizzazione.
+      erroreSinc = '$e';
+      notifyListeners();
     }
   }
+
+  /// Perché l'ultima [avviaSinc] non è partita (testo dell'errore), o `null`.
+  String? erroreSinc;
+
+  /// Vero se [avviaSinc] non è partita perché il file della protezione del
+  /// budget non si legge.
+  bool protezioneSincIllegibile = false;
 
   /// Accesso alla sessione della banca nella cartella condivisa; `null` se il
   /// budget non è sincronizzato. L'opzione può essere comunque spenta: lo dice

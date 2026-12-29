@@ -725,6 +725,45 @@ extension LettureDatabase on DatabaseDuckySaving {
     ];
   }
 
+  /// Le transazioni che nel Report formano le uscite di [categoriaId] (`null`:
+  /// senza categoria) nei mesi da [inizio] a [fine], dalla più recente. Di una
+  /// transazione divisa conta la parte della categoria; valgono le stesse
+  /// regole e gli stessi filtri di [reportPeriodo].
+  Future<List<RigaRegistro>> movimentiReportCategoria(
+    String? categoriaId,
+    Mese inizio,
+    Mese fine, {
+    FiltroReport filtro = const FiltroReport(),
+  }) async {
+    final regole = await _regoleBudget();
+    final righe = <RigaRegistro>[];
+    // Dal mese prima: un'entrata per il mese prossimo conta nel mese dopo.
+    for (final r in await registroConto(
+      null,
+      perInserimento: true,
+      mese: inizio.precedente,
+      finoA: fine,
+      categoriaId: categoriaId,
+    )) {
+      final t = r.transazione;
+      if (t.saldoIniziale) continue;
+      final mese = DatabaseDuckySaving.meseDelBudget(t);
+      if (mese < inizio || mese > fine) continue;
+      if (regole.movimento(t)?.trasferimento ?? true) continue;
+      final passano = [
+        for (final v in _espandi(t, r.parti))
+          if (v.categoriaId == categoriaId &&
+              (categoriaId != null || v.importo < 0) &&
+              _accetta(v, filtro))
+            v.importo,
+      ];
+      if (passano.isEmpty) continue;
+      final importo = passano.fold<int>(0, (s, v) => s + v);
+      righe.add(r.conQuota(importo == t.importo ? null : importo));
+    }
+    return righe;
+  }
+
   /// Calendario della spesa di [mese] e le sue transazioni (dalla più
   /// recente), per la vista giorno per giorno del Report.
   Future<({CalendarioSpesa calendario, List<RigaRegistro> movimenti})>

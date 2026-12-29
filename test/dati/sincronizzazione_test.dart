@@ -9,6 +9,7 @@ import 'package:duckysaving/core/budget.dart';
 import 'package:duckysaving/core/lingua.dart';
 import 'package:duckysaving/core/movimenti_banca.dart';
 import 'package:duckysaving/core/ricorrenza.dart';
+import 'package:duckysaving/core/saldo_banca.dart';
 import 'package:duckysaving/dati/dati_esempio.dart';
 import 'package:duckysaving/dati/database.dart';
 import 'package:duckysaving/dati/sincronizzazione.dart';
@@ -118,6 +119,44 @@ void main() {
     expect(await contenuto(b), await contenuto(a));
     final registro = await a.registroConto(id.conti['Contanti']!);
     expect(registro.map((r) => r.transazione.id), contains(nuova));
+  });
+
+  test('i saldi della banca viaggiano con il budget, con la data', () async {
+    await a.salvaCollegamentoBanca(
+      uid: 'c1',
+      contoId: id.conti['Contanti']!,
+      banca: 'ING',
+      descrizione: 'IT00',
+      scadenzaConsenso: DateTime(2027, 6, 1),
+    );
+    await allinea();
+    expect((await b.elencoCollegamentiBanca()).single.saldi, isNull);
+    final letti = DateTime(2026, 12, 28, 14, 5);
+    await a.salvaSaldiBanca(
+      'c1',
+      SaldiBanca(
+        letti: letti,
+        contabile: const SaldoBanca(
+          tipo: TipoSaldoBanca.contabile,
+          centesimi: 123456,
+        ),
+      ),
+    );
+    await allinea();
+    final saldi = SaldiBanca.daJsonSalvato(
+      (await b.elencoCollegamentiBanca()).single.saldi,
+    );
+    expect(saldi?.letti, letti);
+    expect(saldi?.contabile?.centesimi, 123456);
+    // Un nuovo rinnovo del consenso non cancella il saldo.
+    await b.salvaCollegamentoBanca(
+      uid: 'c1',
+      contoId: id.conti['Contanti']!,
+      banca: 'ING',
+      descrizione: 'IT00',
+      scadenzaConsenso: DateTime(2027, 9, 1),
+    );
+    expect((await b.elencoCollegamentiBanca()).single.saldi, isNotNull);
   });
 
   test('sullo stesso campo vince la modifica più recente', () async {
