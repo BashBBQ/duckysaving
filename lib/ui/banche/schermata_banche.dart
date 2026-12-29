@@ -471,6 +471,19 @@ class _SchermataBancheState extends State<SchermataBanche> {
     });
   }
 
+  /// Conti di accantonamento del collegamento: dal budget, o dal vecchio
+  /// elenco del portachiavi se nel budget non è mai stato scelto.
+  Future<List<String>> _accantonatiDi(CollegamentoBanca c) async {
+    final salvati = c.accantonati;
+    if (salvati == null) return segretiBanca.accantonati(c.id);
+    try {
+      final m = jsonDecode(salvati);
+      return [if (m is List) ...m.whereType<String>()];
+    } catch (_) {
+      return const [];
+    }
+  }
+
   /// Sceglie i conti dell'app che sulla banca stanno dentro questo conto.
   Future<void> _cambiaAccantonati(CollegamentoBanca c) async {
     final db = StatoApp.leggi(context).db;
@@ -483,7 +496,7 @@ class _SchermataBancheState extends State<SchermataBanche> {
       _avvisa(context.l.bnNessunAltroConto);
       return;
     }
-    final scelti = {...await segretiBanca.accantonati(c.id)};
+    final scelti = {...await _accantonatiDi(c)};
     if (!mounted) return;
     final nuovi = await showDialog<Set<String>>(
       context: context,
@@ -529,7 +542,7 @@ class _SchermataBancheState extends State<SchermataBanche> {
       ),
     );
     if (nuovi == null) return;
-    await segretiBanca.salvaAccantonati(c.id, nuovi.toList());
+    await db.salvaAccantonatiBanca(c.id, nuovi.toList());
     if (!mounted) return;
     setState(() => _versione++);
   }
@@ -916,10 +929,7 @@ class _SchermataBancheState extends State<SchermataBanche> {
           for (final c in collegamenti)
             c.id: await segretiBanca.daRinnovare(c.id),
         },
-        {
-          for (final c in collegamenti)
-            c.id: await segretiBanca.accantonati(c.id),
-        },
+        {for (final c in collegamenti) c.id: await _accantonatiDi(c)},
         {for (final c in collegamenti) c.id: await segretiBanca.sospesi(c.id)},
         {
           for (final c in collegamenti)

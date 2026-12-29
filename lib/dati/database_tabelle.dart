@@ -200,6 +200,11 @@ class CollegamentiBanca extends Table {
   /// stessi. `null` = ancora nessuno.
   TextColumn get saldi => text().nullable()();
 
+  /// Id dei conti dell'app che sulla banca stanno dentro questo conto
+  /// (JSON, lista di testi): viaggia con il budget. `null` = mai scelto sul
+  /// budget, si ripiega sul vecchio elenco del portachiavi.
+  TextColumn get accantonati => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }

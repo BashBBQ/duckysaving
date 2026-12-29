@@ -159,6 +159,22 @@ void main() {
     expect((await b.elencoCollegamentiBanca()).single.saldi, isNotNull);
   });
 
+  test('i conti di accantonamento viaggiano con il budget', () async {
+    await a.salvaCollegamentoBanca(
+      uid: 'c1',
+      contoId: id.conti['Contanti']!,
+      banca: 'HYPE',
+      descrizione: 'IT00',
+      scadenzaConsenso: DateTime(2027, 6, 1),
+    );
+    await allinea();
+    expect((await b.elencoCollegamentiBanca()).single.accantonati, isNull);
+    await a.salvaAccantonatiBanca('c1', ['x', 'y']);
+    await allinea();
+    final salvati = (await b.elencoCollegamentiBanca()).single.accantonati;
+    expect(jsonDecode(salvati!), ['x', 'y']);
+  });
+
   test('sullo stesso campo vince la modifica più recente', () async {
     await allinea();
     final spesa = id.categorie['Spesa alimentare']!;

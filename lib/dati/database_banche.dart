@@ -136,6 +136,13 @@ extension BancheDatabase on DatabaseDuckySaving {
         ),
       );
 
+  /// Salva i conti di accantonamento scelti per il collegamento [uid]: stanno
+  /// nel budget e si sincronizzano.
+  Future<void> salvaAccantonatiBanca(String uid, List<String> ids) =>
+      (update(collegamentiBanca)..where((c) => c.id.equals(uid))).write(
+        CollegamentiBancaCompanion(accantonati: Value(jsonEncode(ids))),
+      );
+
   Future<void> eliminaCollegamentoBanca(String uid) =>
       (delete(collegamentiBanca)..where((c) => c.id.equals(uid))).go();
 

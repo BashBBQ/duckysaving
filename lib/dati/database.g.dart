@@ -4168,6 +4168,17 @@ class $CollegamentiBancaTable extends CollegamentiBanca
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _accantonatiMeta = const VerificationMeta(
+    'accantonati',
+  );
+  @override
+  late final GeneratedColumn<String> accantonati = GeneratedColumn<String>(
+    'accantonati',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4180,6 +4191,7 @@ class $CollegamentiBancaTable extends CollegamentiBanca
     inizioScelto,
     ordine,
     saldi,
+    accantonati,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4266,6 +4278,15 @@ class $CollegamentiBancaTable extends CollegamentiBanca
         saldi.isAcceptableOrUnknown(data['saldi']!, _saldiMeta),
       );
     }
+    if (data.containsKey('accantonati')) {
+      context.handle(
+        _accantonatiMeta,
+        accantonati.isAcceptableOrUnknown(
+          data['accantonati']!,
+          _accantonatiMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -4317,6 +4338,10 @@ class $CollegamentiBancaTable extends CollegamentiBanca
         DriftSqlType.string,
         data['${effectivePrefix}saldi'],
       ),
+      accantonati: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}accantonati'],
+      ),
     );
   }
 
@@ -4363,6 +4388,11 @@ class CollegamentoBanca extends DataClass
   /// dello scarico): viaggiano con il budget, così ogni dispositivo vede gli
   /// stessi. `null` = ancora nessuno.
   final String? saldi;
+
+  /// Id dei conti dell'app che sulla banca stanno dentro questo conto
+  /// (JSON, lista di testi): viaggia con il budget. `null` = mai scelto sul
+  /// budget, si ripiega sul vecchio elenco del portachiavi.
+  final String? accantonati;
   const CollegamentoBanca({
     required this.id,
     required this.contoId,
@@ -4374,6 +4404,7 @@ class CollegamentoBanca extends DataClass
     required this.inizioScelto,
     required this.ordine,
     this.saldi,
+    this.accantonati,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4396,6 +4427,9 @@ class CollegamentoBanca extends DataClass
     if (!nullToAbsent || saldi != null) {
       map['saldi'] = Variable<String>(saldi);
     }
+    if (!nullToAbsent || accantonati != null) {
+      map['accantonati'] = Variable<String>(accantonati);
+    }
     return map;
   }
 
@@ -4417,6 +4451,9 @@ class CollegamentoBanca extends DataClass
       saldi: saldi == null && nullToAbsent
           ? const Value.absent()
           : Value(saldi),
+      accantonati: accantonati == null && nullToAbsent
+          ? const Value.absent()
+          : Value(accantonati),
     );
   }
 
@@ -4436,6 +4473,7 @@ class CollegamentoBanca extends DataClass
       inizioScelto: serializer.fromJson<bool>(json['inizioScelto']),
       ordine: serializer.fromJson<int>(json['ordine']),
       saldi: serializer.fromJson<String?>(json['saldi']),
+      accantonati: serializer.fromJson<String?>(json['accantonati']),
     );
   }
   @override
@@ -4452,6 +4490,7 @@ class CollegamentoBanca extends DataClass
       'inizioScelto': serializer.toJson<bool>(inizioScelto),
       'ordine': serializer.toJson<int>(ordine),
       'saldi': serializer.toJson<String?>(saldi),
+      'accantonati': serializer.toJson<String?>(accantonati),
     };
   }
 
@@ -4466,6 +4505,7 @@ class CollegamentoBanca extends DataClass
     bool? inizioScelto,
     int? ordine,
     Value<String?> saldi = const Value.absent(),
+    Value<String?> accantonati = const Value.absent(),
   }) => CollegamentoBanca(
     id: id ?? this.id,
     contoId: contoId ?? this.contoId,
@@ -4479,6 +4519,7 @@ class CollegamentoBanca extends DataClass
     inizioScelto: inizioScelto ?? this.inizioScelto,
     ordine: ordine ?? this.ordine,
     saldi: saldi.present ? saldi.value : this.saldi,
+    accantonati: accantonati.present ? accantonati.value : this.accantonati,
   );
   CollegamentoBanca copyWithCompanion(CollegamentiBancaCompanion data) {
     return CollegamentoBanca(
@@ -4502,6 +4543,9 @@ class CollegamentoBanca extends DataClass
           : this.inizioScelto,
       ordine: data.ordine.present ? data.ordine.value : this.ordine,
       saldi: data.saldi.present ? data.saldi.value : this.saldi,
+      accantonati: data.accantonati.present
+          ? data.accantonati.value
+          : this.accantonati,
     );
   }
 
@@ -4517,7 +4561,8 @@ class CollegamentoBanca extends DataClass
           ..write('dataInizio: $dataInizio, ')
           ..write('inizioScelto: $inizioScelto, ')
           ..write('ordine: $ordine, ')
-          ..write('saldi: $saldi')
+          ..write('saldi: $saldi, ')
+          ..write('accantonati: $accantonati')
           ..write(')'))
         .toString();
   }
@@ -4534,6 +4579,7 @@ class CollegamentoBanca extends DataClass
     inizioScelto,
     ordine,
     saldi,
+    accantonati,
   );
   @override
   bool operator ==(Object other) =>
@@ -4548,7 +4594,8 @@ class CollegamentoBanca extends DataClass
           other.dataInizio == this.dataInizio &&
           other.inizioScelto == this.inizioScelto &&
           other.ordine == this.ordine &&
-          other.saldi == this.saldi);
+          other.saldi == this.saldi &&
+          other.accantonati == this.accantonati);
 }
 
 class CollegamentiBancaCompanion extends UpdateCompanion<CollegamentoBanca> {
@@ -4562,6 +4609,7 @@ class CollegamentiBancaCompanion extends UpdateCompanion<CollegamentoBanca> {
   final Value<bool> inizioScelto;
   final Value<int> ordine;
   final Value<String?> saldi;
+  final Value<String?> accantonati;
   final Value<int> rowid;
   const CollegamentiBancaCompanion({
     this.id = const Value.absent(),
@@ -4574,6 +4622,7 @@ class CollegamentiBancaCompanion extends UpdateCompanion<CollegamentoBanca> {
     this.inizioScelto = const Value.absent(),
     this.ordine = const Value.absent(),
     this.saldi = const Value.absent(),
+    this.accantonati = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   CollegamentiBancaCompanion.insert({
@@ -4587,6 +4636,7 @@ class CollegamentiBancaCompanion extends UpdateCompanion<CollegamentoBanca> {
     this.inizioScelto = const Value.absent(),
     this.ordine = const Value.absent(),
     this.saldi = const Value.absent(),
+    this.accantonati = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        contoId = Value(contoId),
@@ -4604,6 +4654,7 @@ class CollegamentiBancaCompanion extends UpdateCompanion<CollegamentoBanca> {
     Expression<bool>? inizioScelto,
     Expression<int>? ordine,
     Expression<String>? saldi,
+    Expression<String>? accantonati,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -4617,6 +4668,7 @@ class CollegamentiBancaCompanion extends UpdateCompanion<CollegamentoBanca> {
       if (inizioScelto != null) 'inizio_scelto': inizioScelto,
       if (ordine != null) 'ordine': ordine,
       if (saldi != null) 'saldi': saldi,
+      if (accantonati != null) 'accantonati': accantonati,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -4632,6 +4684,7 @@ class CollegamentiBancaCompanion extends UpdateCompanion<CollegamentoBanca> {
     Value<bool>? inizioScelto,
     Value<int>? ordine,
     Value<String?>? saldi,
+    Value<String?>? accantonati,
     Value<int>? rowid,
   }) {
     return CollegamentiBancaCompanion(
@@ -4645,6 +4698,7 @@ class CollegamentiBancaCompanion extends UpdateCompanion<CollegamentoBanca> {
       inizioScelto: inizioScelto ?? this.inizioScelto,
       ordine: ordine ?? this.ordine,
       saldi: saldi ?? this.saldi,
+      accantonati: accantonati ?? this.accantonati,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -4684,6 +4738,9 @@ class CollegamentiBancaCompanion extends UpdateCompanion<CollegamentoBanca> {
     if (saldi.present) {
       map['saldi'] = Variable<String>(saldi.value);
     }
+    if (accantonati.present) {
+      map['accantonati'] = Variable<String>(accantonati.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -4703,6 +4760,7 @@ class CollegamentiBancaCompanion extends UpdateCompanion<CollegamentoBanca> {
           ..write('inizioScelto: $inizioScelto, ')
           ..write('ordine: $ordine, ')
           ..write('saldi: $saldi, ')
+          ..write('accantonati: $accantonati, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -10480,6 +10538,7 @@ typedef $$CollegamentiBancaTableCreateCompanionBuilder =
       Value<bool> inizioScelto,
       Value<int> ordine,
       Value<String?> saldi,
+      Value<String?> accantonati,
       Value<int> rowid,
     });
 typedef $$CollegamentiBancaTableUpdateCompanionBuilder =
@@ -10494,6 +10553,7 @@ typedef $$CollegamentiBancaTableUpdateCompanionBuilder =
       Value<bool> inizioScelto,
       Value<int> ordine,
       Value<String?> saldi,
+      Value<String?> accantonati,
       Value<int> rowid,
     });
 
@@ -10583,6 +10643,11 @@ class $$CollegamentiBancaTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get accantonati => $composableBuilder(
+    column: $table.accantonati,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$ContiTableFilterComposer get contoId {
     final $$ContiTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -10661,6 +10726,11 @@ class $$CollegamentiBancaTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get accantonati => $composableBuilder(
+    column: $table.accantonati,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ContiTableOrderingComposer get contoId {
     final $$ContiTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -10732,6 +10802,11 @@ class $$CollegamentiBancaTableAnnotationComposer
   GeneratedColumn<String> get saldi =>
       $composableBuilder(column: $table.saldi, builder: (column) => column);
 
+  GeneratedColumn<String> get accantonati => $composableBuilder(
+    column: $table.accantonati,
+    builder: (column) => column,
+  );
+
   $$ContiTableAnnotationComposer get contoId {
     final $$ContiTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -10799,6 +10874,7 @@ class $$CollegamentiBancaTableTableManager
                 Value<bool> inizioScelto = const Value.absent(),
                 Value<int> ordine = const Value.absent(),
                 Value<String?> saldi = const Value.absent(),
+                Value<String?> accantonati = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CollegamentiBancaCompanion(
                 id: id,
@@ -10811,6 +10887,7 @@ class $$CollegamentiBancaTableTableManager
                 inizioScelto: inizioScelto,
                 ordine: ordine,
                 saldi: saldi,
+                accantonati: accantonati,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -10825,6 +10902,7 @@ class $$CollegamentiBancaTableTableManager
                 Value<bool> inizioScelto = const Value.absent(),
                 Value<int> ordine = const Value.absent(),
                 Value<String?> saldi = const Value.absent(),
+                Value<String?> accantonati = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CollegamentiBancaCompanion.insert(
                 id: id,
@@ -10837,6 +10915,7 @@ class $$CollegamentiBancaTableTableManager
                 inizioScelto: inizioScelto,
                 ordine: ordine,
                 saldi: saldi,
+                accantonati: accantonati,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

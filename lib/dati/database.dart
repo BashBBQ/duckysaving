@@ -6,6 +6,7 @@
 /// scontrarsi sugli id. Gli importi sono centesimi interi.
 library;
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart';
@@ -65,7 +66,7 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
   late final RegistroAnnulla annulla = RegistroAnnulla(this);
 
   @override
-  int get schemaVersion => 21;
+  int get schemaVersion => 22;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -202,6 +203,9 @@ class DatabaseDuckySaving extends _$DatabaseDuckySaving {
       if (da < 20) await _soloGiorni(da);
       if (da >= 10 && da < 21) {
         await aggiungi(collegamentiBanca, collegamentiBanca.saldi);
+      }
+      if (da >= 10 && da < 22) {
+        await aggiungi(collegamentiBanca, collegamentiBanca.accantonati);
       }
     },
     beforeOpen: (details) async {

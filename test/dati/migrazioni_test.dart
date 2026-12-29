@@ -12,7 +12,7 @@ import 'package:sqlite3/sqlite3.dart' as sqlite;
 /// rappresentativi, deve arrivare alla versione corrente senza perdere nulla
 /// e con lo stesso schema di un database nuovo.
 void main() {
-  const versioneCorrente = 21;
+  const versioneCorrente = 22;
   late Directory cartella;
   late String dataTesto;
 
